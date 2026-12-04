@@ -1,0 +1,22 @@
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Maven
+target/
+
+# Java
+*.class
+
+# Environment
+.env
+
+# Operating System
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
