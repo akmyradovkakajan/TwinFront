@@ -35,6 +35,14 @@ public class LobbyMenu {
         Button joinRoom = new Button("JOIN ROOM");
         Button back = new Button("BACK");
 
+        Button preview = new Button("FRONTEND PREVIEW");
+
+preview.setPrefSize(240, 45);
+
+preview.setOnAction(event ->
+        sceneManager.showGameScreen()
+);
+
         Label status = new Label();
 
         status.setStyle("-fx-text-fill: white;");
@@ -62,14 +70,15 @@ public class LobbyMenu {
         );
 
         VBox root = new VBox(
-                20,
-                title,
-                createRoom,
-                roomCode,
-                joinRoom,
-                back,
-                status
-        );
+        20,
+        title,
+        createRoom,
+        roomCode,
+        joinRoom,
+        preview,
+        back,
+        status
+);
 
         root.setAlignment(Pos.CENTER);
         root.setStyle("-fx-background-color: #171C23;");

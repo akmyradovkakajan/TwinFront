@@ -1,8 +1,8 @@
 
 package com.twinfront.frontend.ui;
 
-import javafx.scene.Scene;
 import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 public class SceneManager {
@@ -22,6 +22,11 @@ public class SceneManager {
         LobbyMenu lobby = new LobbyMenu(this);
         showScene(lobby.createView());
     }
+
+    public void showGameScreen() {
+    GameScreen gameScreen = new GameScreen(this);
+    showScene(gameScreen.createView());
+}
 
     private void showScene(Parent root) {
 
