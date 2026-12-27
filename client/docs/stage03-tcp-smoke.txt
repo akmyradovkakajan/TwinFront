@@ -1,0 +1,36 @@
+Connected
+Connected
+PASS both HELLO/WELCOME
+PASS sent CREATE_ROOM
+PASS six digit room code
+PASS sent JOIN_ROOM
+PASS sent SELECT_FACTION
+PASS sent SELECT_FACTION
+PASS sent SET_READY
+PASS sent SET_READY
+PASS different factions + both ready
+PASS sent START_GAME
+Map verified. TEST_ONLY assets; waiting for opponent.
+Map verified. TEST_ONLY assets; waiting for opponent.
+PASS authoritative snapshot preserves distinct ownership
+PASS own keep exists
+PASS two owned workers
+PASS local construction validation
+PASS sent BUILD
+PASS BUILD accepted
+PASS authoritative build progress and cost
+PASS sent STOP
+PASS STOP pauses builder
+PASS sent RESUME_BUILD
+PASS RESUME_BUILD accepted
+PASS resumed build did not charge twice
+PASS sent TRAIN
+PASS TRAIN swordsman accepted
+PASS authoritative training queue and reservation
+PASS sent MOVE_UNIT
+PASS group move accepted for both IDs
+PASS sent STOP
+PASS group STOP accepted
+PASS sent SURRENDER
+PASS authoritative opponent victory
+STAGE03 TCP SMOKE PASS

@@ -1,0 +1,21 @@
+Headless Java tests executed:
+PASS 32/32 faction-specific unit/building neutral PNGs
+PASS left/right neutral fallback; actual angle lookup remains separate
+2/2 Stage05 tests PASS
+2/2 asset tests PASS: 7 terrain textures + 13 sprite files
+PASS all 25600 cells covered exactly; 31 regions
+PASS adjacent unit motion without extrapolation
+PASS unchanged and older frames
+PASS no invented route on missed snapshots
+PASS removed and newly appearing units
+5/5 PASS
+5/5 continuous-motion tests PASS
+PASS building preview footprint, terrain, entities, cost, builder
+PASS faction-specific training, Keep, reserved population and cost
+PASS snapshot HP, progress, queue and hidden entity projection
+PASS 16 facing/camera combinations
+4/4 PASS
+TOTAL 18/18 headless methods passed.
+All 26 new/revised neutral sprites visually inspected after extraction on a green composite.
+Server and shared directory byte comparison with Stage04: identical.
+Pending: Windows Maven clean install, native JavaFX GUI visual inspection, feature tests with two clients.

@@ -1,0 +1,25 @@
+Connected
+Connected
+PASS both HELLO/WELCOME
+PASS sent CREATE_ROOM
+PASS six digit room code
+PASS sent JOIN_ROOM
+PASS sent SELECT_FACTION
+PASS sent SELECT_FACTION
+PASS sent SET_READY
+PASS sent SET_READY
+PASS same faction + both ready
+PASS sent START_GAME
+Map verified. TEST_ONLY assets; waiting for opponent.
+Map verified. TEST_ONLY assets; waiting for opponent.
+PASS authoritative snapshot preserves distinct ownership
+PASS own keep exists
+PASS sent TRAIN
+PASS train worker accepted
+PASS sent MOVE_UNIT
+PASS move accepted
+PASS new snapshots
+PASS connected after heartbeat interval
+PASS sent SURRENDER
+PASS surrender produces opponent victory
+NETWORK SMOKE PASS

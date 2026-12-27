@@ -1,0 +1,17 @@
+Headless executed tests:
+2/2 asset tests PASS: 7 terrain textures + 13 sprite files
+PASS all 25600 cells covered exactly; 31 regions
+PASS adjacent unit motion without extrapolation
+PASS unchanged and older frames
+PASS no invented route on missed snapshots
+PASS removed and newly appearing units
+5/5 visual regression PASS
+5/5 continuous-motion tests PASS
+PASS building preview footprint, terrain, entities, cost, builder
+PASS faction-specific training, Keep, reserved population and cost
+PASS snapshot HP, progress, queue and hidden entity projection
+PASS 16 facing/camera combinations
+4/4 interaction regression PASS
+Total 16/16 headless test methods executed.
+Server/shared comparison: unchanged from Stage03.
+Pending: native Windows JavaFX Maven build, interactive rendering and actual FPS.
