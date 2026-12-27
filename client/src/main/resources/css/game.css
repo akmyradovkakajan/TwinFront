@@ -1,0 +1,20 @@
+.game-root, .game-root .scroll-pane, .game-root .scroll-pane > .viewport {
+    -fx-background-color: #151c20;
+    -fx-font-family: "Segoe UI";
+}
+.game-root .label { -fx-text-fill: #e1d6bd; -fx-font-size: 13px; }
+.game-root .game-hud { -fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #f1d28a; }
+.game-root .game-panel { -fx-background-color: #1e272a; -fx-padding: 11; }
+.game-root .game-section-title { -fx-text-fill: #d4b570; -fx-font-weight: bold; -fx-font-size: 14px; }
+.game-root .button {
+    -fx-background-color: linear-gradient(to bottom, #4a3b27, #31291e);
+    -fx-border-color: #917546; -fx-border-radius: 4; -fx-background-radius: 4;
+    -fx-text-fill: #f3dfad; -fx-padding: 7 12; -fx-cursor: hand;
+}
+.game-root .button:hover { -fx-background-color: #695033; }
+.game-root .button:disabled { -fx-opacity: 0.44; }
+.game-root .combo-box { -fx-background-color: #3a3529; -fx-border-color: #806b45; -fx-border-radius: 4; -fx-background-radius: 4; }
+.game-root .combo-box .list-cell { -fx-text-fill: #f3dfad; -fx-background-color: #3a3529; }
+.game-root .combo-box-popup .list-view .list-cell:hover { -fx-background-color: #655235; }
+.game-root .game-status { -fx-text-fill: #c9ae70; }
+.game-root .game-result { -fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #f8d674; }
