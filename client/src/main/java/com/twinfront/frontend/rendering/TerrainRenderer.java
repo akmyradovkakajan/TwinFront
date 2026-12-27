@@ -1,126 +1,89 @@
-
 package com.twinfront.frontend.rendering;
 
 import javafx.geometry.Point2D;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
+import javafx.scene.paint.Paint;
+import javafx.scene.paint.ImagePattern;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.List;
 
+/** Draw contiguous terrain, not the individual grid outlines. The logical grid remains unchanged. */
 public final class TerrainRenderer {
+    private PreviewMap cachedMap;
+    private List<TerrainRegions.Region> regions = List.of();
     private final AssetManager assets;
-    public TerrainRenderer(AssetManager assets) { this.assets = assets; }
+    private final Map<String,Paint> paints = new HashMap<>();
+    public TerrainRenderer(AssetManager assets) { this.assets=assets; }
 
-    public void render(
-            GraphicsContext gc,
-            Camera camera,
-            PreviewMap map,
-            double width,
-            double height,
-            int selectedX,
-            int selectedY) {
-
-        double zoom = camera.getZoom();
-
-        double halfWidth =
-                IsometricProjection.TILE_WIDTH / 2 * zoom;
-
-        double halfHeight =
-                IsometricProjection.TILE_HEIGHT / 2 * zoom;
-
-        Point2D origin = camera.getOrigin(width, height);
-
-        double[] px = new double[4];
-        double[] py = new double[4];
-
-        int size = IsometricProjection.MAP_SIZE;
-
-        for (int y = 0; y < size; y++) {
-
-            for (int x = 0; x < size; x++) {
-
-                Point2D screen =
-                        IsometricProjection.gridToScreen(
-                                x, y,
-                                camera.getDirection(),
-                                origin.getX(),
-                                origin.getY(),
-                                zoom
-                        );
-
-                double sx = screen.getX();
-                double sy = screen.getY();
-
-                if (sx + halfWidth < 0
-                        || sx - halfWidth > width
-                        || sy + halfHeight < 0
-                        || sy - halfHeight > height) {
-
-                    continue;
-                }
-
-                px[0] = sx;
-                px[1] = sx + halfWidth;
-                px[2] = sx;
-                px[3] = sx - halfWidth;
-
-                py[0] = sy - halfHeight;
-                py[1] = sy;
-                py[2] = sy + halfHeight;
-                py[3] = sy;
-
-                String terrain = map.getTerrain(x, y);
-
-                gc.setFill(getTerrainColor(terrain, x, y));
-                gc.fillPolygon(px, py, 4);
-
-                gc.setStroke(Color.web("#263823", 0.25));
-                gc.setLineWidth(0.5);
-
-                gc.strokePolygon(px, py, 4);
-
-                if (x == selectedX && y == selectedY) {
-
-                    gc.setFill(Color.web("#FFD45B", 0.35));
-                    gc.fillPolygon(px, py, 4);
-
-                    gc.setStroke(Color.web("#FFD45B"));
-                    gc.setLineWidth(2);
-
-                    gc.strokePolygon(px, py, 4);
-                }
-            }
+    public void render(GraphicsContext gc, Camera camera, PreviewMap map, double width, double height,
+                       int selectedX, int selectedY) {
+        if (cachedMap != map) {
+            regions=TerrainRegions.of(map);
+            cachedMap=map;
         }
+        Point2D origin=camera.getOrigin(width,height);
+        // Solid full-map backing prevents screen background appearing through antialiased tile seams.
+        // Draw in grid/world coordinates. Image patterns follow pan, zoom and all camera rotations.
+        var p0=IsometricProjection.gridToScreen(0,0,camera.getDirection(),origin.getX(),origin.getY(),camera.getZoom());
+        var px=IsometricProjection.gridToScreen(1,0,camera.getDirection(),origin.getX(),origin.getY(),camera.getZoom());
+        var py=IsometricProjection.gridToScreen(0,1,camera.getDirection(),origin.getX(),origin.getY(),camera.getZoom());
+        gc.save();
+        gc.transform(px.getX()-p0.getX(),px.getY()-p0.getY(),
+                py.getX()-p0.getX(),py.getY()-p0.getY(),p0.getX(),p0.getY());
+        gc.setFill(paint("grass"));
+        gc.fillRect(-0.5,-0.5,map.width(),map.height());
+        for(var r:regions){
+            if("grass".equals(r.type()))continue;
+            gc.setFill(paint(r.type()));
+            gc.fillRect(r.x()-0.5,r.y()-0.5,r.width(),r.height());
+        }
+        gc.restore();
+        if(selectedX>=0 && selectedY>=0 && selectedX<map.width() && selectedY<map.height())
+            polygon(gc,camera,origin,selectedX,selectedY,1,1,Color.web("#FFD45B",0.24),true);
     }
 
-    private Color getTerrainColor(
-            String terrain, int x, int y) {
+    public void renderPlacement(GraphicsContext gc,Camera camera,double width,double height,
+                                InteractionRules.Placement placement){
+        if(placement==null)return;
+        var origin=camera.getOrigin(width,height);
+        // Draw the candidate footprint only, even if the cell is invalid.
+        polygon(gc,camera,origin,placement.x(),placement.y(),placement.width(),placement.height(),
+                placement.valid()?Color.web("#44DF79",0.5):Color.web("#EB524B",0.55),false);
+    }
 
-        boolean light = (x + y) % 2 == 0;
-
-        return switch (terrain) {
-
-            case "forest" -> Color.web(
-                    light ? "#42633B" : "#395732"
-            );
-
-            case "rock" -> Color.web(
-                    light ? "#85877D" : "#77796F"
-            );
-
-            case "water" -> Color.web(
-                    light ? "#467FAD" : "#3D739D"
-            );
-
-            case "bridge" -> Color.web(
-                    light ? "#B88D59" : "#A87C4B"
-            );
-
-            case "farm" -> Color.web(
-                    light ? "#C9B76A" : "#B7A65A"
-            );
-
-            default -> Color.web(
-                    light ? "#789754" : "#708D4E"
-            );
+    private static void polygon(GraphicsContext gc, Camera c, Point2D origin,
+                                int x,int y,int w,int h,Color fill,boolean selected) {
+        double[] gx={x-0.5,x+w-0.5,x+w-0.5,x-0.5};
+        double[] gy={y-0.5,y-0.5,y+h-0.5,y+h-0.5};
+        double[] px=new double[4],py=new double[4];
+        for(int i=0;i<4;i++){
+            var p=IsometricProjection.gridToScreen(gx[i],gy[i],c.getDirection(),origin.getX(),origin.getY(),c.getZoom());
+            px[i]=p.getX();py[i]=p.getY();
+        }
+        gc.setFill(fill);gc.fillPolygon(px,py,4);
+        if(selected){gc.setStroke(Color.web("#FFD45B"));gc.setLineWidth(2);gc.strokePolygon(px,py,4);}
+    }
+    private Paint paint(String terrain){
+        return paints.computeIfAbsent(terrain,type->{
+            var texture=assets.getImage("terrain/"+type+".png");
+            // Patterns use an absolute world-space repeat, not one repeated image per cell.
+            double repeat=switch(type){
+                case "bridge","farm" -> 4;
+                default -> 8;
+            };
+            return texture==null?color(type):new ImagePattern(texture,0,0,repeat,repeat,false);
+        });
+    }
+    private static Color color(String terrain){
+        return switch(terrain){
+            case "forest" -> Color.web("#476440");
+            case "rock" -> Color.web("#85877D");
+            case "water" -> Color.web("#467FAD");
+            case "bridge" -> Color.web("#B88D59");
+            case "farm" -> Color.web("#C0AC68");
+            default -> Color.web("#789354");
         };
     }
 }

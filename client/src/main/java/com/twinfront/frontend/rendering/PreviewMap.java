@@ -24,13 +24,18 @@ public final class PreviewMap {
     private final List<MapObject> objects;
     private final OfficialMatchMetadata metadata;
     private final Map<String, Integer> startingResources;
-    private final int maxPopulation, maxMatchMinutes;
+    private final Map<String, Double> movementSpeeds;
+    private final int maxPopulation, maxMatchMinutes, tickRate;
 
     private PreviewMap(MapConfig map, GameConfig config, OfficialMatchMetadata metadata) {
         this.metadata = metadata;
         startingResources = Map.copyOf(config.startingResources);
+        var speeds = new java.util.HashMap<String, Double>();
+        config.units.forEach((type, unit) -> speeds.put(type, (double) unit.moveSpeed));
+        movementSpeeds = Map.copyOf(speeds);
         maxPopulation = config.maxPopulation;
         maxMatchMinutes = config.maxMatchMinutes;
+        tickRate = config.tickRate;
         terrain = new String[map.width][map.height];
         walkable = new boolean[map.width][map.height];
         buildable = new boolean[map.width][map.height];
@@ -104,5 +109,8 @@ public final class PreviewMap {
     public OfficialMatchMetadata metadata() { return metadata; }
     public Map<String, Integer> startingResources() { return startingResources; }
     public int maxPopulation() { return maxPopulation; }
+    public int tickRate() { return tickRate; }
+    /** Client visual timing only; the server still owns movement. */
+    public double moveSpeed(String type) { return movementSpeeds.getOrDefault(type, 0.0); }
     public int maxMatchMinutes() { return maxMatchMinutes; }
 }

@@ -1,0 +1,403 @@
+package com.twinfront.frontend.ui;
+
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.twinfront.frontend.input.InputController;
+import com.twinfront.frontend.network.NetworkClient;
+import com.twinfront.frontend.rendering.*;
+import com.twinfront.shared.protocol.Frames;
+import javafx.animation.AnimationTimer;
+import javafx.application.Platform;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.geometry.Point2D;
+import javafx.scene.Parent;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.control.*;
+import javafx.scene.input.MouseButton;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
+import javafx.util.StringConverter;
+import java.util.*;
+import java.util.function.Function;
+
+/** Client view and command dispatch. All combat/build/training outcomes are server-authoritative. */
+public final class LiveGameScreen {
+    private final SceneManager scenes;
+    private final NetworkClient network;
+    private final Canvas canvas=new Canvas();
+    private final Camera camera=new Camera();
+    private final GameRenderer renderer=new GameRenderer();
+    private final InteractionRules rules=new InteractionRules();
+    private final AnimationDirector animations=new AnimationDirector();
+    private final SnapshotMotion motion=new SnapshotMotion(renderer.getMap()::moveSpeed);
+    private final InputController input=new InputController(canvas,camera,this::render);
+    private final Label hud=new Label("Waiting for server snapshot…"), info=new Label(),
+            status=new Label("Connected"), details=new Label("Select a unit or building"), queueLabel=new Label(),
+            buildHint=new Label(), trainHint=new Label();
+    private final Button train=new Button("Train"), build=new Button("Place building"), stop=new Button("Stop [X]"),
+            surrender=new Button("Surrender"), back=new Button("Back to lobby");
+    private final ComboBox<InteractionRules.BuildingOption> buildingOptions=new ComboBox<>();
+    private final ComboBox<InteractionRules.UnitOption> unitOptions=new ComboBox<>();
+    private final LinkedHashSet<String> selectedUnits=new LinkedHashSet<>();
+    private String selectedBuilding,inspected;
+    private LiveSnapshot snapshot;
+    private InteractionRules.BuildingOption placementType;
+    private boolean ended,disconnected,updating,dragging,pressed,wasAnimating;
+    private double pressX,pressY,mouseX=-1,mouseY=-1,dragX,dragY;
+    private long lastFrame,lastGatherSend;
+    private boolean renderDirty=true;
+    private record Gather(String worker,String node){}
+    private final ArrayDeque<Gather> gatherOrders=new ArrayDeque<>();
+    private final AnimationTimer animator=new AnimationTimer(){
+        @Override public void handle(long ignored){
+            long now=System.nanoTime();
+            if(!blocked()&&!gatherOrders.isEmpty()&&now-lastGatherSend>=110_000_000L){
+                Gather order=gatherOrders.removeFirst();lastGatherSend=now;
+                var worker=snapshot.entity(order.worker());
+                var node=snapshot.entity(order.node());
+                if(own(worker)&&worker.unit()&&"worker".equals(worker.sprite().type())&&node!=null)
+                    send("GATHER",Frames.JSON.createObjectNode().put("unitId",worker.id()).put("resourceNodeId",node.id()));
+            }
+            boolean active=motion.active(now)||animations.active(now);
+            // Coalesce network snapshots and input changes onto the single JavaFX render pulse.
+            if((renderDirty||active||wasAnimating)&&now-lastFrame>=15_000_000L){
+                renderDirty=false;drawMap(now);lastFrame=now;wasAnimating=active;
+            }
+        }
+    };
+    public LiveGameScreen(SceneManager scenes,NetworkClient network){this.scenes=scenes;this.network=network;}
+
+    public Parent createView(){
+        renderer.preloadAnimations();
+        BorderPane root=new BorderPane();root.getStyleClass().add("game-root");
+        var css=LiveGameScreen.class.getResource("/css/game.css");if(css!=null)root.getStylesheets().add(css.toExternalForm());
+        Button base=new Button("My base"),reset=new Button("Reset camera"),menu=new Button("Menu [Esc]");
+        base.setOnAction(e->{focusBase();canvas.requestFocus();render();});
+        reset.setOnAction(e->{camera.reset();canvas.requestFocus();render();});
+        menu.setOnAction(e->showMenu());
+        stop.setOnAction(e->stopSelection());surrender.setOnAction(e->confirmSurrender());
+        back.setOnAction(e->scenes.showLobbyMenu());
+        FlowPane actions=new FlowPane(8,6,base,reset,stop,menu,surrender,back);
+        hud.getStyleClass().add("game-hud");hud.setWrapText(true);
+        VBox top=new VBox(8,hud,actions);top.getStyleClass().add("game-panel");root.setTop(top);
+        StackPane viewport=new StackPane(canvas);viewport.setMinSize(0,0);
+        canvas.setManaged(false);canvas.widthProperty().bind(viewport.widthProperty());canvas.heightProperty().bind(viewport.heightProperty());
+        root.setCenter(viewport);
+        for(Label l:List.of(info,status,details,queueLabel,buildHint,trainHint)){l.setWrapText(true);l.setMaxWidth(Double.MAX_VALUE);}
+        status.getStyleClass().add("game-status");
+        VBox bottom=new VBox(4,info,status);bottom.getStyleClass().add("game-panel");root.setBottom(bottom);
+        buildingOptions.setMaxWidth(Double.MAX_VALUE);unitOptions.setMaxWidth(Double.MAX_VALUE);
+        buildingOptions.setConverter(converter(o->InteractionRules.label(o.type())));
+        unitOptions.setConverter(converter(o->InteractionRules.label(o.type())));
+        buildingOptions.valueProperty().addListener((o,a,b)->{if(!updating){cancelPlacement();refreshControls();renderDirty=true;}});
+        unitOptions.valueProperty().addListener((o,a,b)->{if(!updating)refreshControls();});
+        build.setMaxWidth(Double.MAX_VALUE);train.setMaxWidth(Double.MAX_VALUE);
+        build.setOnAction(e->{
+            if(placementType!=null){cancelPlacement();render();return;}
+            if(!blocked()&&singleWorker()!=null&&buildingOptions.getValue()!=null){
+                placementType=buildingOptions.getValue();gatherOrders.clear();status.setText("Choose ground for "+InteractionRules.label(placementType.type())+"; Escape or right click cancels.");
+                canvas.requestFocus();render();
+            }
+        });
+        train.setOnAction(e->{
+            var b=snapshot==null?null:snapshot.entity(selectedBuilding);var u=unitOptions.getValue();
+            if(!blocked()&&rules.trainingBlock(snapshot,b,u).isEmpty())
+                send("TRAIN",Frames.JSON.createObjectNode().put("buildingId",b.id()).put("unitType",u.type()));
+        });
+        Label selectedTitle=new Label("SELECTION"),buildTitle=new Label("CONSTRUCTION"),trainTitle=new Label("TRAINING");
+        for(Label l:List.of(selectedTitle,buildTitle,trainTitle))l.getStyleClass().add("game-section-title");
+        VBox side=new VBox(8,selectedTitle,details,new Separator(),buildTitle,buildingOptions,buildHint,build,
+                new Separator(),trainTitle,unitOptions,trainHint,train,queueLabel);
+        side.getStyleClass().add("game-panel");side.setPrefWidth(250);
+        ScrollPane scroll=new ScrollPane(side);scroll.setFitToWidth(true);scroll.setPrefWidth(260);
+        scroll.setMinWidth(224);scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        root.setRight(scroll);
+        canvas.widthProperty().addListener((o,a,b)->render());canvas.heightProperty().addListener((o,a,b)->render());
+        input.install();
+        // InputController still owns camera rotation/pan/zoom; selection and orders are live-specific.
+        canvas.setOnMouseClicked(null);
+        canvas.setOnMouseMoved(e->{mouseX=e.getX();mouseY=e.getY();if(placementType!=null)render();});
+        canvas.setOnMouseExited(e->{mouseX=-1;mouseY=-1;if(placementType!=null)render();});
+        canvas.setOnMousePressed(e->{
+            canvas.requestFocus();mouseX=e.getX();mouseY=e.getY();
+            if(e.getButton()==MouseButton.PRIMARY){pressed=true;dragging=false;pressX=mouseX;pressY=mouseY;dragX=mouseX;dragY=mouseY;}
+        });
+        canvas.setOnMouseDragged(e->{
+            mouseX=e.getX();mouseY=e.getY();
+            if(pressed&&placementType==null){
+                dragX=mouseX;dragY=mouseY;
+                if(Math.hypot(dragX-pressX,dragY-pressY)>=6)dragging=true;
+            }
+            renderDirty=true;
+        });
+        canvas.setOnMouseReleased(e->{
+            mouseX=e.getX();mouseY=e.getY();
+            if(snapshot==null){pressed=false;dragging=false;return;}
+            var pos=gridAt(mouseX,mouseY);int x=(int)Math.floor(pos.getX()+0.5),y=(int)Math.floor(pos.getY()+0.5);
+            if(e.getButton()==MouseButton.PRIMARY){
+                if(placementType!=null)place(x,y);
+                else if(dragging)selectBox(e.isShiftDown());
+                else selectClick(hit(x,y,pos,mouseX,mouseY),e.isShiftDown());
+                pressed=false;dragging=false;
+            }else if(e.getButton()==MouseButton.SECONDARY){
+                if(placementType!=null)cancelPlacement();
+                else if(x>=0&&y>=0&&x<renderer.getMap().width()&&y<renderer.getMap().height())commandAt(x,y,hit(x,y,pos,mouseX,mouseY));
+            }
+            render();
+        });
+        canvas.addEventFilter(KeyEvent.KEY_PRESSED,e->{
+            if(e.getCode()==KeyCode.ESCAPE){
+                if(placementType!=null){cancelPlacement();render();}else showMenu();
+                e.consume();
+            }else if(e.getCode()==KeyCode.X){stopSelection();render();e.consume();}
+        });
+        canvas.sceneProperty().addListener((o,oldScene,newScene)->{
+            if(newScene==null){animator.stop();gatherOrders.clear();animations.clear();}else animator.start();
+        });
+        Platform.runLater(()->{canvas.requestFocus();render();});
+        render();return root;
+    }
+    private static <T> StringConverter<T> converter(Function<T,String> f){
+        return new StringConverter<>(){
+            @Override public String toString(T value){return value==null?"":f.apply(value);}
+            @Override public T fromString(String ignored){return null;}
+        };
+    }
+    private boolean blocked(){return snapshot==null||ended||disconnected;}
+    private boolean own(LiveSnapshot.Entity e){return e!=null&&network.playerId().equals(e.owner());}
+    private Point2D gridAt(double x,double y){return camera.screenToGrid(x,y,canvas.getWidth(),canvas.getHeight());}
+    private Point2D screenAt(double x,double y){
+        var origin=camera.getOrigin(canvas.getWidth(),canvas.getHeight());
+        return IsometricProjection.gridToScreen(x,y,camera.getDirection(),origin.getX(),origin.getY(),camera.getZoom());
+    }
+    private LiveSnapshot.Entity hit(int x,int y,Point2D grid,double sx,double sy){
+        long now=System.nanoTime();
+        // Ground and upper-body clicks both work for unit sprites.
+        LiveSnapshot.Entity closest=null;double distance=Double.MAX_VALUE;
+        for(var e:snapshot.entities()){
+            if(!e.unit())continue;
+            var p=motion.position(e,now);var projected=screenAt(p.x(),p.y());
+            boolean foot=Math.abs(p.x()-grid.getX())<=0.5&&Math.abs(p.y()-grid.getY())<=0.5;
+            boolean body=Math.abs(projected.getX()-sx)<=13*camera.getZoom()&&sy>=projected.getY()-38*camera.getZoom()&&sy<=projected.getY()+4*camera.getZoom();
+            double d=projected.distance(sx,sy);
+            if((foot||body)&&d<distance){closest=e;distance=d;}
+        }
+        if(closest!=null)return closest;
+        for(var e:snapshot.entities())if(!e.unit()&&e.sprite().occupies(x,y))return e;
+        // Also let the visible building facade be clickable, without modifying footprint coordinates.
+        for(var e:snapshot.entities())if(e.building()){
+            var o=e.sprite();var p=screenAt(o.x()+(o.width()-1)/2.0,o.y()+(o.height()-1)/2.0);
+            double zoom=camera.getZoom();
+            if(Math.abs(p.getX()-sx)<(o.width()+o.height())*12*zoom&&sy>=p.getY()-60*zoom&&sy<=p.getY())return e;
+        }
+        return null;
+    }
+    private void selectClick(LiveSnapshot.Entity target,boolean append){
+        cancelPlacement();
+        if(!append){selectedUnits.clear();selectedBuilding=null;inspected=null;}
+        if(target==null){if(!append){selectedUnits.clear();}return;}
+        if(own(target)&&target.unit()&&target.alive()){
+            selectedBuilding=null;inspected=null;if(selectedUnits.size()<200)selectedUnits.add(target.id());
+        }else if(own(target)&&target.building()){
+            selectedUnits.clear();selectedBuilding=target.id();inspected=null;
+        }else{inspected=target.id();if(!append){selectedBuilding=null;selectedUnits.clear();}}
+    }
+    private void selectBox(boolean append){
+        if(!append)selectedUnits.clear();selectedBuilding=null;inspected=null;
+        double x0=Math.min(pressX,dragX),x1=Math.max(pressX,dragX),y0=Math.min(pressY,dragY),y1=Math.max(pressY,dragY);
+        long now=System.nanoTime();
+        for(var e:snapshot.entities()){
+            if(!own(e)||!e.unit()||!e.alive())continue;
+            var p=motion.position(e,now);var v=screenAt(p.x(),p.y());
+            if(v.getX()>=x0&&v.getX()<=x1&&v.getY()>=y0&&v.getY()<=y1&&selectedUnits.size()<200)selectedUnits.add(e.id());
+        }
+    }
+    private List<String> activeUnits(){return selectedUnits.stream().filter(id->{var e=snapshot.entity(id);return own(e)&&e.unit()&&e.alive();}).toList();}
+    private LiveSnapshot.Entity singleWorker(){
+        if(snapshot==null||selectedUnits.size()!=1)return null;
+        var e=snapshot.entity(selectedUnits.iterator().next());
+        return own(e)&&e.unit()&&"worker".equals(e.sprite().type())?e:null;
+    }
+    private ObjectNode actorPayload(List<String> ids){
+        var p=Frames.JSON.createObjectNode();
+        if(ids.size()==1)p.put("unitId",ids.getFirst());
+        else {var a=p.putArray("unitIds");ids.forEach(a::add);}
+        return p;
+    }
+    private void commandAt(int x,int y,LiveSnapshot.Entity target){
+        if(blocked())return;
+        gatherOrders.clear();
+        var ids=activeUnits();if(ids.isEmpty())return;
+        if(target!=null&&"resources".equals(target.sprite().category())){
+            for(String id:ids)if("worker".equals(snapshot.entity(id).sprite().type()))
+                gatherOrders.addLast(new Gather(id,target.id()));
+            if(gatherOrders.isEmpty())status.setText("Only workers gather resources.");
+            else status.setText("Gather orders queued: "+gatherOrders.size());
+            return;
+        }
+        if(target!=null&&own(target)&&target.building()&&!target.complete()&&singleWorker()!=null){
+            send("RESUME_BUILD",Frames.JSON.createObjectNode().put("workerId",singleWorker().id()).put("buildingId",target.id()));return;
+        }
+        if(target!=null&&!target.owner().isBlank()&&!own(target)){
+            var fighters=ids.stream().filter(id->!"worker".equals(snapshot.entity(id).sprite().type())).toList();
+            if(fighters.isEmpty()){status.setText("Workers cannot attack.");return;}
+            send("ATTACK",actorPayload(fighters).put("targetId",target.id()));return;
+        }
+        if(target!=null&&own(target)&&target.building()&&"keep".equals(target.sprite().type())&&ids.size()==1){
+            String type=snapshot.entity(ids.getFirst()).sprite().type();
+            if("sultan".equals(type)||"emperor".equals(type)){
+                status.setText("Commander garrison awaits the updated server/shared interfaces.");return;
+            }
+        }
+        send("MOVE_UNIT",actorPayload(ids).put("targetX",x).put("targetY",y));
+    }
+    private void stopSelection(){
+        gatherOrders.clear();
+        if(blocked())return;var ids=activeUnits();if(!ids.isEmpty())send("STOP",actorPayload(ids));
+    }
+    private void place(int x,int y){
+        if(blocked())return;
+        var worker=singleWorker();
+        var p=rules.placement(renderer.getMap(),snapshot,worker,placementType,x,y);
+        if(p==null||!p.valid()){status.setText(p==null?"Choose a building":p.reason());return;}
+        send("BUILD",Frames.JSON.createObjectNode().put("unitId",worker.id())
+                .put("buildingType",placementType.type()).put("x",x).put("y",y));
+        cancelPlacement();
+    }
+    private void cancelPlacement(){placementType=null;}
+    private void confirmSurrender(){
+        if(blocked())return;
+        var alert=new Alert(Alert.AlertType.CONFIRMATION,"Surrender this match? The server will determine the result.",ButtonType.YES,ButtonType.NO);
+        if(alert.showAndWait().orElse(ButtonType.NO)==ButtonType.YES)send("SURRENDER",Frames.JSON.createObjectNode());
+    }
+    private void showMenu(){
+        if(ended||disconnected){scenes.showLobbyMenu();return;}
+        ButtonType resume=new ButtonType("Resume"),forfeit=new ButtonType("Surrender");
+        var alert=new Alert(Alert.AlertType.INFORMATION,
+                "The match is not paused.\nLeft click: select • Shift: add • Drag: group select\nRight click: move / attack / gather / resume build\nQ/E: rotate • WASD: camera • Scroll: zoom • X: stop",resume,forfeit);
+        alert.setTitle("Game menu");alert.setHeaderText("Lords Of Kings");
+        if(alert.showAndWait().orElse(resume)==forfeit)confirmSurrender();
+        canvas.requestFocus();
+    }
+    private void focusBase(){
+        if(snapshot!=null)snapshot.entities().stream().filter(e->own(e)&&"keep".equals(e.sprite().type())).findFirst()
+                .ifPresent(e->camera.focusOn(e.sprite().x()+(e.sprite().width()-1)/2.0,e.sprite().y()+(e.sprite().height()-1)/2.0));
+    }
+    private void send(String type,ObjectNode body){
+        if(blocked()||!network.request(type,body))status.setText("Command not sent.");
+        else status.setText("Sent: "+type);
+    }
+    public void received(ObjectNode f){
+        var p=f.path("payload");
+        switch(f.path("type").asText()){
+            case "STATE_SNAPSHOT" -> {
+                boolean first=snapshot==null;
+                try{
+                    var next=LiveSnapshot.from(p,network.playerId());
+                    if(snapshot!=null&&next.tick()<=snapshot.tick())return;
+                    long now=System.nanoTime();
+                    animations.accept(next,now);motion.accept(next,now);snapshot=next;
+                }catch(RuntimeException ex){
+                    network.close();disconnected=true;gatherOrders.clear();status.setText("Invalid live snapshot; disconnected.");render();return;
+                }
+                selectedUnits.removeIf(id->{var e=snapshot.entity(id);return !own(e)||!e.unit()||!e.alive();});
+                if(snapshot.entity(selectedBuilding)==null)selectedBuilding=null;
+                if(snapshot.entity(inspected)==null)inspected=null;
+                if(singleWorker()==null)cancelPlacement();
+                if(first)focusBase();
+            }
+            case "GAME_EVENT" -> animations.event(p.path("eventType").asText(),p.path("entityId").asText(),motion,System.nanoTime());
+            case "COMMAND_RESULT","ERROR" -> {if(!ended)status.setText(p.path("code").asText(f.path("type").asText())+" "+p.path("message").asText(""));}
+            case "GAME_OVER" -> {
+                ended=true;cancelPlacement();gatherOrders.clear();
+                String winner=p.path("winnerPlayerId").asText("");
+                status.setText((winner.isBlank()?"DRAW":winner.equals(network.playerId())?"VICTORY":"DEFEAT")+" | "+p.path("resultReason").asText());
+                status.getStyleClass().add("game-result");
+            }
+        }
+        render();
+    }
+    public void networkStatus(String message){
+        disconnected=!network.isReady();
+        if(disconnected){cancelPlacement();gatherOrders.clear();animations.clear();motion.clear();}
+        if(!ended)status.setText(message+(disconnected?" — Reconnect UI pending.":""));render();
+    }
+    private Set<String> selectedForRender(){
+        Set<String> ids=new HashSet<>(selectedUnits);if(selectedBuilding!=null)ids.add(selectedBuilding);return ids;
+    }
+    private InteractionRules.Placement preview(){
+        if(placementType==null||mouseX<0||mouseY<0||snapshot==null)return null;
+        var p=gridAt(mouseX,mouseY);
+        return rules.placement(renderer.getMap(),snapshot,singleWorker(),placementType,(int)Math.floor(p.getX()+0.5),(int)Math.floor(p.getY()+0.5));
+    }
+    private void drawMap(long now){
+        if(snapshot==null)return;
+        renderer.render(canvas,camera,-1,-1,snapshot,motion,now,selectedForRender(),preview(),animations);
+        if(dragging&&placementType==null){
+            var gc=canvas.getGraphicsContext2D();
+            double x=Math.min(pressX,dragX),y=Math.min(pressY,dragY),w=Math.abs(dragX-pressX),h=Math.abs(dragY-pressY);
+            gc.setFill(Color.web("#E8C979",0.12));gc.fillRect(x,y,w,h);gc.setStroke(Color.web("#E8C979"));gc.setLineWidth(1.5);gc.strokeRect(x,y,w,h);
+        }
+    }
+    private static <T> void updateItems(ComboBox<T> combo,List<T> items){
+        if(!combo.getItems().equals(items)){
+            T old=combo.getValue();combo.getItems().setAll(items);
+            if(old!=null&&items.contains(old))combo.setValue(old);else if(!items.isEmpty())combo.setValue(items.getFirst());else combo.setValue(null);
+        }
+    }
+    private void refreshControls(){
+        if(updating)return;updating=true;
+        try{
+            var worker=singleWorker();
+            var b=snapshot==null?null:snapshot.entity(selectedBuilding);
+            var viewed=snapshot==null?null:snapshot.entity(inspected);
+            if(viewed==null&&b!=null)viewed=b;
+            if(viewed==null&&snapshot!=null&&selectedUnits.size()==1)viewed=snapshot.entity(selectedUnits.iterator().next());
+            if(viewed!=null){
+                var o=viewed.sprite();
+                details.setText(InteractionRules.label(o.type())+(o.slot()>0?" · Player "+o.slot():"")+
+                        (viewed.maxHp()>0?"\nHP "+o.hp()+"/"+viewed.maxHp():"")+
+                        (viewed.unit()?"\n"+viewed.state():"")+
+                        (!viewed.complete()?"\nBuild "+viewed.buildTicks()+"/"+viewed.requiredBuildTicks()+" ticks":"")+
+                        (o.amount()>0?"\nRemaining "+o.amount():""));
+            }else details.setText(selectedUnits.isEmpty()?"Select a unit or building":selectedUnits.size()+" owned units selected");
+            List<InteractionRules.BuildingOption> choices=worker!=null&&snapshot!=null?rules.buildings(snapshot.ownFaction()):List.of();
+            updateItems(buildingOptions,choices);
+            var option=buildingOptions.getValue();
+            var placement=preview();
+            buildHint.setText(placementType!=null?(placement==null?"Move cursor over map":placement.reason()):
+                    option==null?"Select one Worker":InteractionRules.costText(option.cost())+" · "+option.width()+"×"+option.height()
+                            +("\n"+(rules.affordable(snapshot.resources(),option.cost())?"":"Insufficient resources")));
+            build.setText(placementType==null?"Place building":"Cancel placement");
+            buildingOptions.setDisable(blocked()||worker==null||placementType!=null);
+            build.setDisable(blocked()||worker==null||option==null);
+            var types=b==null||!own(b)?List.<InteractionRules.UnitOption>of():rules.trainable(b.sprite().type(),snapshot.ownFaction());
+            updateItems(unitOptions,types);var u=unitOptions.getValue();
+            String why=rules.trainingBlock(snapshot,b,u);
+            trainHint.setText(u==null?"Select your production building":InteractionRules.costText(u.cost())+(why.isEmpty()?"":"\n"+why));
+            unitOptions.setDisable(blocked()||types.isEmpty());train.setDisable(blocked()||!why.isEmpty());
+            if(b!=null&&own(b)){
+                StringBuilder q=new StringBuilder("Queue: "+b.queue().size()+"/5");
+                for(var t:b.queue())q.append("\n").append(InteractionRules.label(t.type())).append(" · ").append(String.format(Locale.ROOT,"%.1fs",t.remainingTicks()/(double)renderer.getMap().tickRate()));
+                queueLabel.setText(q.toString());
+            }else queueLabel.setText("");
+            stop.setDisable(blocked()||selectedUnits.isEmpty());surrender.setDisable(blocked());back.setDisable(!ended&&!disconnected);
+        }finally{updating=false;}
+    }
+    private void render(){
+        refreshControls();
+        if(snapshot==null){
+            var gc=canvas.getGraphicsContext2D();gc.setFill(Color.web("#171C23"));gc.fillRect(0,0,canvas.getWidth(),canvas.getHeight());return;
+        }
+        renderDirty=true;
+        var r=snapshot.resources();int rate=renderer.getMap().tickRate();
+        long seconds=Math.max(0,renderer.getMap().maxMatchMinutes()*60L-snapshot.tick()/rate);
+        hud.setText("PLAYER "+snapshot.ownSlot()+" · "+snapshot.ownFaction()+"    |    Wood "+r.get("wood")+"    Stone "+r.get("stone")+
+                "    Food "+r.get("food")+"    Gold "+r.get("gold")+"    Iron "+r.get("iron")+
+                "    |    Population "+snapshot.activePopulation()+" + "+snapshot.reservedPopulation()+" / "+renderer.getMap().maxPopulation()+
+                "    |    "+String.format("%02d:%02d",seconds/60,seconds%60));
+        info.setText("Left select · Shift add · Drag group · Right order · Q/E rotate · WASD pan · Scroll zoom · X stop · Esc menu");
+    }
+}

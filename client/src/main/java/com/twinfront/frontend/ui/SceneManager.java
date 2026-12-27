@@ -8,25 +8,41 @@ import javafx.stage.Stage;
 public class SceneManager {
 
     private final Stage stage;
+    private Runnable sessionCleanup = () -> {};
 
     public SceneManager(Stage stage) {
         this.stage = stage;
+        stage.setOnCloseRequest(event -> closeSession());
     }
 
     public void showMainMenu() {
+        closeSession();
         MainMenu menu = new MainMenu(this);
         showScene(menu.createView());
     }
 
     public void showLobbyMenu() {
+        closeSession();
         LobbyMenu lobby = new LobbyMenu(this);
         showScene(lobby.createView());
     }
 
     public void showGameScreen() {
+        closeSession();
     GameScreen gameScreen = new GameScreen(this);
     showScene(gameScreen.createView());
 }
+
+    public void showLiveGameScreen(LiveGameScreen screen) {
+        showScene(screen.createView());
+    }
+
+    public void setSessionCleanup(Runnable cleanup) { sessionCleanup = cleanup; }
+    private void closeSession() {
+        Runnable cleanup = sessionCleanup;
+        sessionCleanup = () -> {};
+        cleanup.run();
+    }
 
     private void showScene(Parent root) {
 
@@ -40,6 +56,7 @@ public class SceneManager {
     }
 
     public void exitGame() {
+        closeSession();
         stage.close();
     }
 }

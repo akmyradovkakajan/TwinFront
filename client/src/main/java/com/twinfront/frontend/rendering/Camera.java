@@ -5,8 +5,8 @@ import javafx.geometry.Point2D;
 
 public final class Camera {
 
-    private static final double MIN_ZOOM = 0.50;
-    private static final double MAX_ZOOM = 2.00;
+    private static final double MIN_ZOOM = 0.75;
+    private static final double MAX_ZOOM = 1.50;
 
     private double centerX = (IsometricProjection.MAP_SIZE - 1) / 2.0;
     private double centerY = (IsometricProjection.MAP_SIZE - 1) / 2.0;
