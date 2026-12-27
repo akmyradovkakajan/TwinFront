@@ -1,0 +1,1146 @@
+--- a/server/src/main/java/com/twinfront/server/ClientSession.java
++++ b/server/src/main/java/com/twinfront/server/ClientSession.java
+@@ -24,6 +24,7 @@
+     Room room;
+     String faction;
+     boolean ready;
++    final Map<String, ObjectNode> pendingCommands = new HashMap<>();
+     final Map<String, Cached> responses = new HashMap<>();
+     final ArrayDeque<Long> requestTimes = new ArrayDeque<>();
+     final ArrayDeque<Long> heartbeatTimes = new ArrayDeque<>();
+--- a/server/src/main/java/com/twinfront/server/Room.java
++++ b/server/src/main/java/com/twinfront/server/Room.java
+@@ -4,15 +4,33 @@
+ import com.fasterxml.jackson.databind.node.ObjectNode;
+ import java.util.ArrayList;
+ import java.util.List;
++import java.util.ArrayDeque;
++import java.util.HashSet;
++import java.util.Set;
++import com.twinfront.server.game.GameEngine;
++import com.twinfront.shared.protocol.GameWireAdapter;
+ 
+ /** 双人大厅，slot 1 为 Host，slot 2 为 Guest。RoomService 负责同步。 */
+ class Room {
+     final String id;
+     final List<ClientSession> players = new ArrayList<>(2);
+ 
++    String loadingId;
++    String workerId;
++    long loadDeadline;
++    final Set<String> loaded = new HashSet<>();
++    GameEngine engine;
++    long tick;
++    boolean finished;
++    long nextTick;
++    final ArrayDeque<PendingCommand> commands = new ArrayDeque<>();
++    record PendingCommand(String playerId, ObjectNode request, GameWireAdapter.Decoded decoded) {}
++
+     Room(String id) { this.id = id; }
+ 
+     String state() {
++        if (engine != null) return finished ? "FINISHED" : "IN_GAME";
++        if (loadingId != null) return "READY";
+         return players.size() == 2 && players.stream().allMatch(p -> p.faction != null && p.ready)
+                 ? "READY" : "WAITING";
+     }
+@@ -20,7 +38,7 @@
+     void putState(ObjectNode payload, String state) {
+         payload.put("state", state);
+         payload.put("hostId", players.isEmpty() ? null : players.getFirst().playerId);
+-        payload.put("loading", false); // 后续 Task 5 实现真正的加载流程。
++        payload.put("loading", loadingId != null);
+         ArrayNode list = payload.putArray("players");
+         for (int i = 0; i < players.size(); i++) {
+             ClientSession p = players.get(i);
+--- a/server/src/main/java/com/twinfront/server/RoomService.java
++++ b/server/src/main/java/com/twinfront/server/RoomService.java
+@@ -2,6 +2,17 @@
+ 
+ import com.fasterxml.jackson.databind.JsonNode;
+ import com.twinfront.server.net.HeartbeatState;
++import com.twinfront.server.net.ReconnectRegistry;
++import com.twinfront.server.game.GameEngine;
++import com.twinfront.shared.game.GameCommand;
++import com.twinfront.shared.game.CommandResult;
++import com.twinfront.shared.game.GameEvent;
++import com.twinfront.shared.protocol.OfficialMatchMetadata;
++import com.twinfront.shared.protocol.GameWireAdapter;
++import java.io.IOException;
++import java.util.List;
++import java.util.ArrayList;
++import java.util.concurrent.TimeUnit;
+ import com.fasterxml.jackson.databind.node.ObjectNode;
+ import com.twinfront.shared.model.FactionType;
+ import com.twinfront.shared.protocol.Frames;
+@@ -14,11 +25,12 @@
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+-/** Task 3/4：V2 握手、校验、请求去重及双人大厅。状态变化在同一锁内完成。 */
++/** Task 3–7：V2握手、双人大厅、加载、现有引擎路由与重连。状态变化在同一锁内完成。 */
+ class RoomService {
+     private static final Logger LOG = LoggerFactory.getLogger(RoomService.class);
+     private static final int CODE_SPACE = 900000;
+     private static final int REQUESTS_PER_SECOND = 30;
++    private static final int MAX_CACHED_REQUESTS = 65536; // 30/s × 30min + 握手/心跳余量
+     private static final Set<String> TOP_FIELDS = Set.of("protocolVersion","type","requestId","playerId","roomId","payload");
+     // UUID 仅用于连接绑定及房间隔离，不是身份认证凭证。
+     private final Map<String, ClientSession> activePlayers = new HashMap<>();
+@@ -26,6 +38,28 @@
+     private final BitSet usedCodes = new BitSet(CODE_SPACE);
+     private final SecureRandom random = new SecureRandom();
+     private long eventSequence;
++    private final OfficialMatchMetadata metadata;
++    private final GameWireAdapter adapter;
++    private final String assetVersion;
++    private final long loadingNanos;
++    private final ReconnectRegistry reconnect = new ReconnectRegistry();
++    private static final long TICK_NANOS = 50_000_000L;
++    private static final Set<String> COMMANDS = Set.of("MOVE_UNIT","GATHER","BUILD","RESUME_BUILD",
++            "TRAIN","ATTACK","STOP","SURRENDER","SET_GATE","ENTER_KEEP","EXIT_KEEP");
++
++    RoomService() { this(defaultMetadata(), "TEST_ONLY", TimeUnit.SECONDS.toNanos(30)); }
++    RoomService(OfficialMatchMetadata metadata, String assetVersion, long loadingNanos) {
++        this.metadata = metadata;
++        this.adapter = new GameWireAdapter(metadata);
++        if (assetVersion == null || assetVersion.isBlank() || assetVersion.length() > 128 || loadingNanos <= 0)
++            throw new IllegalArgumentException("Invalid loading configuration");
++        this.assetVersion = assetVersion;
++        this.loadingNanos = loadingNanos;
++    }
++    private static OfficialMatchMetadata defaultMetadata() {
++        try { return OfficialMatchMetadata.loadDefault(); }
++        catch (IOException e) { throw new IllegalStateException("Official configuration unavailable", e); }
++    }
+ 
+     /** 独立于Socket读取，恶意半包或持续无效流量不能延长连接。 */
+     synchronized void checkHeartbeat(ClientSession s) {
+@@ -78,6 +112,11 @@
+             }
+             return; // 响应不产生再次响应或普通请求缓存
+         }
++        ObjectNode pending = s.pendingCommands.get(requestId);
++        if (pending != null) {
++            if (!pending.equals(m)) send(s,error(s,m,"BAD_REQUEST","requestId already pending with different content"));
++            return;
++        }
+         ClientSession.Cached cached = s.responses.get(requestId);
+         // 重试只回放原最终响应，不重新执行或广播。
+         if (cached != null) {
+@@ -86,7 +125,7 @@
+             return;
+         }
+         // 缓存上限为本地实现防护（非新的游戏要求）；不逐出旧ID，避免重复执行。
+-        if (s.responses.size() >= 16384) { s.close(); return; }
++        if (s.responses.size() >= MAX_CACHED_REQUESTS) { s.close(); return; }
+         if ("PING".equals(type)) {
+             if (!payload.isEmpty() || (m.has("roomId") && !matchesRoom(s,m))) {
+                 complete(s,m,error(s,m,"BAD_REQUEST","Invalid heartbeat")); return;
+@@ -102,26 +141,265 @@
+             case "HELLO" -> hello(s,m,payload);
+             case "CREATE_ROOM" -> create(s,m,payload);
+             case "JOIN_ROOM" -> join(s,m,payload);
+-            case "LEAVE_ROOM", "SELECT_FACTION", "SET_READY", "START_GAME" -> {
++            case "RECONNECT" -> reconnect(s,m,payload);
++            case "LEAVE_ROOM", "SELECT_FACTION", "SET_READY", "START_GAME", "LOAD_READY" -> {
+                 if (!matchesRoom(s,m)) { complete(s,m,error(s,m,"INVALID_STATE","Not a member of this room")); return; }
++                if ((s.room.loadingId != null || s.room.engine != null) &&
++                        (type.equals("SELECT_FACTION") || type.equals("SET_READY"))) {
++                    complete(s,m,error(s,m,"INVALID_STATE","Faction and readiness are locked")); return;
++                }
+                 switch (type) {
+                     case "LEAVE_ROOM" -> {
+                         if (!payload.isEmpty()) { complete(s,m,error(s,m,"BAD_REQUEST","Expected empty payload")); return; }
++                        if (s.room.engine != null && !s.room.finished) {
++                            complete(s,m,error(s,m,"INVALID_STATE","Use SURRENDER during a match")); return;
++                        }
+                         complete(s,m,action(s,m)); leave(s);
+                     }
+                     case "SELECT_FACTION" -> selectFaction(s,m,payload);
+                     case "SET_READY" -> setReady(s,m,payload);
+-                    case "START_GAME" -> {
+-                        // Task 5：不伪造 GAME_STARTED 或地图加载，先保护 Host 权限和大厅状态。
+-                        if (!payload.isEmpty()) complete(s,m,error(s,m,"BAD_REQUEST","Expected empty payload"));
+-                        else if (s.room.players.getFirst() != s) complete(s,m,error(s,m,"NOT_HOST","Only host can start"));
+-                        else complete(s,m,error(s,m,"INVALID_STATE","Match loading is not implemented in this task"));
++                    case "START_GAME" -> start(s,m,payload);
++                    case "LOAD_READY" -> loadReady(s,m,payload);
++                }
++            }
++            default -> {
++                if (COMMANDS.contains(type)) queueCommand(s,m,payload,type);
++                else complete(s,m,error(s,m,"BAD_REQUEST","Unsupported or unknown message type"));
++            }
++        }
++    }
++
++    /** 加载期间保持 READY，加载轮次ID防止旧确认误开新局。 */
++    private void start(ClientSession s,ObjectNode m,ObjectNode p) {
++        Room r=s.room;
++        if (!p.isEmpty()) { complete(s,m,error(s,m,"BAD_REQUEST","Expected empty payload")); return; }
++        if (r.players.getFirst()!=s) { complete(s,m,error(s,m,"NOT_HOST","Only host can start")); return; }
++        if (!r.state().equals("READY") || r.loadingId!=null) {
++            complete(s,m,error(s,m,"INVALID_STATE","Room must be ready and not loading")); return;
++        }
++        r.loadingId=UUID.randomUUID().toString();
++        r.loadDeadline=System.nanoTime()+loadingNanos;
++        r.loaded.clear();
++        complete(s,m,action(s,m));
++        ObjectNode e=event(r,"GAME_LOADING");
++        e.set("payload",loadMetadata(r));
++        r.broadcast(e); broadcastUpdate(r,r.state());
++        String attempt=r.loadingId; r.workerId=attempt;
++        Thread.ofVirtual().start(()->runRoom(r,attempt));
++    }
++
++    private ObjectNode loadMetadata(Room r) {
++        return Frames.JSON.createObjectNode().put("loadingId",r.loadingId).put("mapId",metadata.mapId())
++                .put("mapVersion",metadata.mapVersion()).put("mapHash",metadata.mapHash())
++                .put("balanceVersion",metadata.balanceVersion()).put("assetManifestVersion",assetVersion);
++    }
++
++    private void loadReady(ClientSession s,ObjectNode m,ObjectNode p) {
++        Room r=s.room;
++        if (r.loadingId==null || !r.loadingId.equals(p.path("loadingId").asText())) {
++            complete(s,m,error(s,m,"INVALID_STATE","No matching loading attempt")); return;
++        }
++        if (System.nanoTime()-r.loadDeadline>=0) {
++            complete(s,m,error(s,m,"INVALID_STATE","Loading expired")); cancelLoading(r,"LOAD_TIMEOUT",true); return;
++        }
++        if (!fieldsAllowed(p,Set.of("loadingId","mapId","mapVersion","mapHash","balanceVersion","assetManifestVersion","success"))
++                || !p.path("success").isBoolean()) {
++            complete(s,m,error(s,m,"BAD_REQUEST","Invalid load confirmation")); return;
++        }
++        if (!p.path("success").booleanValue()) {
++            complete(s,m,action(s,m)); cancelLoading(r,"LOAD_FAILED",true); return;
++        }
++        ObjectNode expected=loadMetadata(r);
++        for (var it=expected.fieldNames();it.hasNext();) {
++            String key=it.next();
++            if (!expected.get(key).equals(p.get(key))) {
++                complete(s,m,error(s,m,"VERSION_MISMATCH","Loading metadata mismatch"));
++                cancelLoading(r,"VERSION_MISMATCH",true); return;
++            }
++        }
++        if (!r.loaded.add(s.playerId)) { complete(s,m,action(s,m)); return; }
++        if (r.loaded.size()!=2) { complete(s,m,action(s,m)); return; }
++        try {
++            var a=r.players.get(0); var b=r.players.get(1);
++            GameEngine engine=GameEngine.createDefault(r.id,new GameEngine.PlayerSpec(a.playerId,1,FactionType.valueOf(a.faction)),
++                    new GameEngine.PlayerSpec(b.playerId,2,FactionType.valueOf(b.faction)));
++            // 初始化可能耗时；不得在截止后开始。
++            if (System.nanoTime()-r.loadDeadline>=0) {
++                complete(s,m,error(s,m,"INVALID_STATE","Loading expired")); cancelLoading(r,"LOAD_TIMEOUT",true); return;
++            }
++            adapter.snapshotData(engine.snapshot());
++            r.engine=engine;
++        } catch (IOException | RuntimeException ex) {
++            LOG.warn("Match initialization failed: roomId={}",r.id,ex);
++            complete(s,m,error(s,m,"INVALID_STATE","Match initialization failed")); cancelLoading(r,"LOAD_FAILED",true); return;
++        }
++        ObjectNode common=loadMetadata(r);
++        r.loadingId=null; r.loaded.clear(); r.tick=0;
++        complete(s,m,action(s,m));
++        for (int i=0;i<r.players.size();i++) {
++            ClientSession player=r.players.get(i);
++            var grant=reconnect.issue(key(r,player.playerId),i+1);
++            ObjectNode started=event(r,"GAME_STARTED");
++            started.set("payload", common.deepCopy().put("slot",i+1).put("reconnectToken",grant.token()));
++            player.send(started);
++        }
++        broadcastUpdate(r,r.state());
++        sendSnapshot(r,r.engine.snapshot(),null);
++        r.nextTick=System.nanoTime()+TICK_NANOS;
++    }
++
++    private void cancelLoading(Room r,String reason,boolean update) {
++        if (r.loadingId==null) return;
++        String id=r.loadingId;
++        r.loadingId=null; r.loaded.clear(); r.players.forEach(p->p.ready=false);
++        ObjectNode failure=event(r,"ERROR");
++        failure.withObject("/payload").put("code",reason).put("message","Match loading cancelled").put("loadingId",id);
++        r.broadcast(failure);
++        if (update) broadcastUpdate(r,"WAITING");
++    }
++
++    private void runRoom(Room r,String attempt) {
++        try {
++            while (true) {
++                synchronized(this) {
++                    if (rooms.get(r.id)!=r || r.finished || !attempt.equals(r.workerId)) return;
++                    if (r.engine==null) {
++                        if (!attempt.equals(r.loadingId)) return;
++                        if (System.nanoTime()-r.loadDeadline>=0) { cancelLoading(r,"LOAD_TIMEOUT",true); return; }
++                    } else if (System.nanoTime()-r.nextTick>=0) {
++                        // 每帧统一处理指令及到期断线，再交给已有权威引擎结算。
++                        tickRoom(r);
++                        r.nextTick+=TICK_NANOS;
++                        // 过载时限制追赶，不伪造逻辑Tick；正式并发性能待实测。
++                        if (System.nanoTime()-r.nextTick>4*TICK_NANOS) r.nextTick=System.nanoTime()+TICK_NANOS;
+                     }
+                 }
+-            }
+-            default -> complete(s,m,error(s,m,"BAD_REQUEST","Unsupported or unknown message type"));
+-        }
+-    }
++                Thread.sleep(5);
++            }
++        } catch (InterruptedException ex) { Thread.currentThread().interrupt(); }
++        catch (RuntimeException ex) {
++            LOG.error("Room tick failed: roomId={}",r.id,ex);
++            synchronized(this) { if (rooms.get(r.id)==r) closeRoom(r); }
++        }
++    }
++
++    private void queueCommand(ClientSession s,ObjectNode m,ObjectNode p,String type) {
++        if (!matchesRoom(s,m) || s.room.engine==null) {
++            complete(s,m,commandResult(s,m,CommandResult.reject(CommandResult.Code.INVALID_STATE,"Match not started"))); return;
++        }
++        Room r=s.room;
++        if (r.finished) { complete(s,m,commandResult(s,m,CommandResult.reject(CommandResult.Code.MATCH_ENDED,"Match finished"))); return; }
++        GameWireAdapter.Decoded decoded;
++        try { decoded=adapter.decode(type,p); }
++        catch (IllegalArgumentException ex) {
++            complete(s,m,commandResult(s,m,CommandResult.reject(CommandResult.Code.BAD_REQUEST,ex.getMessage()))); return;
++        }
++        if (r.commands.size()>=256) {
++            complete(s,m,commandResult(s,m,CommandResult.reject(CommandResult.Code.QUEUE_FULL,"Room command queue full"))); return;
++        }
++        s.pendingCommands.put(m.path("requestId").asText(),m.deepCopy());
++        r.commands.add(new Room.PendingCommand(s.playerId,m.deepCopy(),decoded));
++    }
++
++    private ObjectNode commandResult(ClientSession s,ObjectNode m,CommandResult result) {
++        ObjectNode response=response(s,m,"COMMAND_RESULT");
++        response.set("payload",adapter.resultData(result)); return response;
++    }
++
++    private void tickRoom(Room r) {
++        for (var due:reconnect.collectExpired(r.id,System.nanoTime())) r.engine.disconnectTimeout(due.playerId());
++        while (!r.commands.isEmpty()) {
++            var pending=r.commands.removeFirst();
++            ClientSession player=r.players.stream().filter(x->x.playerId.equals(pending.playerId())).findFirst().orElseThrow();
++            var decoded=pending.decoded();
++            ObjectNode reply;
++            if (decoded.grouped()) {
++                Map<Long,CommandResult> results=new java.util.LinkedHashMap<>();
++                if (decoded.type()==GameCommand.Type.MOVE_UNIT) {
++                    results=r.engine.moveGroup(player.playerId,decoded.commands().stream().map(GameCommand::actorId).toList(),
++                            decoded.commands().getFirst().position());
++                } else for (var c:decoded.commands()) results.put(c.actorId(),r.engine.execute(player.playerId,c));
++                boolean all=results.values().stream().allMatch(CommandResult::accepted);
++                reply=commandResult(player,pending.request(),all?CommandResult.ok():results.values().stream()
++                        .filter(x->!x.accepted()).findFirst().orElseThrow());
++                var list=reply.withObject("/payload").putArray("results");
++                results.forEach((id,v)->list.add(adapter.resultData(v).put("unitId",GameWireAdapter.entityId(id))));
++            } else reply=commandResult(player,pending.request(),r.engine.execute(player.playerId,decoded.commands().getFirst()));
++            player.pendingCommands.remove(pending.request().path("requestId").asText());
++            complete(player,pending.request(),reply);
++        }
++        var update=r.engine.advanceTick(); r.tick=update.tick();
++        for (var item:update.events()) {
++            if (item.type()==GameEvent.Type.GAME_OVER) continue; // 终局只发统一GAME_OVER
++            ObjectNode e=event(r,"GAME_EVENT");
++            var p=e.withObject("/payload").put("eventType",item.type().name()).put("playerId",item.playerId()).put("detail",item.detail());
++            if (item.entityId()>0) p.put("entityId",GameWireAdapter.entityId(item.entityId()));
++            r.broadcast(e);
++        }
++        if (update.snapshot()!=null) {
++            sendSnapshot(r,update.snapshot(),null);
++            if (update.snapshot().outcome()!=null) {
++                r.finished=true; reconnect.invalidateRoom(r.id);
++                ObjectNode over=event(r,"GAME_OVER");
++                over.set("payload",adapter.outcomeData(update.snapshot().outcome())); r.broadcast(over);
++                broadcastUpdate(r,r.state());
++                // 终局释放游戏请求缓存；后续新指令仍返回MATCH_ENDED。
++                r.players.forEach(p->{p.responses.entrySet().removeIf(x->COMMANDS.contains(x.getValue().request().path("type").asText()));p.pendingCommands.clear();});
++                if (r.players.stream().allMatch(ClientSession::isClosed)) closeRoom(r);
++            }
++        }
++    }
++
++    private void sendSnapshot(Room r,com.twinfront.shared.game.GameSnapshot snap,ClientSession target) {
++        ObjectNode frame=event(r,"STATE_SNAPSHOT");
++        frame.set("payload",adapter.snapshotData(snap));
++        for (ObjectNode part:SnapshotFrames.split(frame)) {
++            part.put("eventId","event-"+(++eventSequence));
++            if (target==null) r.broadcast(part); else target.send(part);
++        }
++    }
++
++    private static ReconnectRegistry.PlayerKey key(Room room,String player) {
++        return new ReconnectRegistry.PlayerKey(room.id,player);
++    }
++
++    private void reconnect(ClientSession s,ObjectNode m,ObjectNode p) {
++        String id=text(m.get("roomId"),6);
++        Room r=id==null?null:rooms.get(id);
++        String token=text(p.get("reconnectToken"),64);
++        ObjectNode reply=response(s,m,"RECONNECT_RESULT");
++        var data=reply.withObject("/payload");
++        if (s.room!=null || r==null || r.engine==null || r.finished || p.size()!=1 || token==null) {
++            data.put("accepted",false).put("code","INVALID_STATE");
++            send(s,reply); return;
++        }
++        int slot=-1;
++        for(int i=0;i<r.players.size();i++) if(r.players.get(i).playerId.equals(s.playerId)&&r.players.get(i).isClosed()) slot=i;
++        if(slot<0) { data.put("accepted",false).put("code","INVALID_STATE"); send(s,reply); return; }
++        ClientSession old=r.players.get(slot);
++        // 同一比赛的请求ID跨重连仍须唯一，避免新HELLO与旧指令冲突。
++        boolean collision=old.pendingCommands.keySet().stream().anyMatch(s.responses::containsKey) ||
++                old.responses.entrySet().stream().anyMatch(e->COMMANDS.contains(e.getValue().request().path("type").asText())&&
++                        s.responses.containsKey(e.getKey()));
++        if(collision || old.pendingCommands.containsKey(m.path("requestId").asText()) ||
++                old.responses.containsKey(m.path("requestId").asText())) {
++            data.put("accepted",false).put("code","BAD_REQUEST");send(s,reply);return;
++        }
++        var result=reconnect.redeem(key(r,s.playerId),token,System.nanoTime());
++        if(result.status()!=ReconnectRegistry.Status.OK) {
++            data.put("accepted",false).put("code",result.status().name()); send(s,reply); return;
++        }
++        // 仅延续本局的玩法请求；新连接HELLO等请求ID不得重用玩法ID。
++        old.responses.forEach((req,c)->{if(COMMANDS.contains(c.request().path("type").asText()))s.responses.put(req,c);});
++        s.pendingCommands.putAll(old.pendingCommands);
++        old.responses.clear(); old.pendingCommands.clear(); old.room=null;
++        s.room=r;s.faction=old.faction;s.ready=old.ready;r.players.set(slot,s);
++        data.put("accepted",true).put("code","OK").put("slot",slot+1).put("reconnectToken",result.grant().token());
++        // 不缓存或日志输出明文令牌；旧令牌立即失效。
++        send(s,reply);
++        sendSnapshot(r,r.engine.snapshot(),s);
++    }
++
+ 
+     private void hello(ClientSession s,ObjectNode m,ObjectNode p) {
+         if (s.playerId != null || m.has("roomId") || !p.has("clientVersion") || p.size()!=1 ||
+@@ -145,7 +423,7 @@
+ 
+     private void create(ClientSession s,ObjectNode m,ObjectNode p) {
+         if (m.has("roomId") || !p.isEmpty()) { complete(s,m,error(s,m,"BAD_REQUEST","Invalid CREATE_ROOM")); return; }
+-        if (s.room != null) { complete(s,m,error(s,m,"INVALID_STATE","Already in a room")); return; }
++        if (s.room != null || reserved(s.playerId)) { complete(s,m,error(s,m,"INVALID_STATE","Already in a room or reserved match slot")); return; }
+         String id=newRoomId();
+         if (id==null) { complete(s,m,error(s,m,"INVALID_STATE","Room code space exhausted")); return; }
+         Room room=new Room(id); rooms.put(id,room); room.players.add(s); s.room=room;
+@@ -158,9 +436,9 @@
+         if (id==null || !id.matches("[1-9][0-9]{5}") || !p.isEmpty()) {
+             complete(s,m,error(s,m,"BAD_REQUEST","Room code must contain six digits, first non-zero")); return;
+         }
+-        if (s.room != null) { complete(s,m,error(s,m,"INVALID_STATE","Already in a room")); return; }
++        if (s.room != null || reserved(s.playerId)) { complete(s,m,error(s,m,"INVALID_STATE","Already in a room or reserved match slot")); return; }
+         Room room=rooms.get(id);
+-        String code=room==null?"ROOM_NOT_FOUND":room.players.size()>=2?"ROOM_FULL":"OK";
++        String code=room==null?"ROOM_NOT_FOUND":room.players.size()>=2?"ROOM_FULL":room.engine!=null?"ROOM_NOT_FOUND":"OK";
+         ObjectNode r=response(s,m,"JOIN_RESULT");
+         r.withObject("/payload").put("accepted",code.equals("OK")).put("code",code)
+                 .put("message",switch(code){case "OK"->"Joined";case "ROOM_FULL"->"Room is full";default->"Room not found";});
+@@ -194,26 +472,41 @@
+     }
+ 
+     synchronized void disconnected(ClientSession s) {
++        if (s.playerId!=null) activePlayers.remove(s.playerId,s);
++        Room r=s.room;
++        if (r!=null && r.engine!=null && !r.finished) {
++            // 保留槽位及玩法请求缓存；重复回调不延长30秒期限。
++            reconnect.markDisconnected(key(r,s.playerId),System.nanoTime());
++            return;
++        }
+         leave(s);
+-        if (s.playerId!=null) activePlayers.remove(s.playerId,s);
+-        s.responses.clear(); s.requestTimes.clear(); s.heartbeatTimes.clear();
+-    }
+-
+-    /** 大厅断线不保留槽位，比赛内重连由 Task 7 实现。 */
++        s.responses.clear(); s.pendingCommands.clear(); s.requestTimes.clear(); s.heartbeatTimes.clear();
++    }
++
++    private boolean reserved(String id) {
++        return rooms.values().stream().anyMatch(r->r.engine!=null && !r.finished &&
++                r.players.stream().anyMatch(p->id.equals(p.playerId)));
++    }
++
++    /** 大厅失联立即清理；加载失联取消加载；结束后释放整场。 */
+     private void leave(ClientSession s) {
+         Room room=s.room; if(room==null)return;
+-        if(room.players.getFirst()==s) {
+-            rooms.remove(room.id);
+-            ObjectNode closed=event(room,"ROOM_UPDATE");
+-            room.putState(closed.withObject("/payload"),"CLOSED");
+-            room.broadcast(closed);
+-            room.players.forEach(RoomService::reset);
+-            room.players.clear();
+-        } else {
++        if(room.loadingId!=null) cancelLoading(room,"LOAD_FAILED",false);
++        if(room.players.getFirst()==s || room.finished) closeRoom(room);
++        else {
+             room.players.remove(s); reset(s);
+             room.players.forEach(p->p.ready=false);
+             broadcastUpdate(room,"WAITING");
+         }
++    }
++
++    private void closeRoom(Room room) {
++        rooms.remove(room.id); reconnect.invalidateRoom(room.id); room.commands.clear();
++        ObjectNode closed=event(room,"ROOM_UPDATE");
++        room.putState(closed.withObject("/payload"),"CLOSED");
++        room.broadcast(closed);
++        room.players.forEach(p->{reset(p);p.pendingCommands.clear();});
++        room.players.clear();
+     }
+ 
+     private static void reset(ClientSession s){s.room=null;s.faction=null;s.ready=false;}
+@@ -266,17 +559,19 @@
+         return r;
+     }
+     private static void cache(ClientSession s,ObjectNode m,ObjectNode r){
+-        if(s.responses.size()<16384)s.responses.put(m.path("requestId").textValue(),new ClientSession.Cached(m.deepCopy(),r.deepCopy()));
++        // RECONNECT请求含明文凭据，成功、失败及限流路径均不得进入普通缓存。
++        if("RECONNECT".equals(m.path("type").asText()) || m.path("payload").has("reconnectToken")) return;
++        if(s.responses.size()<MAX_CACHED_REQUESTS)s.responses.put(m.path("requestId").textValue(),new ClientSession.Cached(m.deepCopy(),r.deepCopy()));
+     }
+     private static void complete(ClientSession s,ObjectNode m,ObjectNode r){cache(s,m,r);send(s,r);}
+     private static void send(ClientSession s,ObjectNode r){
+-        if (!"PONG".equals(r.path("type").asText())) LOG.info("roomId={} requestId={} event={} code={} tick=0",r.path("roomId").asText("-"),
+-                r.path("requestId").asText("-"),r.path("type").asText("-"),r.path("payload").path("code").asText("-"));
++        if (!"PONG".equals(r.path("type").asText())) LOG.info("roomId={} requestId={} event={} code={} tick={}",r.path("roomId").asText("-"),
++                r.path("requestId").asText("-"),r.path("type").asText("-"),r.path("payload").path("code").asText("-"),s.room==null?0:s.room.tick);
+         s.send(r);
+     }
+     private ObjectNode event(Room room,String type){
+         ObjectNode e=Frames.message(type);
+-        e.put("roomId",room.id);e.put("serverTick",0);e.put("eventId","event-"+(++eventSequence));return e;
++        e.put("roomId",room.id);e.put("serverTick",room.tick);e.put("eventId","event-"+(++eventSequence));return e;
+     }
+     private void broadcastUpdate(Room room,String state){
+         ObjectNode e=event(room,"ROOM_UPDATE");room.putState(e.withObject("/payload"),state);room.broadcast(e);
+--- a/server/src/main/java/com/twinfront/server/ServerMain.java
++++ b/server/src/main/java/com/twinfront/server/ServerMain.java
+@@ -20,7 +20,9 @@
+         OfficialMatchMetadata metadata = OfficialMatchMetadata.loadDefault();
+         log.info("Validated mapVersion={} balanceVersion={} mapHash={} size={}x{}",
+                 metadata.mapVersion(), metadata.balanceVersion(), metadata.mapHash(), metadata.width(), metadata.height());
+-        RoomService rooms = new RoomService();
++        String assets=System.getenv().getOrDefault("SERVER_ASSET_MANIFEST_VERSION","TEST_ONLY");
++        if ("TEST_ONLY".equals(assets)) log.warn("TEST_ONLY asset manifest: console integration only, not P0 asset acceptance");
++        RoomService rooms = new RoomService(metadata,assets,java.util.concurrent.TimeUnit.SECONDS.toNanos(30));
+         try (ServerSocket server = new ServerSocket()) {
+             String bind = System.getenv().getOrDefault("SERVER_BIND", "127.0.0.1");
+             server.bind(new InetSocketAddress(bind, port));
+--- /dev/null
++++ b/server/src/main/java/com/twinfront/server/SnapshotFrames.java
+@@ -0,0 +1,47 @@
++package com.twinfront.server;
++
++import com.fasterxml.jackson.databind.JsonNode;
++import com.fasterxml.jackson.databind.node.ObjectNode;
++import com.twinfront.shared.protocol.Frames;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.UUID;
++
++/** IR-04：按实体集合切分，不切断单实体；各片独立合法JSON，同一Tick及snapshotId。 */
++final class SnapshotFrames {
++    private static final List<String> ARRAYS=List.of("players","units","buildings","resourceNodes");
++    private SnapshotFrames(){}
++    static List<ObjectNode> split(ObjectNode full) {
++        if(size(full)<=Frames.MAX_LENGTH-128) return List.of(full);
++        ObjectNode base=full.deepCopy();
++        ObjectNode bp=base.withObject("/payload");
++        bp.put("snapshotId",UUID.randomUUID().toString()).put("partIndex",Integer.MAX_VALUE).put("partCount",Integer.MAX_VALUE);
++        for(String name:ARRAYS)bp.putArray(name);
++        int overhead=size(base);
++        List<ObjectNode> parts=new ArrayList<>();
++        ObjectNode current=base.deepCopy(); int used=overhead;
++        for(String name:ARRAYS) {
++            for(JsonNode entity:full.path("payload").path(name)) {
++                int length=size(entity)+1;
++                if(used+length>Frames.MAX_LENGTH-128) {
++                    if(used==overhead)throw new IllegalArgumentException("Single snapshot entity too large");
++                    parts.add(current);current=base.deepCopy();used=overhead;
++                }
++                if(used+length>Frames.MAX_LENGTH-128)throw new IllegalArgumentException("Single snapshot entity too large");
++                current.withObject("/payload").withArray(name).add(entity);
++                used+=length;
++            }
++        }
++        parts.add(current);
++        for(int i=0;i<parts.size();i++){
++            var part=parts.get(i);
++            part.withObject("/payload").put("partIndex",i).put("partCount",parts.size());
++            if(size(part)>Frames.MAX_LENGTH-128)throw new IllegalStateException("Snapshot frame exceeds limit");
++        }
++        return List.copyOf(parts);
++    }
++    private static int size(JsonNode node) {
++        try{return Frames.JSON.writeValueAsBytes(node).length;}
++        catch(java.io.IOException e){throw new IllegalArgumentException("Cannot serialize snapshot",e);}
++    }
++}
+--- a/server/src/main/java/com/twinfront/server/net/ReconnectRegistry.java
++++ b/server/src/main/java/com/twinfront/server/net/ReconnectRegistry.java
+@@ -13,7 +13,7 @@
+ import java.util.Objects;
+ 
+ /**
+- * 比赛重连凭据的独立内存组件。尚未接入比赛网络路由：
++ * 比赛重连凭据的独立内存组件。RoomService通过以下接口接入：
+  * GAME_STARTED时issue；检测断线时markDisconnected；恢复时redeem；
+  * 同Tick玩法结算前collectExpired；终局invalidateRoom。
+  * 不在大厅发放令牌，不改变游戏状态或替代GameEngine。
+--- /dev/null
++++ b/server/src/main/java/com/twinfront/server/tools/SnapshotAssembler.java
+@@ -0,0 +1,48 @@
++package com.twinfront.server.tools;
++
++import com.fasterxml.jackson.databind.JsonNode;
++import com.fasterxml.jackson.databind.node.ObjectNode;
++import java.util.List;
++
++/** Student 3测试端参考组装器，不修改Student 1正式UI。只提交完整、较新、同房间的快照。 */
++public final class SnapshotAssembler {
++    private static final List<String> ARRAYS=List.of("players","units","buildings","resourceNodes");
++    private final String roomId;
++    private long applied=-1, pendingTick=-1;
++    private String snapshotId;
++    private ObjectNode metadata;
++    private ObjectNode[] parts;
++    private int received;
++    public SnapshotAssembler(String roomId){this.roomId=roomId;}
++
++    /** 返回完整快照payload，未完整或旧快照返回null。TCP有序，但允许分片乱序及相同重复。 */
++    public ObjectNode accept(ObjectNode frame){
++        if(!"STATE_SNAPSHOT".equals(frame.path("type").asText())||!roomId.equals(frame.path("roomId").asText())||
++                !(frame.get("payload") instanceof ObjectNode p)||!frame.path("serverTick").isIntegralNumber()||
++                !p.path("matchTick").isIntegralNumber())return null;
++        long tick=frame.path("serverTick").asLong();
++        if(tick<0||tick!=p.path("matchTick").asLong()||tick<=applied||tick<pendingTick)return null;
++        for(String key:ARRAYS)if(!p.path(key).isArray())return null;
++        boolean fragmented=p.has("snapshotId")||p.has("partIndex")||p.has("partCount");
++        if(!fragmented){applied=tick;clear();return p.deepCopy();}
++        if(!p.path("snapshotId").isTextual()||!p.path("partIndex").isIntegralNumber()||!p.path("partCount").isIntegralNumber()||
++                !p.path("partIndex").canConvertToInt()||!p.path("partCount").canConvertToInt())return null;
++        String id=p.path("snapshotId").asText();
++        int index=p.path("partIndex").asInt(), count=p.path("partCount").asInt();
++        if(id.isBlank()||id.length()>128||count<2||count>256||index<0||index>=count)return null;
++        ObjectNode meta=p.deepCopy();meta.remove(List.of("snapshotId","partIndex","partCount"));
++        for(String key:ARRAYS)meta.remove(key);
++        if(tick>pendingTick||parts==null){clear();pendingTick=tick;snapshotId=id;metadata=meta;parts=new ObjectNode[count];}
++        if(!id.equals(snapshotId)||count!=parts.length||!meta.equals(metadata))return null;
++        if(parts[index]!=null){
++            if(!parts[index].equals(p)){clear();pendingTick=tick;} // 不接受冲突重复
++            return null;
++        }
++        parts[index]=p.deepCopy();received++;
++        if(received!=parts.length)return null;
++        ObjectNode assembled=metadata.deepCopy();
++        for(String key:ARRAYS){var array=assembled.putArray(key);for(ObjectNode part:parts)for(JsonNode item:part.path(key))array.add(item);}
++        applied=tick;clear();return assembled;
++    }
++    private void clear(){parts=null;metadata=null;snapshotId=null;received=0;pendingTick=-1;}
++}
+--- a/server/src/main/java/com/twinfront/server/tools/TestClient.java
++++ b/server/src/main/java/com/twinfront/server/tools/TestClient.java
+@@ -2,6 +2,7 @@
+ 
+ import com.fasterxml.jackson.databind.node.ObjectNode;
+ import com.twinfront.shared.protocol.Frames;
++import com.twinfront.shared.protocol.OfficialMatchMetadata;
+ import com.twinfront.server.net.HeartbeatState;
+ import java.io.DataInputStream;
+ import java.io.DataOutputStream;
+@@ -24,6 +25,8 @@
+     private static volatile Socket connection;
+     private static volatile String roomId;
+     private static volatile boolean welcomed;
++    private static volatile ObjectNode loading;
++    private static SnapshotAssembler snapshots;
+     private record Pending(ObjectNode message,long sentAt,boolean warned) {}
+ 
+     public static void main(String[] args) throws IOException {
+@@ -41,7 +44,7 @@
+             hello.withObject("/payload").put("clientVersion",Frames.APP_VERSION);
+             request(hello);
+             Thread.ofVirtual().start(TestClient::heartbeatAndTimeout);
+-            System.out.println("Commands: create | join CODE | faction OTTOMAN|BYZANTINE | ready | unready | leave | retry REQ-ID | quit");
++            System.out.println("Commands: create | join CODE | faction OTTOMAN|BYZANTINE | ready | unready | start | load-test | load-fail | stop UNIT-ID | move UNIT-ID X Y | train BUILDING-ID WORKER | surrender | leave | retry REQ-ID | quit");
+             Scanner input=new Scanner(System.in);
+             while(input.hasNextLine()){
+                 String[] words=input.nextLine().trim().split("\\s+");
+@@ -66,6 +69,34 @@
+             case "join"->{m=Frames.message("JOIN_ROOM");m.put("roomId",a);}
+             case "faction"->{m=Frames.message("SELECT_FACTION");m.withObject("/payload").put("factionId",a);}
+             case "ready","unready"->{m=Frames.message("SET_READY");m.withObject("/payload").put("ready",w[0].equals("ready"));}
++            case "start"->m=Frames.message("START_GAME");
++            case "load-test","load-fail"->{
++                ObjectNode state=loading;
++                if(state==null){System.out.println("Wait for GAME_LOADING");return;}
++                m=Frames.message("LOAD_READY");
++                ObjectNode p=state.deepCopy();
++                boolean success=false;
++                if(w[0].equals("load-test")){
++                    var local=OfficialMatchMetadata.loadDefault();
++                    success=local.mapId().equals(p.path("mapId").asText()) &&
++                            local.mapVersion().equals(p.path("mapVersion").asText()) &&
++                            local.mapHash().equals(p.path("mapHash").asText()) &&
++                            local.balanceVersion().equals(p.path("balanceVersion").asText()) &&
++                            "TEST_ONLY".equals(p.path("assetManifestVersion").asText());
++                    System.out.println("TEST ONLY: local map/balance checked; no JavaFX asset acceptance.");
++                }
++                m.set("payload",p.put("success",success));
++            }
++            case "stop"->{if(w.length!=2){System.out.println("Usage: stop UNIT-ID");return;}
++                m=Frames.message("STOP");m.withObject("/payload").put("unitId",w[1]);}
++            case "move"->{
++                if(w.length!=4){System.out.println("Usage: move UNIT-ID X Y");return;}
++                try{m=Frames.message("MOVE_UNIT");m.withObject("/payload").put("unitId",w[1]).put("targetX",Integer.parseInt(w[2])).put("targetY",Integer.parseInt(w[3]));}
++                catch(NumberFormatException e){System.out.println("Expected integer coordinates");return;}
++            }
++            case "train"->{if(w.length!=3){System.out.println("Usage: train BUILDING-ID UNIT-TYPE");return;}
++                m=Frames.message("TRAIN");m.withObject("/payload").put("buildingId",w[1]).put("unitType",w[2]);}
++            case "surrender"->m=Frames.message("SURRENDER");
+             case "leave"->m=Frames.message("LEAVE_ROOM");
+             default->{System.out.println("Unknown command");return;}
+         }
+@@ -111,9 +142,26 @@
+                         default->{}
+                     }
+                 }else if(m.has("eventId")){
+-                    if(roomId==null||!roomId.equals(m.path("roomId").asText())||!events.add(m.path("eventId").asText()))continue;
++                    if(roomId==null||!roomId.equals(m.path("roomId").asText())||(!type.equals("STATE_SNAPSHOT")&&!events.add(m.path("eventId").asText())))continue;
+                     if(type.equals("ROOM_UPDATE")&&m.path("payload").path("state").asText().equals("CLOSED"))roomId=null;
+                 }
++                if(type.equals("GAME_LOADING"))loading=(ObjectNode)m.path("payload").deepCopy();
++                if(type.equals("GAME_STARTED"))snapshots=new SnapshotAssembler(roomId);
++                if(type.equals("GAME_STARTED")||type.equals("ERROR")&&m.path("payload").has("loadingId"))loading=null;
++                if(type.equals("STATE_SNAPSHOT")){
++                    var p=snapshots==null?null:snapshots.accept(m);
++                    if(p==null)continue;
++                    long tick=p.path("matchTick").asLong();
++                    if(tick==0 || tick%20==0 || p.path("status").asText().equals("FINISHED"))
++                        System.out.println("<- STATE_SNAPSHOT tick="+tick+" players="+p.path("players").size()+
++                                " units="+p.path("units").size()+" part="+p.path("partIndex").asInt(0)+"/"+p.path("partCount").asInt(1));
++                    if(tick==0)for(var unit:p.path("units"))if(PLAYER_ID.equals(unit.path("ownerPlayerId").asText()))
++                        System.out.println("Own unit "+unit.path("unitId").asText()+" "+unit.path("type").asText()+" position="+unit.path("position"));
++                    if(tick==0)for(var building:p.path("buildings"))if(PLAYER_ID.equals(building.path("ownerPlayerId").asText()))
++                        System.out.println("Own building "+building.path("buildingId").asText()+" "+building.path("type").asText());
++                    continue;
++                }
++                if(type.equals("GAME_STARTED")||type.equals("RECONNECT_RESULT"))m.withObject("/payload").remove("reconnectToken");
+                 if(!type.equals("PONG"))System.out.println("<- "+m);
+             }
+         }catch(IOException e){System.out.println("Connection closed");System.exit(0);}
+--- /dev/null
++++ b/server/src/test/java/com/twinfront/server/Student3MatchChecks.java
+@@ -0,0 +1,265 @@
++package com.twinfront.server;
++
++import com.fasterxml.jackson.databind.node.ObjectNode;
++import com.twinfront.shared.protocol.Frames;
++import com.twinfront.shared.protocol.OfficialMatchMetadata;
++import java.io.*;
++import java.net.*;
++import java.util.*;
++import java.util.concurrent.TimeUnit;
++import java.util.function.Predicate;
++
++/** 真实本地TCP：独立控制台集成测试，不依赖正式JavaFX素材。 */
++public final class Student3MatchChecks {
++    private static void require(boolean condition,String msg){if(!condition)throw new AssertionError(msg);}
++    private static ObjectNode payload(ObjectNode m){return m.withObject("/payload");}
++    private static String code(ObjectNode m){return m.path("payload").path("code").asText();}
++    private static void ok(ObjectNode m){require(m.path("payload").path("accepted").asBoolean(),"Expected accepted: "+m.path("type").asText()+" "+code(m));}
++    private static void code(ObjectNode m,String expected){require(expected.equals(code(m)),"Expected "+expected+" got "+code(m));}
++    static final class Harness implements AutoCloseable {
++        final RoomService rooms;
++        final ServerSocket listener=new ServerSocket(0,50,InetAddress.getLoopbackAddress());
++        final List<Peer> peers=new ArrayList<>();
++        Harness(long millis)throws Exception{
++            rooms=new RoomService(OfficialMatchMetadata.loadDefault(),"TEST_ONLY",TimeUnit.MILLISECONDS.toNanos(millis));
++            Thread.ofVirtual().start(()->{try{while(!listener.isClosed()){
++                Socket s=listener.accept();Thread.ofVirtual().start(()->ServerMain.serve(s,rooms));
++            }}catch(IOException e){if(!listener.isClosed())throw new UncheckedIOException(e);}});
++        }
++        Peer peer()throws Exception{return peer(UUID.randomUUID().toString());}
++        Peer peer(String id)throws Exception{Peer p=new Peer(listener.getLocalPort(),id);peers.add(p);return p;}
++        public void close()throws IOException{for(Peer p:peers)p.close();listener.close();}
++    }
++    static final class Peer implements AutoCloseable {
++        final String id; final Socket socket;
++        final DataInputStream in;final DataOutputStream out;
++        final List<ObjectNode> events=new ArrayList<>();
++        String room;
++        Peer(int port,String id)throws Exception{
++            this.id=id;socket=new Socket(InetAddress.getLoopbackAddress(),port);
++            socket.setSoTimeout(4000);socket.setTcpNoDelay(true);
++            in=new DataInputStream(socket.getInputStream());out=new DataOutputStream(socket.getOutputStream());
++            ObjectNode m=msg("HELLO");payload(m).put("clientVersion",Frames.APP_VERSION);
++            require(call(m).path("type").asText().equals("WELCOME"),"WELCOME");
++        }
++        ObjectNode msg(String type){ObjectNode m=Frames.message(type).put("requestId",UUID.randomUUID().toString()).put("playerId",id);
++            if(room!=null)m.put("roomId",room);return m;}
++        ObjectNode read()throws IOException{
++            while(true){ObjectNode m=Frames.read(in);
++                if(!m.path("type").asText().equals("PING"))return m;
++                Frames.write(out,Frames.message("PONG").put("playerId",id).put("requestId",m.path("requestId").asText()));
++            }
++        }
++        ObjectNode call(ObjectNode m)throws Exception{
++            Frames.write(out,m);while(true){ObjectNode r=read();
++                if(m.path("requestId").asText().equals(r.path("requestId").asText()))return r;
++                events.add(r);}
++        }
++        ObjectNode waitFor(String type,Predicate<ObjectNode> predicate)throws Exception{
++            for(var it=events.iterator();it.hasNext();){var m=it.next();if(type.equals(m.path("type").asText())&&predicate.test(m)){it.remove();return m;}}
++            long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(40);
++            while(System.nanoTime()<deadline){ObjectNode m=read();
++                if(type.equals(m.path("type").asText())&&predicate.test(m))return m;
++                // 长时间测试不要积压无关周期快照
++                if(!m.path("type").asText().equals("STATE_SNAPSHOT"))events.add(m);
++            }throw new AssertionError("Missing "+type);
++        }
++        ObjectNode event(String type)throws Exception{return waitFor(type,m->true);}
++        void create()throws Exception{room=call(msg("CREATE_ROOM")).path("roomId").asText();require(room.matches("[1-9][0-9]{5}"),"room");}
++        void join(String id)throws Exception{room=id;ok(call(msg("JOIN_ROOM")));}
++        void faction()throws Exception{var m=msg("SELECT_FACTION");payload(m).put("factionId","OTTOMAN");ok(call(m));}
++        void ready()throws Exception{var m=msg("SET_READY");payload(m).put("ready",true);ok(call(m));}
++        ObjectNode load(ObjectNode loading,boolean success){var m=msg("LOAD_READY");m.set("payload",loading.path("payload").deepCopy());payload(m).put("success",success);return m;}
++        public void close()throws IOException{socket.close();}
++    }
++    private static void prepare(Peer a,Peer b)throws Exception{a.create();b.join(a.room);a.faction();b.faction();a.ready();b.ready();}
++    private static void begin(Peer a,Peer b)throws Exception{
++        ok(a.call(a.msg("START_GAME")));
++        ok(a.call(a.load(a.event("GAME_LOADING"),true)));
++        ok(b.call(b.load(b.event("GAME_LOADING"),true)));
++    }
++    private static ObjectNode snapshot(Peer p,long min)throws Exception {
++        return p.waitFor("STATE_SNAPSHOT",m->m.path("payload").path("matchTick").asLong()>=min);
++    }
++    public static void loadingAndCommands()throws Exception{
++        try(Harness h=new Harness(30000)){
++            Peer a=h.peer(),b=h.peer(); prepare(a,b);
++            code(b.call(b.msg("START_GAME")),"NOT_HOST");
++            var start=a.msg("START_GAME");var ack=a.call(start);ok(ack);
++            require(ack.equals(a.call(start)),"duplicate START_GAME");
++            code(a.call(a.msg("START_GAME")),"INVALID_STATE");
++            code(a.call(a.msg("SURRENDER")),"INVALID_STATE");
++            var la=a.event("GAME_LOADING");var lb=b.event("GAME_LOADING");
++            require(la.path("payload").equals(lb.path("payload")),"loading mismatch");
++            code(b.call(b.msg("SET_READY")),"INVALID_STATE");
++            ok(a.call(a.load(la,true)));
++            code(a.call(a.msg("SURRENDER")),"INVALID_STATE");
++            ok(b.call(b.load(lb,true)));
++            var sa=a.event("GAME_STARTED");var sb=b.event("GAME_STARTED");
++            String ta=sa.path("payload").path("reconnectToken").asText(),tb=sb.path("payload").path("reconnectToken").asText();
++            require(ta.length()==43&&tb.length()==43&&!ta.equals(tb),"private token");
++            require(!sa.toString().contains(tb)&&!sb.toString().contains(ta),"token leakage");
++            ObjectNode initial=snapshot(a,0);
++            require(initial.path("payload").path("matchTick").asLong()==0,"initial tick");
++            require(initial.path("payload").path("units").size()==6,"initial units");
++            require(initial.path("payload").path("buildings").size()==2,"initial keeps");
++            String own="",enemy="";
++            for(var u:initial.path("payload").path("units")) {
++                if(a.id.equals(u.path("ownerPlayerId").asText()))own=u.path("unitId").asText();
++                else enemy=u.path("unitId").asText();
++            }
++            var stop=a.msg("STOP");payload(stop).put("unitId",own);
++            Frames.write(a.out,stop);Frames.write(a.out,stop);
++            // 两个相同在途请求仅执行一次，最终响应允许重试回放。
++            ObjectNode result;
++            do{result=a.read();}while(!stop.path("requestId").asText().equals(result.path("requestId").asText()));
++            ok(result);require(result.equals(a.call(stop)),"command retry result");
++            var bad=a.msg("STOP");payload(bad).put("unitId",enemy);code(a.call(bad),"NOT_OWNER");
++            var malformed=a.msg("STOP");payload(malformed).put("unitId",1);code(a.call(malformed),"BAD_REQUEST");
++            String keep="";
++            for(var building:initial.path("payload").path("buildings"))
++                if(a.id.equals(building.path("ownerPlayerId").asText()))keep=building.path("buildingId").asText();
++            var train=a.msg("TRAIN");payload(train).put("buildingId",keep).put("unitType","worker");
++            var trained=a.call(train);ok(trained);require(trained.equals(a.call(train)),"TRAIN retry");
++            final String keepId=keep;
++            var queue=a.waitFor("STATE_SNAPSHOT",m->{
++                for(var building:m.path("payload").path("buildings"))
++                    if(keepId.equals(building.path("buildingId").asText())&&building.path("trainingQueue").size()==1)return true;
++                return false;
++            });
++            require(queue.path("payload").path("players").get(0).path("reservedPopulation").asInt()==1,"duplicate training changed population");
++            var group=a.msg("STOP");payload(group).putArray("unitIds").add(own).add(enemy);
++            var groupResult=a.call(group);
++            require(groupResult.path("payload").path("results").size()==2&&!groupResult.path("payload").path("accepted").asBoolean(),"group per-unit result");
++            var later=snapshot(a,10);long t=later.path("serverTick").asLong();
++            require(t>=10&&t%2==0,"10Hz snapshot tick pattern");
++            System.out.println("Observed snapshot tick="+t+"; initial units=6, keeps=2");
++            ok(a.call(a.msg("SURRENDER")));
++            var over=b.event("GAME_OVER");
++            require(over.path("payload").path("winnerPlayerId").asText().equals(b.id),"winner");
++            require(over.path("payload").path("resultReason").asText().equals("SURRENDER"),"result reason");
++            code(a.call(a.msg("STOP")),"MATCH_ENDED");
++        }
++    }
++    public static void loadingFailureAndStaleAttempt()throws Exception{
++        try(Harness h=new Harness(30000)){
++            Peer a=h.peer(),b=h.peer();prepare(a,b);
++            ok(a.call(a.msg("START_GAME")));var la=a.event("GAME_LOADING");var lb=b.event("GAME_LOADING");
++            var bad=b.load(lb,true);payload(bad).put("mapHash","wrong");code(b.call(bad),"VERSION_MISMATCH");
++            var waiting=a.waitFor("ROOM_UPDATE",x->!x.path("payload").path("loading").asBoolean()&&
++                    x.path("payload").path("state").asText().equals("WAITING")&&x.path("payload").path("players").size()==2&&
++                    !x.path("payload").path("players").get(0).path("ready").asBoolean());
++            require(!waiting.path("payload").path("players").get(1).path("ready").asBoolean(),"ready reset");
++            a.ready();b.ready();ok(a.call(a.msg("START_GAME")));
++            var next=a.event("GAME_LOADING");b.event("GAME_LOADING");
++            require(!next.path("payload").path("loadingId").equals(la.path("payload").path("loadingId")),"load ID");
++            code(a.call(a.load(la,true)),"INVALID_STATE");
++            ok(a.call(a.load(next,false)));
++            code(a.call(a.msg("SURRENDER")),"INVALID_STATE");
++        }
++    }
++    public static void timeoutAndDisconnectDuringLoading()throws Exception{
++        try(Harness h=new Harness(350)){
++            Peer a=h.peer(),b=h.peer();prepare(a,b);ok(a.call(a.msg("START_GAME")));
++            var loading=a.event("GAME_LOADING");ok(a.call(a.load(loading,true)));
++            var failure=b.waitFor("ERROR",x->code(x).equals("LOAD_TIMEOUT"));
++            require(failure.path("payload").has("loadingId"),"timeout attempt");code(a.call(a.msg("SURRENDER")),"INVALID_STATE");
++            a.ready();b.ready();ok(a.call(a.msg("START_GAME")));a.event("GAME_LOADING");
++            b.close();a.waitFor("ROOM_UPDATE",x->x.path("payload").path("players").size()==1&&
++                    !x.path("payload").path("loading").asBoolean());
++        }
++    }
++    public static void reconnectAndReplay()throws Exception{
++        try(Harness h=new Harness(30000)){
++            Peer a=h.peer(),b=h.peer();prepare(a,b);begin(a,b);
++            String token=a.event("GAME_STARTED").path("payload").path("reconnectToken").asText();
++            b.event("GAME_STARTED");var initial=snapshot(a,0);
++            String own="";
++            for(var u:initial.path("payload").path("units"))if(a.id.equals(u.path("ownerPlayerId").asText()))own=u.path("unitId").asText();
++            var stop=a.msg("STOP");payload(stop).put("unitId",own);var original=a.call(stop);ok(original);
++            String id=a.id,room=a.room;a.close();Thread.sleep(200);
++            Peer restored=h.peer(id);restored.room=room;
++            var invalid=restored.msg("RECONNECT");payload(invalid).put("reconnectToken","x".repeat(43));code(restored.call(invalid),"TOKEN_INVALID");
++            var re=restored.msg("RECONNECT");payload(re).put("reconnectToken",token);
++            var result=restored.call(re);ok(result);
++            String replacement=result.path("payload").path("reconnectToken").asText();
++            require(replacement.length()==43&&!replacement.equals(token),"token rotated");
++            snapshot(restored,1);
++            require(original.equals(restored.call(stop)),"dedupe carried across reconnect");
++            restored.close();Thread.sleep(200);
++            Peer again=h.peer(id);again.room=room;
++            var stale=again.msg("RECONNECT");payload(stale).put("reconnectToken",token);code(again.call(stale),"TOKEN_INVALID");
++            var valid=again.msg("RECONNECT");payload(valid).put("reconnectToken",replacement);ok(again.call(valid));
++            ok(again.call(again.msg("SURRENDER")));b.event("GAME_OVER");
++        }
++    }
++    public static void splitLargeSnapshot()throws Exception{
++        ObjectNode full=Frames.message("STATE_SNAPSHOT").put("roomId","123456").put("serverTick",20).put("eventId","test");
++        var p=payload(full).put("mapVersion","2.1").put("matchTick",20);
++        for(String name:List.of("players","units","buildings","resourceNodes"))p.putArray(name);
++        for(int i=0;i<400;i++)p.withArray("units").addObject().put("unitId",""+(i+1)).put("detail","测"+"x".repeat(270));
++        require(Frames.JSON.writeValueAsBytes(full).length>65536,"fixture too short");
++        var pieces=SnapshotFrames.split(full);require(pieces.size()>1,"not split");
++        var rebuilt=Frames.JSON.createArrayNode();String id=pieces.getFirst().path("payload").path("snapshotId").asText();
++        for(int i=0;i<pieces.size();i++){
++            var part=pieces.get(i);var pp=part.path("payload");
++            require(pp.path("partIndex").asInt()==i&&pp.path("partCount").asInt()==pieces.size(),"part numbering");
++            require(id.equals(pp.path("snapshotId").asText())&&part.path("serverTick").asInt()==20,"part identity");
++            Frames.write(new DataOutputStream(OutputStream.nullOutputStream()),part);
++            pp.path("units").forEach(rebuilt::add);
++        }
++        require(rebuilt.equals(p.path("units")),"lossless reassembly");
++        var assembler=new com.twinfront.server.tools.SnapshotAssembler("123456");
++        var last=pieces.getLast();
++        require(assembler.accept(last)==null && assembler.accept(last)==null,"incomplete/duplicate applied");
++        ObjectNode assembled=null;
++        for(int i=0;i<pieces.size()-1;i++)assembled=assembler.accept(pieces.get(i));
++        require(assembled!=null&&assembled.equals(p),"atomic out-of-order reassembly");
++        require(assembler.accept(pieces.getFirst())==null,"old snapshot applied");
++        var mismatch=new com.twinfront.server.tools.SnapshotAssembler("123456");
++        require(mismatch.accept(pieces.getFirst())==null,"partial applied");
++        var wrong=last.deepCopy();payload(wrong).put("mapVersion","bad");
++        require(mismatch.accept(wrong)==null,"version mismatch applied");
++        require(mismatch.accept(last)!=null,"valid final fragment rejected");
++        var wrongRoom=full.deepCopy().put("roomId","999999");
++        require(new com.twinfront.server.tools.SnapshotAssembler("123456").accept(wrongRoom)==null,"wrong room accepted");
++        System.out.println("Oversized fixture bytes="+Frames.JSON.writeValueAsBytes(full).length+" parts="+pieces.size());
++    }
++    public static void twoRoomsIsolation()throws Exception{
++        try(Harness h=new Harness(30000)){
++            Peer a=h.peer(),b=h.peer(),c=h.peer(),d=h.peer();prepare(a,b);prepare(c,d);
++            begin(a,b);begin(c,d);a.event("GAME_STARTED");b.event("GAME_STARTED");c.event("GAME_STARTED");d.event("GAME_STARTED");
++            var x=snapshot(a,0);var y=snapshot(c,0);
++            require(!x.path("roomId").equals(y.path("roomId")),"isolated rooms");
++            ok(a.call(a.msg("SURRENDER")));b.event("GAME_OVER");
++            var further=snapshot(c,10);
++            require(further.path("payload").path("status").asText().equals("IN_GAME"),"other room stopped");
++            ok(c.call(c.msg("SURRENDER")));d.event("GAME_OVER");
++        }
++    }
++    public static void disconnectTimeout()throws Exception{
++        try(Harness h=new Harness(30000)){
++            Peer a=h.peer(),b=h.peer();prepare(a,b);begin(a,b);a.event("GAME_STARTED");b.event("GAME_STARTED");
++            long start=System.nanoTime();a.close();
++            b.socket.setSoTimeout(5000);
++            var over=b.event("GAME_OVER");
++            long ms=TimeUnit.NANOSECONDS.toMillis(System.nanoTime()-start);
++            require(ms>=29500&&ms<=36000,"30 second window: "+ms);
++            require(over.path("payload").path("resultReason").asText().equals("DISCONNECT_TIMEOUT"),"timeout result");
++            require(over.path("payload").path("winnerPlayerId").asText().equals(b.id),"timeout winner");
++            System.out.println("Actual disconnect-to-game-over ms="+ms);
++        }
++    }
++    public static void main(String[] args)throws Exception{
++        Map<String,NetworkChecks.Check> cases=new LinkedHashMap<>();
++        cases.put("loadingAndCommands",Student3MatchChecks::loadingAndCommands);
++        cases.put("loadingFailureAndStaleAttempt",Student3MatchChecks::loadingFailureAndStaleAttempt);
++        cases.put("timeoutAndDisconnectDuringLoading",Student3MatchChecks::timeoutAndDisconnectDuringLoading);
++        cases.put("reconnectAndReplay",Student3MatchChecks::reconnectAndReplay);
++        cases.put("splitLargeSnapshot",Student3MatchChecks::splitLargeSnapshot);
++        cases.put("twoRoomsIsolation",Student3MatchChecks::twoRoomsIsolation);
++        cases.put("disconnectTimeout",Student3MatchChecks::disconnectTimeout);
++        int n=0;for(var e:cases.entrySet()){e.getValue().run();n++;System.out.println("PASS "+e.getKey());}
++        System.out.println("RESULT "+n+"/"+cases.size()+" PASS (standalone Java runner; real loopback TCP except split fixture)");
++    }
++}
+--- /dev/null
++++ b/server/src/test/java/com/twinfront/server/Student3MatchTest.java
+@@ -0,0 +1,12 @@
++package com.twinfront.server;
++import org.junit.jupiter.api.Test;
++/** Maven与独立测试共享真实TCP断言。 */
++class Student3MatchTest {
++    @Test void loadingAndCommands()throws Exception{Student3MatchChecks.loadingAndCommands();}
++    @Test void loadingFailureAndStaleAttempt()throws Exception{Student3MatchChecks.loadingFailureAndStaleAttempt();}
++    @Test void timeoutAndDisconnectDuringLoading()throws Exception{Student3MatchChecks.timeoutAndDisconnectDuringLoading();}
++    @Test void reconnectAndReplay()throws Exception{Student3MatchChecks.reconnectAndReplay();}
++    @Test void splitLargeSnapshot()throws Exception{Student3MatchChecks.splitLargeSnapshot();}
++    @Test void twoRoomsIsolation()throws Exception{Student3MatchChecks.twoRoomsIsolation();}
++    @Test void disconnectTimeout()throws Exception{Student3MatchChecks.disconnectTimeout();}
++}
+--- a/README.md
++++ b/README.md
+@@ -1,6 +1,6 @@
+ # Lords Of Kings（TwinFront）— Student 3 网络开发基线
+ 
+-本项目是使用 Java 21、Maven、JavaFX 和 TCP 客户端/服务器架构的双人在线2D等距RTS课程项目。技术基线为 SRS V1.4，协议 V2。2026-12-26 本次只新增 Student 3 的心跳、断线检测及独立重连凭据组件；保留12月25日经验证的 Student 2 第3项和 Student 4 edit_7 源码，不提前合并其他成员尚在开发的代码。
++本项目是使用 Java 21、Maven、JavaFX 和 TCP 客户端/服务器架构的双人在线2D等距RTS课程项目。技术基线为 SRS V1.4，协议 V2。2026-12-27 仅在昨日 Student 3 已验证提交上推进 Task 5–7 的网络部分，继续使用原 Student 2 Task03 集成引擎与 Student 4 edit_7。未修改其他学生的实现、资源或公共数据模型。正式UI、驻守接口及最新成员代码仍待集成。
+ 
+ ## 模块与职责
+ | 模块 | 内容 |
+@@ -23,14 +23,28 @@
+ ```powershell
+ java -cp server/target/twinfront-server-1.0.0-SNAPSHOT.jar com.twinfront.server.tools.TestClient 127.0.0.1 7777
+ ```
+-看到 WELCOME 后 Host 输入 `create`，Guest 输入 `join 实际六位房间码`。两端输入 `faction OTTOMAN`，再各自输入 `ready`。应收到 READY；空闲超过20秒后仍可使用 `unready`、`ready`、`leave`。双向心跳自动运行；无须手动输入 PING。控制台提示和游戏交互保留英文。
++看到 WELCOME 后，在两个测试端按顺序输入：
+ 
+-## 本次功能范围
+-- 服务端与测试端5秒交换 PING/PONG；15秒无有效心跳关闭连接。独立检测不受半包、普通请求或无效响应影响。
+-- 256位随机令牌、SHA-256摘要、房间/玩家/槽位绑定、30秒窗口、轮换、一次性超时提取、终局失效：独立组件 `ReconnectRegistry`。
+-- 独立令牌组件尚未接入 GAME_STARTED、RECONNECT、STATE_SNAPSHOT 或 GameEngine；大厅断线仍按原规则移除玩家。未实际执行在线比赛重连或华为云部署。
+-- 正常指令仍为30条/秒，心跳不占普通指令额度；心跳另设独立防洪保护。
+-- 真实独立检查及Windows Maven复核（server 64/64、BUILD SUCCESS）见 `docs/Student3-Heartbeat-Recovery-2026-12-26.md`。
++| Host | Guest |
++|---|---|
++| `create` | `join 实际六位房间码` |
++| `faction OTTOMAN` | `faction OTTOMAN` |
++| `ready` | `ready` |
++| `start` | 等待 GAME_LOADING |
++| `load-test` | `load-test` |
++| 观察 GAME_STARTED、初始单位/建筑ID和周期快照 | 观察相同房间的权威状态 |
++| `train 自己Keep的ID WORKER` | `stop 自己的单位ID` |
++| `surrender`（一方即可） | 观察 GAME_OVER |
++| `leave` | `quit` |
++
++`load-test`只验证本地正式地图和配置，明确使用TEST_ONLY资产版本，不声称验证JavaFX核心素材。默认服务端也采用TEST_ONLY；正式版本需团队提供真实素材清单，设置 `SERVER_ASSET_MANIFEST_VERSION` 并由实际客户端检查。测试端不打印重连令牌。
++
++## 2026-12-27 网络功能
++- Task 5：仅Host且双方Ready允许START_GAME；保持READY并锁定加载；GAME_LOADING协商版本，LOAD_READY绑定loadingId，两方成功才初始化原GameEngine；失败、30秒到期或加载断线重置/清理大厅。
++- Task 6：已有九种指令通过GameWireAdapter转换，按房间Tick队列调用真实权威引擎。支持群体逐单位结果、30请求/秒、拒绝跨房间/未开始命令、请求去重、每50ms逻辑推进及每2Tick快照。快照按实体集合分片，测试端原子组装并拒绝旧快照；统一GAME_OVER。
++- Task 7：保留昨日5秒心跳与15秒检测，接入每人独立256位令牌、SHA-256摘要、30秒重连窗口、轮换与完整快照恢复。正常玩法请求ID跨重连去重，超时通过原引擎结算。重连协议在实际TCP自动测试覆盖；控制台交互未实现自动重连按钮。
++- ENTER_KEEP、EXIT_KEEP及真实驻守字段尚未进入这个旧引擎，不虚构状态/操作；需Student 2/4正式接口。所有房间仍共享服务同步锁，云端两房满载与攻击压力测试待Task 9。公开部署需团队确定安全传输和资产清单；课程测试建议保持回环+SSH隧道。
++- 详见 `docs/Student3-Match-Network-2026-12-27.md` 和本日真实测试日志。
+ 
+ ## 数据基线（保持不变）
+ 地图：160×160，等距瓦片64×32，180°对称；人口200/玩家，单位人口1，训练队列5/建筑。30分钟（36000 Tick），逻辑20Hz，计划快照10Hz。允许同阵营，两名玩家均合法选择并Ready才满足开局大厅条件。每方开局免费创建一名统帅，不训练、不复活；Keep只训练Worker，驻守及6格警戒出城为SRS规则，实际游戏逻辑由Student 2负责。初始资源木300、石200、食物300、金200、铁200。
+--- a/README-STUDENT3.md
++++ b/README-STUDENT3.md
+@@ -40,3 +40,7 @@
+ 本文件上文为12月25日历史记录；当前网络运行指南以根目录 README 为准。已实现双向心跳及独立断线检测，新增重连凭据组件（尚不接入真实比赛）。12月26日测试及提交范围见 `docs/Student3-Heartbeat-Recovery-2026-12-26.md`。本包仅使用前一天已验证共同基线，其他成员新任务待完成后再合并。
+ 
+ 12月26日Windows实测已补充：Maven test及package均BUILD SUCCESS，server 64/64通过；实际JAR启动、同阵营READY、30秒以上空闲保持、正常退出验证成功。详见当日开发记录及两个Windows终端摘录。
++
++
++## 2026-12-27 网络开发
++此前“尚未接入”属于12月25/26日记录。当前已接入真实加载、原GameEngine的命令与状态、分片及重连。请以根 README 和 `docs/Student3-Match-Network-2026-12-27.md` 为本日指南。其他学生的代码和资源逐文件验证保持原样；正式资产、驻守命令、最新四人集成仍待补齐。
+--- /dev/null
++++ b/docs/Student3-Match-Network-2026-12-27.md
+@@ -0,0 +1,50 @@
++# 2026年12月27日 Student 3 开发记录
++项目：Lords Of Kings / TwinFront；依据 SRS V1.4，协议 V2。
++范围：Student 3 网络/服务器代码。以上一日已验证的 Submission 为基线，不使用其他同学尚未提交的最新实现。12月26日华为云大厅测试是历史记录，今天未购买新云实例。
++
++## 当日完成
++| 任务 | 今日实现 | 尚需协调/确认 |
++|---|---|---|
++| 5 阵营选择与比赛启动 | 双方同阵营可选；Host权限、READY锁定、版本协商、按轮次确认、30秒加载窗口；调用现有权威引擎初始化 | 正式JavaFX客户端核心素材校验、真实资产清单 |
++| 6 游戏指令与状态同步 | 9种现有命令、队列及去重、按Tick执行、10Hz完整快照发送、超限分片、测试端原子重组、关键事件、GAME_OVER | ENTER_KEEP/EXIT_KEEP及实际驻守字段、完整GUI联调、满载带宽与容量 |
++| 7 断线检测与重连 | 心跳、30秒窗口、每方单独令牌、哈希存储、轮换、恢复槽位/指令去重/完整快照、超时交给原引擎 | UI自动重连、最终网络安全与真实云环境验证 |
++| 8 云部署 | 保留12月26日成功的ECS/SSH隧道部署方法 | 当日新版本尚未向云部署，不产生本日费用 |
++| 9/10 并发及集成 | 本地双房间四连接隔离检查 | 正式云端压力、安全测试、4人最终集成 |
++
++## 接口与实现细节
++1. 服务启动读取已经校验的正式地图2.1、平衡1.4及规范SHA-256。START_GAME无payload，仅Host、两玩家已选择阵营并Ready时接收。发出 `GAME_LOADING`，房间状态仍为READY，loading=true，锁定重复开局、改阵营及准备改动。LOAD_READY通过 `loadingId` 关联本轮，`success` 表示客户端加载结果。两个独立玩家确认成功并精确匹配元数据后进入IN_GAME，单播GAME_STARTED和各自令牌，随后初始tick=0完整快照。失败、版本不符、超时或大厅脱离时取消加载，清空Ready；Host脱离关闭房间。
++2. 现有引擎GameEngine.createDefault、execute、moveGroup、advanceTick、snapshot、disconnectTimeout由Student 2/4已有代码提供，未被修改。玩家归属使用会话绑定UUID而非阵营；两个玩家可选择同阵营。普通命令先校验协议、成员、状态、结构，再由原引擎验证所有权、路径、资源。每房队列上限256；每逻辑帧前顺序处理合法入队请求及断线到期；同Tick结果由原引擎确定。已支持MOVE_UNIT/GATHER/BUILD/RESUME_BUILD/TRAIN/ATTACK/STOP/SURRENDER/SET_GATE。群体MOVE_UNIT依原引擎moveGroup；群体ATTACK/STOP逐单位给出结果。ENTER_KEEP/EXIT_KEEP暂返回BAD_REQUEST（旧引擎无相应类型）。
++3. 20Hz调度目标（50ms），原引擎每2Tick生成快照。STATE_SNAPSHOT中mapVersion、matchTick、实体和资源来自真实引擎。分片使用payload中的snapshotId、partIndex、partCount，重复快照元信息，实体只出现一次，最大65536 UTF-8字节。测试端只应用同房间、同Tick、元信息一致且完整的集合，拒绝旧Tick。正式UI的渲染/插值由Student 1负责。
++4. RECONNECT需先HELLO（同UUID，已断线原槽位），顶层roomId和payload.reconnectToken；不能只凭UUID取回槽位。256位安全随机令牌在GAME_STARTED分别单播；摘要保存在服务端内存；收到重连成功单播新令牌和完整快照。旧凭据立即失效。重连凭据不进入普通请求缓存或日志，缓存仅延续游戏命令；请求ID同一场跨连接须唯一（推荐UUID）。结束令牌失效，统一GAME_OVER，超时由旧引擎判定。若新令牌响应丢失，旧令牌不能恢复；无持久化、无跨服务器恢复。测试用TCP明文应通过SSH隧道，不建议直接暴露公网。
++5. 加载确认字段及群体结果字段是基于既有SRS的网络候选，需正式团队对接。SRS要求实际P0素材检查；TEST_ONLY明确只供本地命令行测试。服务器不提供虚构正式素材版本。正式部署时设置SERVER_ASSET_MANIFEST_VERSION，并由真实客户端检查后再发送success=true。当前无驻守字段，不填造假空值。
++6. 当前原型以共享锁串行保证状态一致性，独立写线程防止阻塞发送，过载时限制追赶；未声称压力下恒定20Hz/10Hz。请求缓存65,536条为30分钟正常限流预留空间；长时恶意负载内存边界仍需正式压力测试。请求重放仅同会话或重连后的同局玩法缓存；终局清除玩法缓存。服务端临时存储会话，无账号级认证，UUID不是认证凭据。
++
++## 测试端操作（Windows）
++打开项目根目录运行：
++```powershell
++mvn -pl server -am clean test
++mvn -pl server -am clean package
++java -jar server/target/twinfront-server-1.0.0-SNAPSHOT.jar
++```
++另外两窗口运行：
++```powershell
++java -cp server/target/twinfront-server-1.0.0-SNAPSHOT.jar com.twinfront.server.tools.TestClient 127.0.0.1 7777
++```
++Host create；Guest join实际六位码；两方 faction OTTOMAN、ready；Host start；双方收到GAME_LOADING后分别 load-test。应看到GAME_STARTED、自己单位及Keep ID、STATE_SNAPSHOT。可用 train KEEP_ID WORKER、stop UNIT_ID、move UNIT_ID X Y、surrender；一方认输后两端看到GAME_OVER。测试端的load-fail可测试加载失败。重连及切片测试由自动化覆盖，交互测试端并非正式游戏客户端。
++
++## 验证范围
++见 evidence/student3 中日期为2026-12-27的独立执行记录。环境使用Java 21模块编译器及此前用户提供的依赖JAR，未安装Maven、未运行本日Windows Maven、无logback绑定（独立执行时SLF4J输出NOP提示）。独立检查与JUnit包装共用同一套断言。不得把本日结果表述为新版本华为云、正式素材、实时UI或完整网络安全验收。
++
++### 当日最终实际结果
++| 独立测试组 | 通过 |
++|---|---:|
++| Student 2 游戏逻辑回归 | 25/25 |
++| 地图与资源回归 | 14/14 |
++| TCP大厅/帧编解码/权限/限流 | 11/11 |
++| 协议适配 | 7/7 |
++| 心跳与凭据组件 | 7/7 |
++| 新比赛网络/加载/重连/分片/隔离 | 7/7 |
++| 合计 | 71/71 |
++
++实际新检查包含Host/Guest限制、禁止提前游戏指令、错误地图版本/旧加载轮次、350ms缩短的加载超时单测（生产30秒）、双方真实开局6单位2Keep、指令所有权、TRAIN重试只占一份人口预约、群体逐单位结果、快照Tick间隔、token轮换及拒绝旧token、恢复历史指令回执、双房间、真实断线后30,037ms终局、120,891字节合成快照拆成2片并无损原子重组。另启动真正的ServerMain及两个TestClient进程，实际完成同阵营开局、训练请求以及认输GAME_OVER（双方一致）。以上为本机Java测试，不是云端性能验收。
++源文件校验：shared 33、client 7、server/game 4、游戏测试5、测试资源1及父级/server pom均逐字节与昨日基线相同。Student 3 Java源/测试共10个变更路径。原SRS未修改。
+--- /dev/null
++++ b/docs/student3-2026-12-27-protocol.md
+@@ -0,0 +1,20 @@
++# Student 3 线上对接候选（2026-12-27）
++在原协议V2外层上继续使用6位roomId、requestId、playerId、payload；事件serverTick/eventId。以下JSON只示范payload，实际版本/摘要/令牌应从服务端消息读取，不使用假的素材清单或硬编码令牌。
++
++| 消息 | 方向 | payload / 结果 |
++|---|---|---|
++| START_GAME | C→S | {}；只有Host且READY、未加载 |
++| GAME_LOADING | S→C | loadingId、mapId、mapVersion、mapHash、balanceVersion、assetManifestVersion |
++| LOAD_READY | C→S | 原样回显这6个字段，加success布尔值；失败时success=false |
++| GAME_STARTED | S→C | 加载元数据、slot、reconnectToken（各玩家单播） |
++| MOVE_UNIT / STOP / TRAIN等 | C→S | 沿用GameWireAdapter；正十进制字符串实体ID |
++| COMMAND_RESULT | S→C | accepted/code/message/可选entityId；群体附results数组，各unitId及独立结果 |
++| STATE_SNAPSHOT | S→C | 完整逻辑快照；超限时payload附snapshotId、partIndex、partCount |
++| GAME_EVENT | S→C | eventType、playerId、detail、可选entityId |
++| RECONNECT | C→S | reconnectToken；先以原UUID完成HELLO，roomId位于外层 |
++| RECONNECT_RESULT | S→C | accepted/code；成功附slot及新reconnectToken，然后完整STATE_SNAPSHOT |
++| GAME_OVER | S→C | winnerPlayerId、resultReason、endTick |
++
++状态：WAITING → READY（loading=true期间仍READY）→ IN_GAME → FINISHED → CLOSED。失败将READY回到WAITING，并清空双方准备状态；旧loadingId无效。离开进行中比赛使用SURRENDER或断线，不能用LEAVE_ROOM绕开判定。当前serverTick为房间内逻辑Tick，和matchTick一致。
++
++未确定项：真实assetManifestVersion及P0资产清单；Student 1/2/4对loadingId、success、快照片元信息及群体results的确认；实际驻守字段与ENTER_KEEP/EXIT_KEEP的接入；正式UI会话凭据处理及安全传输。不要将TEST_ONLY标记用于教师最终整合演示中的正式资产验收。

@@ -1,0 +1,8 @@
+2026-12-27 Java 21 standalone validation
+Production sources: shared and server compiled successfully.
+All server test Java sources including JUnit wrappers compiled successfully.
+Runtime: OpenJDK 21.0.13.1.
+Compiler invocation: java -m jdk.compiler/com.sun.tools.javac.Main -encoding UTF-8 -cp <existing dependency jars> -d <classes> @sources.txt
+Dependencies: already supplied Student 4 baseline archive dependency jars. No Maven installation; no new Windows Maven build claimed. Independent runs use the same assertion methods as JUnit wrappers. SLF4J NOP warning expected for these direct runs.
+71/71 independent checks passed; separate ServerMain + 2 TestClient process smoke passed.
+No Huawei Cloud instance created today.

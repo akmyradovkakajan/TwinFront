@@ -1,0 +1,29 @@
+2026-12-26 Windows 实际运行记录（Begench 在聊天中提供的终端摘录，不是完整 Maven 日志）
+
+命令：mvn -pl server -am clean test
+[INFO] Results:
+[INFO] Tests run: 64, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Reactor Summary for TwinFront Parent 1.0.0-SNAPSHOT:
+[INFO] TwinFront Parent ................................... SUCCESS [  3.739 s]
+[INFO] twinfront-shared ................................... SUCCESS [  3.878 s]
+[INFO] twinfront-server ................................... SUCCESS [ 24.814 s]
+[INFO] BUILD SUCCESS
+[INFO] Total time:  32.540 s
+[INFO] Finished at: 2026-12-26T11:56:38+08:00
+
+命令：mvn -pl server -am clean package
+11:57:46.640 [virtual-202] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 18.20 s -- in com.twinfront.server.Student3RecoveryTest
+[INFO] Results:
+[INFO] Tests run: 64, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Building jar: C:\Users\Administrator\Desktop\proje-student 3\2026.12.26\server\target\twinfront-server-1.0.0-SNAPSHOT.jar
+[INFO] Replacing original artifact with shaded artifact.
+[INFO] Reactor Summary for TwinFront Parent 1.0.0-SNAPSHOT:
+[INFO] TwinFront Parent ................................... SUCCESS [  0.240 s]
+[INFO] twinfront-shared ................................... SUCCESS [  4.110 s]
+[INFO] twinfront-server ................................... SUCCESS [ 25.288 s]
+[INFO] BUILD SUCCESS
+[INFO] Total time: 29.742 s
+[INFO] Finished at: 2026-12-26T11:57:47+08:00
+
+备注：Shade 打包期间存在 module-info.class、META-INF/LICENSE、NOTICE、MANIFEST.MF 等重叠警告；未阻止生成 JAR，随后运行成功。此记录仅摘录实际提供的关键信息，不代表整个课程项目的最终测试。

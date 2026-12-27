@@ -1,0 +1,55 @@
+Student 3 Windows 11 实际终端输出摘录（学生在对话中提供；非重新执行/伪造）。
+省略与结论无关的行；保留已提供的关键结果和原JSON。手工隔离的第一房间完整日志未提供。
+
+PS C:\Users\Administrator\Desktop\proje-student 3\TwinFront> java -version
+java version "21.0.12" 2026-07-21 LTS
+Java(TM) SE Runtime Environment (build 21.0.12+7-LTS-205)
+Java HotSpot(TM) 64-Bit Server VM (build 21.0.12+7-LTS-205, mixed mode, sharing)
+PS C:\Users\Administrator\Desktop\proje-student 3\TwinFront> mvn -v
+Apache Maven 3.10.3 (4234abdc589185140e07bdddc1df8641e20288df)
+Maven home: C:\apache-maven-3.10.3
+Java version: 21.0.12, vendor: Oracle Corporation, runtime: C:\Program Files\Java\jdk-21.0.12
+Default locale: zh_CN, platform encoding: UTF-8, time zone: Asia/Shanghai
+OS name: "windows 11", version: "10.0", arch: "amd64", family: "windows"
+
+[Student3NetworkTest]
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.113 s -- in com.twinfront.server.Student3NetworkTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Reactor Summary for TwinFront Parent 1.0.0-SNAPSHOT:
+[INFO] TwinFront Parent ................................... SUCCESS [  2.036 s]
+[INFO] twinfront-shared ................................... SUCCESS [  2.265 s]
+[INFO] twinfront-server ................................... SUCCESS [  3.539 s]
+[INFO] BUILD SUCCESS
+[INFO] Total time:  7.950 s
+[INFO] Finished at: 2026-12-25T11:21:05+08:00
+
+PS C:\Users\Administrator\Desktop\proje-student 3\TwinFront> java -jar server/target/twinfront-server-1.0.0-SNAPSHOT.jar
+11:22:06.154 [main] INFO com.twinfront.server.ServerMain -- Lords Of Kings server listening on 127.0.0.1:7777
+
+[Local 2: Host]
+<- {"protocolVersion":2,"type":"WELCOME","payload":{"serverVersion":"1.0"},"requestId":"req-1","playerId":"03deca67-efd0-4eb3-b26e-65529303be69"}
+create
+<- {"protocolVersion":2,"type":"ROOM_CREATED","payload":{},"requestId":"req-3","playerId":"03deca67-efd0-4eb3-b26e-65529303be69","roomId":"218500"}
+
+[Local 3: Guest]
+join 218500
+<- {"protocolVersion":2,"type":"JOIN_RESULT","payload":{"accepted":true,"code":"OK","message":"Joined"},"requestId":"req-5","playerId":"e7065652-03f5-44af-aa30-7f05f404b46d","roomId":"218500"}
+[Same faction and ready]
+<- {"protocolVersion":2,"type":"ROOM_UPDATE","payload":{"state":"READY","hostId":"03deca67-efd0-4eb3-b26e-65529303be69","loading":false,"players":[{"playerId":"03deca67-efd0-4eb3-b26e-65529303be69","slot":1,"factionId":"OTTOMAN","ready":true},{"playerId":"e7065652-03f5-44af-aa30-7f05f404b46d","slot":2,"factionId":"OTTOMAN","ready":true}]},"roomId":"218500","serverTick":0,"eventId":"event-10"}
+faction BYZANTINE
+<- {"protocolVersion":2,"type":"ROOM_UPDATE","payload":{"state":"WAITING","hostId":"03deca67-efd0-4eb3-b26e-65529303be69","loading":false,"players":[{"playerId":"03deca67-efd0-4eb3-b26e-65529303be69","slot":1,"factionId":"OTTOMAN","ready":false},{"playerId":"e7065652-03f5-44af-aa30-7f05f404b46d","slot":2,"factionId":"BYZANTINE","ready":false}]},"roomId":"218500","serverTick":0,"eventId":"event-12"}
+
+[Local 4: full room rejected; new room]
+join 218500
+<- {"protocolVersion":2,"type":"JOIN_RESULT","payload":{"accepted":false,"code":"ROOM_FULL","message":"Room is full"},"requestId":"req-3","playerId":"33dbca76-ae09-4ac9-998f-246bb65e74a1","roomId":"218500"}
+create
+<- {"protocolVersion":2,"type":"ROOM_CREATED","payload":{},"requestId":"req-7","playerId":"33dbca76-ae09-4ac9-998f-246bb65e74a1","roomId":"140165"}
+
+[Local 5]
+join 140165
+<- {"protocolVersion":2,"type":"JOIN_RESULT","payload":{"accepted":true,"code":"OK","message":"Joined"},"requestId":"req-2","playerId":"a8e593fb-5a76-49a3-9e95-fd33fa00be88","roomId":"140165"}
+<- {"protocolVersion":2,"type":"ROOM_UPDATE","payload":{"state":"WAITING","hostId":"33dbca76-ae09-4ac9-998f-246bb65e74a1","loading":false,"players":[{"playerId":"33dbca76-ae09-4ac9-998f-246bb65e74a1","slot":1,"factionId":null,"ready":false},{"playerId":"a8e593fb-5a76-49a3-9e95-fd33fa00be88","slot":2,"factionId":null,"ready":false}]},"roomId":"140165","serverTick":0,"eventId":"event-14"}
+<- {"protocolVersion":2,"type":"ROOM_UPDATE","payload":{"state":"READY","hostId":"33dbca76-ae09-4ac9-998f-246bb65e74a1","loading":false,"players":[{"playerId":"33dbca76-ae09-4ac9-998f-246bb65e74a1","slot":1,"factionId":"BYZANTINE","ready":true},{"playerId":"a8e593fb-5a76-49a3-9e95-fd33fa00be88","slot":2,"factionId":"BYZANTINE","ready":true}]},"roomId":"140165","serverTick":0,"eventId":"event-22"}
+
+[Local 4, second room update after Guest leave]
+<- {"protocolVersion":2,"type":"ROOM_UPDATE","payload":{"state":"WAITING","hostId":"33dbca76-ae09-4ac9-998f-246bb65e74a1","loading":false,"players":[{"playerId":"33dbca76-ae09-4ac9-998f-246bb65e74a1","slot":1,"factionId":"BYZANTINE","ready":false}]},"roomId":"140165","serverTick":0,"eventId":"event-23"}
