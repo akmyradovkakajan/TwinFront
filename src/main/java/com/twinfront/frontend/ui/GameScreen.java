@@ -1,18 +1,21 @@
+
 package com.twinfront.frontend.ui;
 
+import com.twinfront.frontend.input.InputController;
+import com.twinfront.frontend.rendering.Camera;
+import com.twinfront.frontend.rendering.GameRenderer;
 import com.twinfront.frontend.rendering.IsometricProjection;
 
+import javafx.application.Platform;
 import javafx.geometry.Insets;
-import javafx.geometry.Point2D;
+import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.canvas.Canvas;
-import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
-import javafx.scene.paint.Color;
 
 public class GameScreen {
 
@@ -20,19 +23,22 @@ public class GameScreen {
 
     private final Canvas canvas = new Canvas();
 
+    private final Camera camera = new Camera();
+
+    private final GameRenderer gameRenderer =
+            new GameRenderer();
+
     private final Label information = new Label();
 
-    private int direction = 0;
-
-    private double zoom = 1.0;
-
-    private double cameraX = 0;
-    private double cameraY = 0;
-
-    private int selectedX = -1;
-    private int selectedY = -1;
+    private final InputController inputController =
+            new InputController(
+                    canvas,
+                    camera,
+                    this::render
+            );
 
     public GameScreen(SceneManager sceneManager) {
+
         this.sceneManager = sceneManager;
     }
 
@@ -42,11 +48,12 @@ public class GameScreen {
 
         root.setStyle("-fx-background-color: #171C23;");
 
-        Label title = new Label("TWINFRONT");
+        Label title = new Label("LORDS OF VICTORY");
 
         title.setStyle(
                 "-fx-text-fill: #E6C78C;" +
-                "-fx-font-size: 20px;"
+                "-fx-font-size: 20px;" +
+                "-fx-font-weight: bold;"
         );
 
         Button back = new Button("BACK");
@@ -55,12 +62,58 @@ public class GameScreen {
                 sceneManager.showLobbyMenu()
         );
 
-        HBox top = new HBox(20, title, back);
+        Button resetCamera = new Button("RESET CAMERA");
+
+        resetCamera.setOnAction(event -> {
+
+            camera.reset();
+
+            canvas.requestFocus();
+
+            render();
+        });
+        
+        Button playerOneBase = new Button("BASE 1");
+
+playerOneBase.setOnAction(event -> {
+
+    gameRenderer.focusBase(1, camera);
+
+    canvas.requestFocus();
+
+    render();
+});
+
+Button playerTwoBase = new Button("BASE 2");
+
+playerTwoBase.setOnAction(event -> {
+
+    gameRenderer.focusBase(2, camera);
+
+    canvas.requestFocus();
+
+    render();
+});
+
+        HBox top = new HBox(
+        20,
+        title,
+        back,
+        resetCamera,
+        playerOneBase,
+        playerTwoBase
+);
+
         top.setPadding(new Insets(10));
+        top.setAlignment(Pos.CENTER_LEFT);
 
         root.setTop(top);
 
         StackPane viewport = new StackPane(canvas);
+
+        viewport.setMinSize(0, 0);
+
+        canvas.setManaged(false);
 
         canvas.widthProperty().bind(
                 viewport.widthProperty()
@@ -87,193 +140,45 @@ public class GameScreen {
                 (obs, oldValue, newValue) -> render()
         );
 
-        canvas.setFocusTraversable(true);
+        inputController.install();
 
-        canvas.setOnMouseClicked(event -> {
+        Platform.runLater(() -> {
 
             canvas.requestFocus();
 
-            Point2D grid = IsometricProjection.screenToGrid(
-                    event.getX(),
-                    event.getY(),
-                    direction,
-                    getOriginX(),
-                    getOriginY(),
-                    zoom
-            );
-
-            selectedX = (int) Math.floor(grid.getX() + 0.5);
-            selectedY = (int) Math.floor(grid.getY() + 0.5);
-
-            if (selectedX < 0 || selectedX >= 64
-                    || selectedY < 0 || selectedY >= 64) {
-
-                selectedX = -1;
-                selectedY = -1;
-            }
-
-            render();
-        });
-
-        canvas.setOnKeyPressed(event -> {
-
-            switch (event.getCode()) {
-
-                case Q -> direction =
-                        Math.floorMod(direction - 1, 4);
-
-                case E -> direction =
-                        Math.floorMod(direction + 1, 4);
-
-                case W, UP -> cameraY += 30;
-
-                case S, DOWN -> cameraY -= 30;
-
-                case A, LEFT -> cameraX += 30;
-
-                case D, RIGHT -> cameraX -= 30;
-
-                default -> {
-                    return;
-                }
-            }
-
-            render();
-        });
-
-        canvas.setOnScroll(event -> {
-
-            double oldZoom = zoom;
-
-            Point2D grid = IsometricProjection.screenToGrid(
-                    event.getX(),
-                    event.getY(),
-                    direction,
-                    getOriginX(),
-                    getOriginY(),
-                    oldZoom
-            );
-
-            if (event.getDeltaY() > 0) {
-                zoom = Math.min(1.50, zoom + 0.25);
-            } else {
-                zoom = Math.max(0.75, zoom - 0.25);
-            }
-
-            Point2D position = IsometricProjection.gridToScreen(
-                    grid.getX(),
-                    grid.getY(),
-                    direction,
-                    getOriginX(),
-                    getOriginY(),
-                    zoom
-            );
-
-            cameraX += event.getX() - position.getX();
-            cameraY += event.getY() - position.getY();
-
-            render();
-
-            event.consume();
-        });
-
-        javafx.application.Platform.runLater(() -> {
-            canvas.requestFocus();
             render();
         });
 
         return root;
     }
 
-    private double getOriginX() {
-
-        return canvas.getWidth() / 2 + cameraX;
-    }
-
-    private double getOriginY() {
-
-        return canvas.getHeight() / 2
-
-                - (IsometricProjection.MAP_SIZE - 1)
-                * IsometricProjection.TILE_HEIGHT / 2
-                * zoom
-
-                + cameraY;
-    }
-
     private void render() {
 
-        GraphicsContext gc = canvas.getGraphicsContext2D();
-
-        gc.setFill(Color.web("#171C23"));
-
-        gc.fillRect(
-                0, 0,
-                canvas.getWidth(),
-                canvas.getHeight()
+        gameRenderer.render(
+                canvas,
+                camera,
+                inputController.getSelectedX(),
+                inputController.getSelectedY()
         );
 
-        double halfWidth = 32 * zoom;
-        double halfHeight = 16 * zoom;
-
-        for (int y = 0; y < 64; y++) {
-
-            for (int x = 0; x < 64; x++) {
-
-                Point2D position =
-                        IsometricProjection.gridToScreen(
-                                x,
-                                y,
-                                direction,
-                                getOriginX(),
-                                getOriginY(),
-                                zoom
-                        );
-
-                double sx = position.getX();
-                double sy = position.getY();
-
-                double[] px = {
-                        sx, sx + halfWidth,
-                        sx, sx - halfWidth
-                };
-
-                double[] py = {
-                        sy - halfHeight, sy,
-                        sy + halfHeight, sy
-                };
-
-                if (x == selectedX && y == selectedY) {
-
-                    gc.setFill(Color.web("#D9B45C"));
-
-                } else if ((x + y) % 2 == 0) {
-
-                    gc.setFill(Color.web("#789754"));
-
-                } else {
-
-                    gc.setFill(Color.web("#708D4E"));
-                }
-
-                gc.fillPolygon(px, py, 4);
-
-                gc.setStroke(Color.web("#526C3C"));
-                gc.setLineWidth(0.5);
-
-                gc.strokePolygon(px, py, 4);
-            }
-        }
+        int mapSize = IsometricProjection.MAP_SIZE;
 
         information.setText(
 
                 "Frontend Preview"
-                        + " | Map: 64 x 64"
-                        + " | Rotation: " + direction * 90 + "°"
-                        + " | Zoom: " + (int) (zoom * 100) + "%"
-                        + " | Selected: "
-                        + selectedX + ", " + selectedY
-                        + " | Q/E: Rotate | WASD: Move"
+                + " | Map: " + mapSize + " x " + mapSize
+                + " | Rotation: "
+                + camera.getDirection() * 90 + "\u00B0"
+                + " | Zoom: "
+                + (int) (camera.getZoom() * 100) + "%"
+                + " | Selected: "
+                + inputController.getSelectedX()
+                + ", "
+                + inputController.getSelectedY()
+                + " | Q/E: Rotate"
+                + " | WASD: Move"
+                + " | R: Reset"
         );
     }
+    
 }

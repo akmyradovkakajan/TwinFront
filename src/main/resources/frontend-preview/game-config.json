@@ -1,0 +1,425 @@
+﻿{
+    "version":  "1.2",
+    "provisional":  false,
+    "tickRate":  20,
+    "tickMs":  50,
+    "maxMatchTicks":  54000,
+    "maxMatchMinutes":  45,
+    "snapshotHz":  10,
+    "snapshotEveryTicks":  2,
+    "reconnectWindowSeconds":  30,
+    "roomIdLength":  6,
+    "maxPopulation":  50,
+    "maxTrainingQueue":  5,
+    "commanderMaxAliveOrQueued":  1,
+    "workerGatherIntervalSeconds":  5,
+    "workerGatherAmount":  10,
+    "startingResources":  {
+                              "wood":  300,
+                              "stone":  200,
+                              "food":  300,
+                              "gold":  200,
+                              "iron":  200
+                          },
+    "factions":  {
+                     "OTTOMAN":  {
+                                     "displayName":  "Ottoman Empire",
+                                     "commander":  "sultan",
+                                     "units":  [
+                                                   "worker",
+                                                   "swordsman",
+                                                   "horseArcher",
+                                                   "artillery",
+                                                   "sultan"
+                                               ]
+                                 },
+                     "BYZANTINE":  {
+                                       "displayName":  "Byzantine Empire",
+                                       "commander":  "emperor",
+                                       "units":  [
+                                                     "worker",
+                                                     "swordsman",
+                                                     "archer",
+                                                     "artillery",
+                                                     "emperor"
+                                                 ]
+                                   }
+                 },
+    "units":  {
+                  "worker":  {
+                                 "faction":  "BOTH",
+                                 "hp":  60,
+                                 "attack":  0,
+                                 "attackRange":  0,
+                                 "attackCooldownMs":  0,
+                                 "moveSpeed":  2,
+                                 "trainingTimeSeconds":  6,
+                                 "trainingBuilding":  "keep",
+                                 "populationCost":  1,
+                                 "cost":  {
+                                              "food":  50,
+                                              "wood":  0,
+                                              "stone":  0,
+                                              "gold":  0,
+                                              "iron":  0
+                                          },
+                                 "provisional":  false
+                             },
+                  "swordsman":  {
+                                    "faction":  "BOTH",
+                                    "hp":  150,
+                                    "attack":  20,
+                                    "attackRange":  1,
+                                    "attackCooldownMs":  1000,
+                                    "moveSpeed":  2,
+                                    "trainingTimeSeconds":  8,
+                                    "trainingBuilding":  "barracks",
+                                    "populationCost":  1,
+                                    "cost":  {
+                                                 "food":  50,
+                                                 "wood":  0,
+                                                 "stone":  0,
+                                                 "gold":  0,
+                                                 "iron":  0
+                                             },
+                                    "provisional":  false
+                                },
+                  "archer":  {
+                                 "faction":  "BYZANTINE",
+                                 "hp":  90,
+                                 "attack":  15,
+                                 "attackRange":  5,
+                                 "attackCooldownMs":  1500,
+                                 "moveSpeed":  2,
+                                 "trainingTimeSeconds":  10,
+                                 "trainingBuilding":  "barracks",
+                                 "populationCost":  1,
+                                 "cost":  {
+                                              "food":  60,
+                                              "wood":  30,
+                                              "stone":  0,
+                                              "gold":  0,
+                                              "iron":  0
+                                          },
+                                 "provisional":  false
+                             },
+                  "horseArcher":  {
+                                      "faction":  "OTTOMAN",
+                                      "hp":  120,
+                                      "attack":  15,
+                                      "attackRange":  5,
+                                      "attackCooldownMs":  1500,
+                                      "moveSpeed":  3,
+                                      "trainingTimeSeconds":  12,
+                                      "trainingBuilding":  "stable",
+                                      "populationCost":  1,
+                                      "cost":  {
+                                                   "food":  80,
+                                                   "wood":  40,
+                                                   "stone":  0,
+                                                   "gold":  30,
+                                                   "iron":  0
+                                               },
+                                      "provisional":  true
+                                  },
+                  "artillery":  {
+                                    "faction":  "BOTH",
+                                    "hp":  180,
+                                    "attack":  60,
+                                    "attackRange":  8,
+                                    "attackCooldownMs":  4000,
+                                    "moveSpeed":  1,
+                                    "trainingTimeSeconds":  20,
+                                    "trainingBuilding":  "siegeWorkshop",
+                                    "populationCost":  1,
+                                    "cost":  {
+                                                 "food":  0,
+                                                 "wood":  120,
+                                                 "stone":  0,
+                                                 "gold":  60,
+                                                 "iron":  80
+                                             },
+                                    "provisional":  true
+                                },
+                  "sultan":  {
+                                 "faction":  "OTTOMAN",
+                                 "hp":  300,
+                                 "attack":  30,
+                                 "attackRange":  1,
+                                 "attackCooldownMs":  1000,
+                                 "moveSpeed":  2,
+                                 "trainingTimeSeconds":  20,
+                                 "trainingBuilding":  "keep",
+                                 "populationCost":  1,
+                                 "cost":  {
+                                              "food":  100,
+                                              "wood":  0,
+                                              "stone":  0,
+                                              "gold":  100,
+                                              "iron":  0
+                                          },
+                                 "provisional":  true
+                             },
+                  "emperor":  {
+                                  "faction":  "BYZANTINE",
+                                  "hp":  300,
+                                  "attack":  30,
+                                  "attackRange":  1,
+                                  "attackCooldownMs":  1000,
+                                  "moveSpeed":  2,
+                                  "trainingTimeSeconds":  20,
+                                  "trainingBuilding":  "keep",
+                                  "populationCost":  1,
+                                  "cost":  {
+                                               "food":  100,
+                                               "wood":  0,
+                                               "stone":  0,
+                                               "gold":  100,
+                                               "iron":  0
+                                           },
+                                  "provisional":  true
+                              }
+              },
+    "buildings":  {
+                      "keep":  {
+                                   "hp":  2000,
+                                   "footprintW":  3,
+                                   "footprintH":  3,
+                                   "maxPerPlayer":  1,
+                                   "buildTimeSeconds":  0,
+                                   "trains":  [
+                                                  "worker",
+                                                  "sultan",
+                                                  "emperor"
+                                              ],
+                                   "cost":  {
+                                                "wood":  0,
+                                                "stone":  0,
+                                                "food":  0,
+                                                "gold":  0,
+                                                "iron":  0
+                                            },
+                                   "provisional":  false
+                               },
+                      "barracks":  {
+                                       "hp":  800,
+                                       "footprintW":  2,
+                                       "footprintH":  2,
+                                       "maxPerPlayer":  2,
+                                       "buildTimeSeconds":  10,
+                                       "trains":  [
+                                                      "swordsman",
+                                                      "archer"
+                                                  ],
+                                       "cost":  {
+                                                    "wood":  150,
+                                                    "stone":  100,
+                                                    "food":  0,
+                                                    "gold":  0,
+                                                    "iron":  0
+                                                },
+                                       "provisional":  false
+                                   },
+                      "wall":  {
+                                   "hp":  500,
+                                   "footprintW":  1,
+                                   "footprintH":  1,
+                                   "maxPerPlayer":  -1,
+                                   "buildTimeSeconds":  3,
+                                   "trains":  [
+
+                                              ],
+                                   "cost":  {
+                                                "wood":  20,
+                                                "stone":  10,
+                                                "food":  0,
+                                                "gold":  0,
+                                                "iron":  0
+                                            },
+                                   "provisional":  false
+                               },
+                      "tower":  {
+                                    "hp":  700,
+                                    "footprintW":  1,
+                                    "footprintH":  1,
+                                    "maxPerPlayer":  4,
+                                    "buildTimeSeconds":  8,
+                                    "trains":  [
+
+                                               ],
+                                    "attack":  25,
+                                    "attackRange":  6,
+                                    "attackCooldownMs":  1500,
+                                    "cost":  {
+                                                 "wood":  100,
+                                                 "stone":  100,
+                                                 "food":  0,
+                                                 "gold":  0,
+                                                 "iron":  0
+                                             },
+                                    "provisional":  false
+                                },
+                      "stable":  {
+                                     "hp":  700,
+                                     "footprintW":  2,
+                                     "footprintH":  2,
+                                     "maxPerPlayer":  2,
+                                     "buildTimeSeconds":  8,
+                                     "trains":  [
+                                                    "horseArcher"
+                                                ],
+                                     "cost":  {
+                                                  "wood":  120,
+                                                  "stone":  60,
+                                                  "food":  0,
+                                                  "gold":  0,
+                                                  "iron":  0
+                                              },
+                                     "provisional":  true
+                                 },
+                      "siegeWorkshop":  {
+                                            "hp":  900,
+                                            "footprintW":  2,
+                                            "footprintH":  2,
+                                            "maxPerPlayer":  2,
+                                            "buildTimeSeconds":  12,
+                                            "trains":  [
+                                                           "artillery"
+                                                       ],
+                                            "cost":  {
+                                                         "wood":  150,
+                                                         "stone":  100,
+                                                         "food":  0,
+                                                         "gold":  0,
+                                                         "iron":  50
+                                                     },
+                                            "provisional":  true
+                                        },
+                      "mosque":  {
+                                     "hp":  700,
+                                     "footprintW":  2,
+                                     "footprintH":  2,
+                                     "maxPerPlayer":  1,
+                                     "buildTimeSeconds":  8,
+                                     "trains":  [
+
+                                                ],
+                                     "faction":  "OTTOMAN",
+                                     "cost":  {
+                                                  "wood":  100,
+                                                  "stone":  100,
+                                                  "food":  0,
+                                                  "gold":  0,
+                                                  "iron":  0
+                                              },
+                                     "provisional":  true,
+                                     "priority":  "P1"
+                                 },
+                      "church":  {
+                                     "hp":  700,
+                                     "footprintW":  2,
+                                     "footprintH":  2,
+                                     "maxPerPlayer":  1,
+                                     "buildTimeSeconds":  8,
+                                     "trains":  [
+
+                                                ],
+                                     "faction":  "BYZANTINE",
+                                     "cost":  {
+                                                  "wood":  100,
+                                                  "stone":  100,
+                                                  "food":  0,
+                                                  "gold":  0,
+                                                  "iron":  0
+                                              },
+                                     "provisional":  true,
+                                     "priority":  "P1"
+                                 },
+                      "blacksmith":  {
+                                         "hp":  600,
+                                         "footprintW":  2,
+                                         "footprintH":  2,
+                                         "maxPerPlayer":  1,
+                                         "buildTimeSeconds":  8,
+                                         "trains":  [
+
+                                                    ],
+                                         "cost":  {
+                                                      "wood":  80,
+                                                      "stone":  50,
+                                                      "food":  0,
+                                                      "gold":  0,
+                                                      "iron":  30
+                                                  },
+                                         "provisional":  true,
+                                         "priority":  "P1"
+                                     },
+                      "marketplace":  {
+                                          "hp":  600,
+                                          "footprintW":  2,
+                                          "footprintH":  2,
+                                          "maxPerPlayer":  1,
+                                          "buildTimeSeconds":  8,
+                                          "trains":  [
+
+                                                     ],
+                                          "cost":  {
+                                                       "wood":  100,
+                                                       "stone":  50,
+                                                       "food":  0,
+                                                       "gold":  0,
+                                                       "iron":  0
+                                                   },
+                                          "provisional":  true,
+                                          "priority":  "P1"
+                                      },
+                      "residentialHouse":  {
+                                               "hp":  400,
+                                               "footprintW":  1,
+                                               "footprintH":  1,
+                                               "maxPerPlayer":  -1,
+                                               "buildTimeSeconds":  5,
+                                               "trains":  [
+
+                                                          ],
+                                               "priority":  "P1",
+                                               "cost":  {
+                                                            "wood":  60,
+                                                            "stone":  20,
+                                                            "food":  0,
+                                                            "gold":  0,
+                                                            "iron":  0
+                                                        },
+                                               "provisional":  true
+                                           },
+                      "gate":  {
+                                   "hp":  600,
+                                   "footprintW":  1,
+                                   "footprintH":  1,
+                                   "maxPerPlayer":  -1,
+                                   "buildTimeSeconds":  6,
+                                   "trains":  [
+
+                                              ],
+                                   "priority":  "P2",
+                                   "cost":  {
+                                                "wood":  40,
+                                                "stone":  20,
+                                                "food":  0,
+                                                "gold":  0,
+                                                "iron":  0
+                                            },
+                                   "provisional":  false
+                               }
+                  },
+    "victory":  {
+                    "conditions":  [
+                                       "keepDestroyed",
+                                       "surrender",
+                                       "disconnectTimeout"
+                                   ],
+                    "commanderDeathLoses":  false,
+                    "drawOnSameTickDoubleEnd":  true,
+                    "maxMatchMinutes":  45
+                }
+}
