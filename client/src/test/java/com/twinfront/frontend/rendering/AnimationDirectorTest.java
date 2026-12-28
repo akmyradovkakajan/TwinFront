@@ -10,7 +10,7 @@ class AnimationDirectorTest {
     private static final long T=1_000_000_000L;
     private static LiveSnapshot.Entity unit(String id,String type,int x,int y,String state,String target,int cooldown,int hp){
         return new LiveSnapshot.Entity(id,"p1",new PreviewMap.MapObject(type,x,y,1,1,1,0,"units","ottoman",hp),
-                100,state,"SOUTH",0,0,true,List.of(),target,5,10,cooldown);
+                100,state,"SOUTH",0,0,true,List.of(),target,5,"artillery".equals(type)?80:20,cooldown);
     }
     private static LiveSnapshot.Entity node(int x,int y){
         return new LiveSnapshot.Entity("n","",new PreviewMap.MapObject("wood",x,y,0,1,1,500,"resources","",0),0);
@@ -60,19 +60,22 @@ class AnimationDirectorTest {
         var u=unit("u","artillery",5,5,"ATTACKING","b",0,100);
         d.accept(snap(1,u,target),T);
         assertEquals(IDLE,d.visual(u,null,T).clip());
-        var fired=unit("u","artillery",5,5,"ATTACKING","b",10,100);
+        var fired=unit("u","artillery",5,5,"ATTACKING","b",80,100);
         long shot=T+100_000_000L;
         d.accept(snap(2,fired,target),shot);
         assertEquals(ATTACK,d.visual(fired,null,shot).clip());
         assertEquals(0,d.visual(fired,null,shot).frame());
-        assertEquals(4,d.visual(fired,null,shot+AnimationDirector.ATTACK_NS/2).frame());
+        assertEquals(4,d.visual(fired,null,shot+AnimationDirector.attackDurationNanos("artillery",80)/2).frame());
         assertTrue(d.projectiles(shot).isEmpty());
-        assertEquals(1,d.projectiles(shot+AnimationDirector.ATTACK_NS*3/4).size());
-        assertEquals("artillery",d.projectiles(shot+AnimationDirector.ATTACK_NS*3/4).getFirst().type());
-        assertTrue(d.projectiles(shot+AnimationDirector.ATTACK_NS+30_000_000L).isEmpty());
-        var count=unit("u","artillery",5,5,"ATTACKING","b",9,100);
+        assertEquals(1,d.projectiles(shot+AnimationDirector.attackDurationNanos("artillery",80)/2+200_000_000L).size());
+        assertEquals("artillery",d.projectiles(shot+AnimationDirector.attackDurationNanos("artillery",80)/2+200_000_000L).getFirst().type());
+        assertTrue(d.projectiles(shot+AnimationDirector.attackDurationNanos("artillery",80)/2+400_000_000L).isEmpty());
+        // Reload continues after the projectile animation ends.
+        assertEquals(ATTACK,d.visual(fired,null,shot+AnimationDirector.attackDurationNanos("artillery",80)/2+400_000_000L).clip());
+        assertTrue(d.projectiles(shot+AnimationDirector.attackDurationNanos("artillery",80)+30_000_000L).isEmpty());
+        var count=unit("u","artillery",5,5,"ATTACKING","b",79,100);
         d.accept(snap(3,count,target),shot+100_000_000L);
-        assertEquals(IDLE,d.visual(count,null,shot+AnimationDirector.ATTACK_NS+30_000_000L).clip());
+        assertEquals(IDLE,d.visual(count,null,shot+AnimationDirector.attackDurationNanos("artillery",80)+30_000_000L).clip());
     }
     @Test void onlyExplicitDeathEventCreatesNonSelectableGhost(){
         var d=new AnimationDirector();var u=unit("u","swordsman",5,5,"IDLE","",0,100);
@@ -111,12 +114,60 @@ class AnimationDirectorTest {
         var u=LiveSnapshot.from(json,"p1").entity("u");
         assertEquals(7,u.range());assertEquals(20,u.cooldownTicks());assertEquals(17,u.cooldownRemaining());
     }
+    @Test void stationaryAttackAimsAtNearestFootprintCellEvenBeforeCooldownReset(){
+        var d=new AnimationDirector();
+        var attacker=unit("u","swordsman",7,4,"ATTACKING","b",0,100);
+        d.accept(snap(1,attacker,building(5,5,true)),T);
+        var v=d.visual(attacker,null,T);
+        assertEquals(IDLE,v.clip());
+        assertEquals("SOUTH",v.facing());
+        var west=unit("u","swordsman",8,7,"ATTACKING","b",0,100);
+        d.accept(snap(3,west,building(5,5,true)),T+100);
+        assertEquals("WEST",d.visual(west,null,T+100).facing());
+    }
+    @Test void attackUpdatesFacingWithinSamePulseAsTargetMoves(){
+        var d=new AnimationDirector();
+        var arrow=unit("u","archer",5,5,"ATTACKING","v",0,100);
+        var east=unit("v","swordsman",6,5,"IDLE","",0,100);
+        d.accept(snap(1,arrow,east),T);
+        assertEquals("EAST",d.visual(arrow,null,T).facing());
+        long shot=T+100_000_000L;
+        var fired=unit("u","archer",5,5,"ATTACKING","v",20,100);
+        d.accept(snap(3,fired,east),shot);
+        assertEquals(ATTACK,d.visual(fired,null,shot).clip());
+        var north=unit("v","swordsman",5,4,"IDLE","",0,100);
+        var counting=unit("u","archer",5,5,"ATTACKING","v",18,100);
+        d.accept(snap(5,counting,north),shot+100_000_000L);
+        var v=d.visual(counting,null,shot+100_000_000L);
+        assertEquals("NORTH",v.facing());
+        assertEquals(ATTACK,v.clip());
+        assertEquals(0.1,v.actionProgress(),1e-9);
+        // Cosmetic facing doesn't redirect the already-fired projectile.
+        var projectile=d.projectiles(shot+600_000_000L).getFirst();
+        assertEquals(6,projectile.toX());
+        assertEquals(5,projectile.toY());
+    }
+    @Test void diagonalGaitAdvancesByEuclideanDistance(){
+        var d=new AnimationDirector();var motion=new SnapshotMotion(t->2);
+        var first=unit("u","swordsman",5,5,"MOVING","",0,100);
+        var next=unit("u","swordsman",6,6,"MOVING","",0,100);
+        d.accept(snap(1,first),T);motion.accept(snap(1,first),T);
+        long start=T+100_000_000L;
+        d.accept(snap(3,next),start);motion.accept(snap(3,next),start);
+        d.visual(next,motion,start);
+        var v=d.visual(next,motion,start+250_000_000L);
+        assertEquals(WALK,v.clip());assertEquals("SOUTHEAST",v.facing());
+        assertEquals(0.45,v.actionProgress(),1e-8);
+    }
     public static void main(String[] args)throws Exception{
         var t=new AnimationDirectorTest();
         t.workingOnlyWhenActuallyAdjacent();t.workChecksFullBuildingFootprintAndCompletion();
         t.walkingUsesActualInterpolatedMovementAndFacing();t.onlyServerConfirmedCooldownResetPlaysAttack();
         t.onlyExplicitDeathEventCreatesNonSelectableGhost();t.eventBeforeSnapshotWaitsForRemoval();
         t.hpLossIsVisualOnlyAndDoesNotInventAttack();t.wireFieldsAreReadWithoutChangingProtocol();
-        System.out.println("8/8 animation state tests PASS");
+        t.stationaryAttackAimsAtNearestFootprintCellEvenBeforeCooldownReset();
+        t.attackUpdatesFacingWithinSamePulseAsTargetMoves();
+        t.diagonalGaitAdvancesByEuclideanDistance();
+        System.out.println("11/11 animation state tests PASS");
     }
 }

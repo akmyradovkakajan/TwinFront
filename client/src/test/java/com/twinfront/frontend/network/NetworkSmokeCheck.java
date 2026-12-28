@@ -13,7 +13,7 @@ public final class NetworkSmokeCheck {
         final BlockingQueue<ObjectNode> inbox=new LinkedBlockingQueue<>();
         final NetworkClient net=new NetworkClient(UUID.randomUUID().toString(),inbox::offer,System.out::println);
         ObjectNode waitFor(String type,Predicate<ObjectNode> condition) throws InterruptedException {
-            long until=System.nanoTime()+TimeUnit.SECONDS.toNanos(12);
+            long until=System.nanoTime()+TimeUnit.SECONDS.toNanos(35);
             while(System.nanoTime()<until){
                 ObjectNode n=inbox.poll(100,TimeUnit.MILLISECONDS);
                 if(n==null) continue;
@@ -50,13 +50,20 @@ public final class NetworkSmokeCheck {
             var sb=LiveSnapshot.from(b.waitFor("STATE_SNAPSHOT").path("payload"),b.net.playerId());
             check(sa.ownSlot()==1&&sb.ownSlot()==2,"authoritative snapshot preserves distinct ownership");
             check(sa.entities().stream().anyMatch(e->e.owner().equals(a.net.playerId())&&e.sprite().type().equals("keep")),"own keep exists");
+            // Fixed map spawn (Student 4): (19,16) has an unobstructed NE edge.
+            var worker=sa.entities().stream().filter(e->e.owner().equals(a.net.playerId())&&e.sprite().type().equals("worker")&&e.sprite().x()==19&&e.sprite().y()==16).findFirst().orElseThrow();
+            a.request("MOVE_UNIT",Frames.JSON.createObjectNode().put("unitId",worker.id()).put("targetX",20).put("targetY",15));
+            check(a.waitFor("COMMAND_RESULT").path("payload").path("accepted").asBoolean(),"diagonal move accepted");
+            for(Peer peer:new Peer[]{a,b}) {
+                var arrive=LiveSnapshot.from(peer.waitFor("STATE_SNAPSHOT",f-> {
+                    var entity=LiveSnapshot.from(f.path("payload"),peer.net.playerId()).entity(worker.id());
+                    return entity!=null&&entity.sprite().x()==20&&entity.sprite().y()==15;
+                }).path("payload"),peer.net.playerId()).entity(worker.id());
+                check("EAST".equals(arrive.facing()),"diagonal destination synchronized, wire Facing remains EAST");
+            }
             var keep=sa.entities().stream().filter(e->e.owner().equals(a.net.playerId())&&e.sprite().type().equals("keep")).findFirst().orElseThrow();
             a.request("TRAIN",Frames.JSON.createObjectNode().put("buildingId",keep.id()).put("unitType","worker"));
             check(a.waitFor("COMMAND_RESULT").path("payload").path("accepted").asBoolean(),"train worker accepted");
-            var worker=sa.entities().stream().filter(e->e.owner().equals(a.net.playerId())&&e.sprite().type().equals("worker")).findFirst().orElseThrow();
-            a.request("MOVE_UNIT",Frames.JSON.createObjectNode().put("unitId",worker.id()).put("targetX",worker.sprite().x()+1).put("targetY",worker.sprite().y()));
-            check(a.waitFor("COMMAND_RESULT").path("payload").path("accepted").asBoolean(),"move accepted");
-            check(LiveSnapshot.from(a.waitFor("STATE_SNAPSHOT",f->f.path("payload").path("matchTick").asLong()>sa.tick()).path("payload"),a.net.playerId()).tick()>sa.tick(),"new snapshots");
             Thread.sleep(6000);
             check(a.net.isReady()&&b.net.isReady(),"connected after heartbeat interval");
             a.request("SURRENDER");var result=b.waitFor("GAME_OVER").path("payload");

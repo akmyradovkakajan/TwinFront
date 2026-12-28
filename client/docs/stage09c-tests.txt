@@ -1,0 +1,54 @@
+Stage09C verification — 2026-12-28
+Environment: JDK 21.0.13.1, real Jackson/JUnit dependencies and existing integrated shared/server classes.
+The reconstructed resource baseline is the uploaded frontend ZIP plus the exact Stage08C overlay. No synthetic PNGs are installed in gameplay.
+Python generator --check: PASS (176 present/264 slots; 40/88 P0 directional).
+Python generator --official --check: EXPECTED REJECTION (48 P0 building views absent and rights review pending).
+Java headless compile: PASS.
+JavaFX LobbyMenu and LiveGameScreen syntax parse: PASS; JavaFX runtime / full Windows Maven build not run here.
+Actual inventory: 40/88 P0; 176 PNG files decoded in 3.93 seconds
+com.twinfront.frontend.assets.AssetManifestTest 10 PASS, 0 FAIL
+com.twinfront.frontend.network.AssetLoadingProtocolTest 1 PASS, 0 FAIL
+com.twinfront.frontend.network.ReconnectProtocolTest 4 PASS, 0 FAIL
+com.twinfront.frontend.network.NetworkReliabilityTest 5 PASS, 0 FAIL
+com.twinfront.frontend.network.NetworkRetrySocketTest 1 PASS, 0 FAIL
+TOTAL 21 PASS, 0 FAIL
+
+Actual server TCP positive test:
+Connected
+Connected
+PASS both HELLO/WELCOME
+PASS sent CREATE_ROOM
+PASS six digit room code
+PASS sent JOIN_ROOM
+PASS sent SELECT_FACTION
+PASS sent SELECT_FACTION
+PASS sent SET_READY
+PASS sent SET_READY
+PASS same faction + both ready
+PASS sent START_GAME
+Verifying map, balance and asset manifest…
+Verifying map, balance and asset manifest…
+DEVELOPMENT assets verified (40/88 P0 directions); not official release. Waiting for both players.
+DEVELOPMENT assets verified (40/88 P0 directions); not official release. Waiting for both players.
+PASS authoritative snapshot preserves distinct ownership
+PASS own keep exists
+PASS sent TRAIN
+PASS train worker accepted
+PASS sent MOVE_UNIT
+PASS move accepted
+PASS new snapshots
+PASS connected after heartbeat interval
+PASS sent SURRENDER
+PASS surrender produces opponent victory
+NETWORK SMOKE PASS
+
+Actual server strict-mode negative test:
+Connected
+Connected
+Verifying map, balance and asset manifest…
+Verifying map, balance and asset manifest…
+Loading rejected: Development assets are disabled; complete official P0 art or enable local development explicitly.
+Loading rejected: Development assets are disabled; complete official P0 art or enable local development explicitly.
+PASS strict clients reject development manifest; both receive LOAD_FAILED and WAITING, Ready cleared; no GAME_STARTED
+
+Official strict success tested only with synthetic in-memory fixture. Final P0 graphics, human rights verification, Huawei Cloud and actual Windows UI acceptance pending.

@@ -8,8 +8,19 @@ import java.util.*;
  */
 public final class AnimationDirector {
     public static final int FRAMES=8;
-    public static final long ATTACK_NS=560_000_000L, DEATH_NS=850_000_000L, HIT_NS=220_000_000L;
-    public static final long WORK_CYCLE_NS=640_000_000L;
+    // Presentation timings only: these never modify GameEngine's tick rate or balance.
+    public static final long ATTACK_NS=850_000_000L, DEATH_NS=1_100_000_000L, HIT_NS=220_000_000L;
+    public static final long WORK_CYCLE_NS=960_000_000L;
+    private static final long SERVER_TICK_NS=50_000_000L; // SRS V1.4: 20 Hz
+    static long attackDurationNanos(String type,int cooldownTicks){
+        long desired=switch(type){
+            case "archer","horseArcher" -> 1_200_000_000L;
+            case "artillery" -> 2_400_000_000L;
+            default -> ATTACK_NS;
+        };
+        // Never let a visual swing run beyond the next legitimate server attack.
+        return cooldownTicks>0?Math.min(desired,cooldownTicks*SERVER_TICK_NS):desired;
+    }
     private static final long GAIT_HOLD_NS=150_000_000L;
     public static final double RELEASE=0.5;
     public enum Clip { IDLE, WALK, WORK, ATTACK }
@@ -22,10 +33,10 @@ public final class AnimationDirector {
             };
         }
     }
-    public record Ghost(LiveSnapshot.Entity entity,double x,double y,double progress) {}
+    public record Ghost(LiveSnapshot.Entity entity,double x,double y,double progress,String facing) {}
     public record Projectile(String type,double fromX,double fromY,double toX,double toY,double progress) {}
-    private record Pulse(long start,String facing,String type,double fromX,double fromY,double toX,double toY){}
-    private record Death(LiveSnapshot.Entity entity,double x,double y,long start){}
+    private record Pulse(long start,long duration,String facing,String type,double fromX,double fromY,double toX,double toY){}
+    private record Death(LiveSnapshot.Entity entity,double x,double y,long start,String facing){}
     private record Recent(LiveSnapshot.Entity entity,long time){}
     private record Gait(double x,double y,double phase,long now){}
     private final Map<String,Gait> gaits=new HashMap<>();
@@ -56,8 +67,9 @@ public final class AnimationDirector {
                 if(target==null)target=current.get(old.targetId());
                 if(target!=null){
                     var a=e.sprite();var b=target.sprite();
-                    attacks.put(e.id(),new Pulse(now,face(e,target),a.type(),a.x(),a.y(),
-                            b.x()+(b.width()-1)/2.0,b.y()+(b.height()-1)/2.0));
+                    attacks.put(e.id(),new Pulse(now,attackDurationNanos(a.type(),e.cooldownTicks()),face(e,target),a.type(),a.x(),a.y(),
+                            Math.max(b.x(),Math.min(a.x(),b.x()+b.width()-1)),
+                            Math.max(b.y(),Math.min(a.y(),b.y()+b.height()-1))));
                 }
             }
         }
@@ -74,7 +86,7 @@ public final class AnimationDirector {
         if(e==null||deaths.containsKey(id)||("UNIT_DIED".equals(type)?!e.unit():!e.building()))return;
         var o=e.sprite();
         var p=motion==null?new SnapshotMotion.Position(o.x(),o.y()):motion.position(e,now);
-        deaths.put(id,new Death(e,p.x(),p.y(),now));
+        deaths.put(id,new Death(e,p.x(),p.y(),now,motion==null?e.facing():motion.facing(e,now)));
     }
 
     private static int distance(LiveSnapshot.Entity a,LiveSnapshot.Entity b){
@@ -85,9 +97,10 @@ public final class AnimationDirector {
     }
     private static String face(LiveSnapshot.Entity a,LiveSnapshot.Entity b){
         var x=a.sprite();var y=b.sprite();
-        double dx=y.x()+(y.width()-1)/2.0-x.x(),dy=y.y()+(y.height()-1)/2.0-x.y();
-        if(dx==0&&dy==0)return a.facing();
-        return Math.abs(dx)>=Math.abs(dy)?(dx>0?"EAST":"WEST"):(dy>0?"SOUTH":"NORTH");
+        // Aim at the nearest occupied cell, not the middle of a large building.
+        double dx=Math.max(y.x(),Math.min(x.x(),y.x()+y.width()-1))-x.x();
+        double dy=Math.max(y.y(),Math.min(x.y(),y.y()+y.height()-1))-x.y();
+        return SpriteDirection.fromVector(dx,dy,a.facing());
     }
     private boolean working(LiveSnapshot.Entity e){
         if(!inGame||!e.unit()||!"worker".equals(e.sprite().type()))return false;
@@ -110,19 +123,23 @@ public final class AnimationDirector {
             };
             double phase=old==null?0:old.phase();
             if(old!=null && now>=old.now()){
-                double traveled=Math.abs(pos.x()-old.x())+Math.abs(pos.y()-old.y());
-                if(traveled<=1.25)phase=loop(phase+traveled*cyclesPerTile);
+                double traveled=Math.hypot(pos.x()-old.x(),pos.y()-old.y());
+                if(traveled<=Math.sqrt(2))phase=loop(phase+traveled*cyclesPerTile);
             }
             gaits.put(e.id(),new Gait(pos.x(),pos.y(),phase,now));
             workStarts.remove(e.id());
             return new Visual(Clip.WALK,frame(phase),facing,phase,hitProgress);
         }
         var gait=gaits.get(e.id());
+        var target=current.get(e.targetId());
+        boolean aiming=inGame&&e.unit()&&"ATTACKING".equals(e.state())&&target!=null
+                && target.alive() && distance(e,target)<=e.range();
+        if(aiming)facing=face(e,target);
         var pulse=attacks.get(e.id());
-        if(pulse!=null&&now-pulse.start()<ATTACK_NS){
+        if(pulse!=null&&now-pulse.start()<pulse.duration()){
             gaits.remove(e.id());workStarts.remove(e.id());
-            double progress=Math.max(0,(now-pulse.start())/(double)ATTACK_NS);
-            return new Visual(Clip.ATTACK,frame(progress),pulse.facing(),progress,hitProgress);
+            double progress=Math.max(0,(now-pulse.start())/(double)pulse.duration());
+            return new Visual(Clip.ATTACK,frame(progress),aiming?facing:pulse.facing(),progress,hitProgress);
         }
         if(working(e)){
             gaits.remove(e.id());
@@ -133,10 +150,24 @@ public final class AnimationDirector {
         workStarts.remove(e.id());
         // Briefly hold (never advance) the previous pose across ordinary tile-arrival jitter.
         // An explicit idle/stop or an actual attack/work transition still settles immediately.
-        if(gait!=null&&"MOVING".equals(e.state())&&now-gait.now()<GAIT_HOLD_NS)
+        if(gait!=null&&travelingOrder(e)&&now-gait.now()<GAIT_HOLD_NS)
             return new Visual(Clip.WALK,frame(gait.phase()),facing,gait.phase(),hitProgress);
         gaits.remove(e.id());
         return new Visual(Clip.IDLE,0,facing,0,hitProgress);
+    }
+
+    /** Retain the last walking frame over brief jitter while a unit is still
+     * approaching its authoritative target. Never create extra motion or a hit. */
+    private boolean travelingOrder(LiveSnapshot.Entity e){
+        if(!inGame)return false;
+        if("MOVING".equals(e.state()))return true;
+        var target=current.get(e.targetId());
+        if(target==null)return false;
+        return switch(e.state()){
+            case "ATTACKING" -> distance(e,target)>e.range();
+            case "GATHERING","BUILDING" -> distance(e,target)>1;
+            default -> false;
+        };
     }
 
     static double loop(double phase){return phase-Math.floor(phase);}
@@ -145,16 +176,21 @@ public final class AnimationDirector {
     public List<Projectile> projectiles(long now){
         var list=new ArrayList<Projectile>();
         for(var p:attacks.values()){
-            double phase=(now-p.start())/(double)ATTACK_NS;
-            if(phase<RELEASE||phase>=1||!Set.of("archer","horseArcher","artillery").contains(p.type()))continue;
-            list.add(new Projectile(p.type(),p.fromX(),p.fromY(),p.toX(),p.toY(),(phase-RELEASE)/(1-RELEASE)));
+            if(!Set.of("archer","horseArcher","artillery").contains(p.type()))continue;
+            long releaseAt=Math.round(p.duration()*RELEASE);
+            long elapsed=now-p.start()-releaseAt;
+            // Reload / follow-through may be slow, but the projectile shouldn't crawl.
+            long flight=Math.min(p.duration()-releaseAt,
+                    "artillery".equals(p.type())?380_000_000L:300_000_000L);
+            if(elapsed<0||elapsed>=flight)continue;
+            list.add(new Projectile(p.type(),p.fromX(),p.fromY(),p.toX(),p.toY(),elapsed/(double)flight));
         }
         return list;
     }
     public List<Ghost> ghosts(long now){
         var list=new ArrayList<Ghost>();
         for(var d:deaths.values())if(!current.containsKey(d.entity().id())&&now-d.start()<DEATH_NS)
-            list.add(new Ghost(d.entity(),d.x(),d.y(),Math.max(0,(now-d.start())/(double)DEATH_NS)));
+            list.add(new Ghost(d.entity(),d.x(),d.y(),Math.max(0,(now-d.start())/(double)DEATH_NS),d.facing()));
         return list;
     }
     public boolean active(long now){
@@ -162,7 +198,7 @@ public final class AnimationDirector {
         return !gaits.isEmpty()||!attacks.isEmpty()||!hits.isEmpty()||!deaths.isEmpty()||current.values().stream().anyMatch(this::working);
     }
     private void prune(long now){
-        attacks.entrySet().removeIf(x->now-x.getValue().start()>=ATTACK_NS||!current.containsKey(x.getKey()));
+        attacks.entrySet().removeIf(x->now-x.getValue().start()>=x.getValue().duration()||!current.containsKey(x.getKey()));
         hits.entrySet().removeIf(x->now-x.getValue()>=HIT_NS||!current.containsKey(x.getKey()));
         deaths.entrySet().removeIf(x->now-x.getValue().start()>=DEATH_NS);
         recent.entrySet().removeIf(x->now-x.getValue().time()>=2_000_000_000L);

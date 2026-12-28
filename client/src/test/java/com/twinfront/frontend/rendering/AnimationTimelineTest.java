@@ -78,10 +78,37 @@ class AnimationTimelineTest {
         assertEquals(last.actionProgress(),held.actionProgress());
         assertEquals(IDLE,d.visual(b,motion,start+650_000_000L).clip());
     }
+    @Test void attackClipsAreSlowerAndRespectAuthoritativeCooldown(){
+        assertEquals(850_000_000L,AnimationDirector.attackDurationNanos("swordsman",20));
+        assertEquals(1_200_000_000L,AnimationDirector.attackDurationNanos("archer",30));
+        assertEquals(1_200_000_000L,AnimationDirector.attackDurationNanos("horseArcher",30));
+        assertEquals(2_400_000_000L,AnimationDirector.attackDurationNanos("artillery",80));
+        assertEquals(850_000_000L,AnimationDirector.attackDurationNanos("sultan",20));
+        assertEquals(850_000_000L,AnimationDirector.attackDurationNanos("emperor",20));
+        assertEquals(250_000_000L,AnimationDirector.attackDurationNanos("artillery",5));
+        assertEquals(960_000_000L,AnimationDirector.WORK_CYCLE_NS);
+    }
+    @Test void pursuingAttackKeepsWalkingPoseAcrossSmallSnapshotGap(){
+        var d=new AnimationDirector();var motion=new SnapshotMotion(x->2);
+        var a=new LiveSnapshot.Entity("u","p1",new PreviewMap.MapObject("swordsman",5,5,1,1,1,0,"units","ottoman",100),
+                100,"ATTACKING","EAST",0,0,true,List.of(),"target",1,20,0);
+        var b=new LiveSnapshot.Entity("u","p1",new PreviewMap.MapObject("swordsman",6,5,1,1,1,0,"units","ottoman",100),
+                100,"ATTACKING","EAST",0,0,true,List.of(),"target",1,20,0);
+        var target=new LiveSnapshot.Entity("target","p2",new PreviewMap.MapObject("swordsman",10,5,2,1,1,0,"units","byzantine",100),100);
+        d.accept(snapshot(1,a,target),T);motion.accept(snapshot(1,a,target),T);
+        long start=T+100_000_000L;
+        d.accept(snapshot(3,b,target),start);motion.accept(snapshot(3,b,target),start);
+        d.visual(b,motion,start);
+        var moving=d.visual(b,motion,start+490_000_000L);
+        var held=d.visual(b,motion,start+520_000_000L);
+        assertEquals(WALK,held.clip());assertEquals(moving.frame(),held.frame());
+        assertEquals(IDLE,d.visual(b,motion,start+650_000_000L).clip());
+    }
     public static void main(String[] args){
         var t=new AnimationTimelineTest();
         t.allEightFramesHaveExactTimeBoundaries();t.movementUsesDistanceAndDuplicateRepaintDoesNotAdvance();
         t.consecutiveKnownTileTurnKeepsGaitFromActualTravel();t.workerCyclesAllEightThenStopsWhenAuthoritativeStateStops();t.shortSnapshotGapHoldsPoseWithoutWalkingInPlace();
-        System.out.println("5/5 eight-frame timeline tests PASS");
+        t.attackClipsAreSlowerAndRespectAuthoritativeCooldown();t.pursuingAttackKeepsWalkingPoseAcrossSmallSnapshotGap();
+        System.out.println("7/7 eight-frame timeline tests PASS");
     }
 }

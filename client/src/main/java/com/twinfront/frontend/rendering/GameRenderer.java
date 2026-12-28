@@ -88,7 +88,7 @@ public final class GameRenderer {
             if(animations!=null)for(var g:animations.ghosts(now)){
                 var e=g.entity();
                 poses.add(new EntityRenderer.Pose(e.sprite(),g.x(),g.y(),false,0,0,0,true,
-                        e.facing(),false,now,null,g.progress()));
+                        g.facing(),false,now,null,g.progress()));
             }
             entityRenderer.renderPosed(gc,camera,poses,width,height);
             if(animations!=null)drawProjectiles(gc,camera,width,height,animations,now);

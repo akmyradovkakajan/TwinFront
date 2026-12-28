@@ -1,0 +1,9 @@
+25f524c30881532dbc109c3973b1809ac1c3eecc52b6bcbb8d8e6c12b5688763  server/src/main/java/com/twinfront/server/game/GameEngine.java
+b56cfcd713b9928f34bd08a965f01a75fc0878e4356d6ebd8f51afcf017cff1a  server/src/main/java/com/twinfront/server/game/Pathfinder.java
+09f90b885ec3ddc84640c1bd33d80b181bcaa39b7895b5ce6f94fe07fcdafbe6  server/src/test/java/com/twinfront/server/game/Task05BuildingChecks.java
+e5cbbc69c9f2b5363c03164c0ecd02c17c007eaac29fbda5aef24ff28b4997e6  server/src/test/java/com/twinfront/server/game/Task05BuildingTest.java
+881f3dad311f06fc7f658f5a079e29d58b1bffb7e069f10f1eca6d3568933920  server/src/test/java/com/twinfront/server/game/Task06AttackFacingChecks.java
+aa663b4d9e8b95a6bee8f49fb3da4f73637262ed58ae6b3277fc0417e33a34d6  server/src/test/java/com/twinfront/server/game/Task06AttackFacingTest.java
+228e08674545f071ddeb912c16957707df887afaeaaa310326f0f3dd09297ce8  server/src/test/java/com/twinfront/server/game/Task06MovementChecks.java
+9e576bb095d9ff57b7a7764a828f047caf246ef25d08fb73dc189811c5aa284d  server/src/test/java/com/twinfront/server/game/Task06MovementTest.java
+de1135be7f30d0e85dbbc77d17f569161fa052834c8e4976e790ff2cb69b8187  server/src/test/java/com/twinfront/server/game/Task56Support.java

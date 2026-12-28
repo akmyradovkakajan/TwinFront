@@ -23,6 +23,7 @@ public final class LobbyMenu {
     private final TextField port = new TextField("7777");
     private final TextField code = new TextField();
     private final CheckBox guest = new CheckBox("Temporary local test identity (second window)");
+    private final Label assetStatus = new Label();
     private final Label status = new Label("Connect to a running server.");
     private final Label roomInfo = new Label("Not in a room");
     private final Label players = new Label();
@@ -53,10 +54,10 @@ public final class LobbyMenu {
         Button preview=new Button("OFFLINE PREVIEW"), back=new Button("BACK");
         preview.setOnAction(e->scenes.showGameScreen());
         back.setOnAction(e->scenes.showMainMenu());
-        for(Label l:new Label[]{status,roomInfo,players}) { l.setStyle("-fx-text-fill: #E6C78C; -fx-font-size: 15px;"); l.setWrapText(true); l.setMaxWidth(720); }
+        for(Label l:new Label[]{status,roomInfo,players,assetStatus}) { l.setStyle("-fx-text-fill: #E6C78C; -fx-font-size: 15px;"); l.setWrapText(true); l.setMaxWidth(720); }
         guest.setStyle("-fx-text-fill: #E6C78C;");
         VBox root=new VBox(16,title,row(host,port,connect),guest,row(create,code,join),
-                roomInfo,players,row(ottoman,byzantine),row(ready,start,leave),status,row(preview,back));
+                roomInfo,players,row(ottoman,byzantine),row(ready,start,leave),assetStatus,status,row(preview,back));
         root.setAlignment(Pos.CENTER); root.setPadding(new Insets(24));
         root.setStyle("-fx-background-color: #171C23;");
         scenes.setSessionCleanup(this::closeConnection);
@@ -79,7 +80,7 @@ public final class LobbyMenu {
         network=new NetworkClient(id,f->Platform.runLater(()->{if(session==generation) received(f);}),
                 message->Platform.runLater(()->{if(session==generation) {
                     if(match!=null) match.networkStatus(message);
-                    else {status.setText(message); if(!network.isReady() && !message.startsWith("Request timed")) {
+                    else {status.setText(message); if(network.isClosed()) {
                         closeConnection(); refresh();
                     } else refresh();}
                 }}));
@@ -89,7 +90,7 @@ public final class LobbyMenu {
     private void closeConnection() {
         generation++;
         if(network!=null) network.close();
-        network=null; room=null; match=null;
+        network=null; room=null; match=null;assetStatus.setText("");
     }
     private JsonNode own() {
         if(room!=null && network!=null)
@@ -112,6 +113,7 @@ public final class LobbyMenu {
         if(!inRoom) {roomInfo.setText("Not in a room");players.setText("");}
     }
     private void send(String type,ObjectNode payload) {
+        if(type.equals("START_GAME")||type.equals("LEAVE_ROOM")||type.equals("CREATE_ROOM")||type.equals("JOIN_ROOM"))assetStatus.setText("");
         if(network==null || !network.request(type,payload)) status.setText("Request not sent. Check connection and room.");
         else status.setText("Waiting for server: "+type);
     }
@@ -140,7 +142,11 @@ public final class LobbyMenu {
                         .append("  |  ").append(p.path("ready").asBoolean()?"Ready":"Waiting").append("\n");
                 players.setText(b.toString());
             }
-            case "GAME_LOADING" -> status.setText("Validating map and waiting for both players.");
+            case "GAME_LOADING" -> {
+                assetStatus.setText(f.path("clientLoadingStatus").asText("No local validation result."));
+                assetStatus.setStyle("-fx-font-size: 15px; -fx-text-fill: "+
+                        (f.path("clientLoadingAccepted").asBoolean()?"#E6C78C":"#FF9C84")+";");
+            }
         }
         refresh();
     }

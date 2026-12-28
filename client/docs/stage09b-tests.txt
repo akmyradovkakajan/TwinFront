@@ -1,0 +1,103 @@
+2026-12-28 — Stage09B verification
+Environment: JDK 21.0.13.1, actual Jackson/JUnit API dependencies, current inspected Student 2 Task05/06 + Student 3 integrated server/shared. Used compiler module and JUnit assertion execution via reflection; not Maven Surefire. No JavaFX runtime available.
+com.twinfront.frontend.rendering.ContinuousMotionTest 9 PASS, 0 FAIL
+com.twinfront.frontend.rendering.AnimationDirectorTest 11 PASS, 0 FAIL
+com.twinfront.frontend.network.NetworkReliabilityTest 5 PASS, 0 FAIL
+com.twinfront.frontend.network.NetworkRetrySocketTest 1 PASS, 0 FAIL
+com.twinfront.frontend.network.ReconnectProtocolTest 4 PASS, 0 FAIL
+TOTAL 30 PASS, 0 FAIL
+
+Original two-client regression smoke:
+Connected
+Connected
+PASS both HELLO/WELCOME
+PASS sent CREATE_ROOM
+PASS six digit room code
+PASS sent JOIN_ROOM
+PASS sent SELECT_FACTION
+PASS sent SELECT_FACTION
+PASS sent SET_READY
+PASS sent SET_READY
+PASS same faction + both ready
+PASS sent START_GAME
+Map verified. TEST_ONLY assets; waiting for opponent.
+Map verified. TEST_ONLY assets; waiting for opponent.
+PASS authoritative snapshot preserves distinct ownership
+PASS own keep exists
+PASS sent TRAIN
+PASS train worker accepted
+PASS sent MOVE_UNIT
+PASS move accepted
+PASS new snapshots
+PASS connected after heartbeat interval
+PASS sent SURRENDER
+PASS surrender produces opponent victory
+NETWORK SMOKE PASS
+
+Real-server reconnect and timeout smoke (TCP relay):
+PASS sent CREATE_ROOM
+PASS sent JOIN_ROOM
+PASS sent SELECT_FACTION
+PASS sent SELECT_FACTION
+PASS sent SET_READY
+PASS sent SET_READY
+PASS sent START_GAME
+PASS match started in original slot
+PASS commands blocked while disconnected
+PASS server match continues
+PASS restored same room, ID, faction, slot and newer authoritative tick
+PASS same resources and population; no duplicate units on recovery
+PASS commands blocked while disconnected
+PASS server match continues
+PASS restored same room, ID, faction, slot and newer authoritative tick
+PASS same resources and population; no duplicate units on recovery
+PASS sent SURRENDER
+PASS normal gameplay command after two recoveries
+RECONNECT SMOKE PASS
+PASS sent CREATE_ROOM
+PASS sent JOIN_ROOM
+PASS sent SELECT_FACTION
+PASS sent SELECT_FACTION
+PASS sent SET_READY
+PASS sent SET_READY
+PASS sent START_GAME
+PASS match started in original slot
+PASS near-deadline server recovery (elapsed 29.46 s)
+PASS sent SURRENDER
+NEAR-DEADLINE SMOKE PASS
+PASS sent CREATE_ROOM
+PASS sent JOIN_ROOM
+PASS sent SELECT_FACTION
+PASS sent SELECT_FACTION
+PASS sent SET_READY
+PASS sent SET_READY
+PASS sent START_GAME
+PASS match started in original slot
+PASS server authoritative disconnect timeout (elapsed 30.06 s)
+PASS client retry budget expires without fabricated result
+TIMEOUT SMOKE PASS
+
+Manual relay command check: compiled standalone, started loopback listener, accepted cut/restore/quit console commands.
+
+NOTE: Current server does not issue opponent connectivity flags. Parser tests passed; real opponent notice requires Student 3 change. GUI and Windows Maven acceptance pending. TEST_ONLY assets still in use.
+
+Recheck using the extracted standalone relay (final source):
+PASS sent CREATE_ROOM
+PASS sent JOIN_ROOM
+PASS sent SELECT_FACTION
+PASS sent SELECT_FACTION
+PASS sent SET_READY
+PASS sent SET_READY
+PASS sent START_GAME
+PASS match started in original slot
+PASS commands blocked while disconnected
+PASS server match continues
+PASS restored same room, ID, faction, slot and newer authoritative tick
+PASS same resources and population; no duplicate units on recovery
+PASS commands blocked while disconnected
+PASS server match continues
+PASS restored same room, ID, faction, slot and newer authoritative tick
+PASS same resources and population; no duplicate units on recovery
+PASS sent SURRENDER
+PASS normal gameplay command after two recoveries
+RECONNECT SMOKE PASS

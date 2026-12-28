@@ -3,6 +3,7 @@ package com.twinfront.frontend.ui;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.twinfront.frontend.input.InputController;
 import com.twinfront.frontend.network.NetworkClient;
+import com.twinfront.frontend.network.OpponentConnection;
 import com.twinfront.frontend.rendering.*;
 import com.twinfront.shared.protocol.Frames;
 import javafx.animation.AnimationTimer;
@@ -26,6 +27,7 @@ import java.util.function.Function;
 public final class LiveGameScreen {
     private final SceneManager scenes;
     private final NetworkClient network;
+    private final OpponentConnection opponent=new OpponentConnection();
     private final Canvas canvas=new Canvas();
     private final Camera camera=new Camera();
     private final GameRenderer renderer=new GameRenderer();
@@ -35,7 +37,8 @@ public final class LiveGameScreen {
     private final InputController input=new InputController(canvas,camera,this::render);
     private final Label hud=new Label("Waiting for server snapshot…"), info=new Label(),
             status=new Label("Connected"), details=new Label("Select a unit or building"), queueLabel=new Label(),
-            buildHint=new Label(), trainHint=new Label();
+            buildHint=new Label(), trainHint=new Label(),
+            connectionNotice=new Label(), opponentNotice=new Label("Opponent: connection status unavailable");
     private final Button train=new Button("Train"), build=new Button("Place building"), stop=new Button("Stop [X]"),
             surrender=new Button("Surrender"), back=new Button("Back to lobby");
     private final ComboBox<InteractionRules.BuildingOption> buildingOptions=new ComboBox<>();
@@ -53,6 +56,7 @@ public final class LiveGameScreen {
     private final AnimationTimer animator=new AnimationTimer(){
         @Override public void handle(long ignored){
             long now=System.nanoTime();
+            refreshConnectionNotice();
             if(!blocked()&&!gatherOrders.isEmpty()&&now-lastGatherSend>=110_000_000L){
                 Gather order=gatherOrders.removeFirst();lastGatherSend=now;
                 var worker=snapshot.entity(order.worker());
@@ -85,9 +89,17 @@ public final class LiveGameScreen {
         StackPane viewport=new StackPane(canvas);viewport.setMinSize(0,0);
         canvas.setManaged(false);canvas.widthProperty().bind(viewport.widthProperty());canvas.heightProperty().bind(viewport.heightProperty());
         root.setCenter(viewport);
-        for(Label l:List.of(info,status,details,queueLabel,buildHint,trainHint)){l.setWrapText(true);l.setMaxWidth(Double.MAX_VALUE);}
+        for(Label l:List.of(info,status,details,queueLabel,buildHint,trainHint,connectionNotice,opponentNotice)){l.setWrapText(true);l.setMaxWidth(Double.MAX_VALUE);}
         status.getStyleClass().add("game-status");
-        VBox bottom=new VBox(4,info,status);bottom.getStyleClass().add("game-panel");root.setBottom(bottom);
+        connectionNotice.setStyle("-fx-text-fill: #F1B66A; -fx-font-weight: bold;");
+        opponentNotice.setStyle("-fx-text-fill: #B8C5CA;");
+        connectionNotice.setVisible(false);connectionNotice.setManaged(false);
+        VBox bottom=new VBox(4,info,opponentNotice,connectionNotice,status);
+        if(network.developmentAssets()){
+            Label assetWarning=new Label(network.assetNotice());
+            assetWarning.setStyle("-fx-text-fill: #E6C78C; -fx-font-weight: bold;");
+            assetWarning.setWrapText(true);bottom.getChildren().add(1,assetWarning);
+        }bottom.getStyleClass().add("game-panel");root.setBottom(bottom);
         buildingOptions.setMaxWidth(Double.MAX_VALUE);unitOptions.setMaxWidth(Double.MAX_VALUE);
         buildingOptions.setConverter(converter(o->InteractionRules.label(o.type())));
         unitOptions.setConverter(converter(o->InteractionRules.label(o.type())));
@@ -165,7 +177,7 @@ public final class LiveGameScreen {
             @Override public T fromString(String ignored){return null;}
         };
     }
-    private boolean blocked(){return snapshot==null||ended||disconnected;}
+    private boolean blocked(){return snapshot==null||ended||disconnected||!network.isReady();}
     private boolean own(LiveSnapshot.Entity e){return e!=null&&network.playerId().equals(e.owner());}
     private Point2D gridAt(double x,double y){return camera.screenToGrid(x,y,canvas.getWidth(),canvas.getHeight());}
     private Point2D screenAt(double x,double y){
@@ -273,7 +285,11 @@ public final class LiveGameScreen {
         if(alert.showAndWait().orElse(ButtonType.NO)==ButtonType.YES)send("SURRENDER",Frames.JSON.createObjectNode());
     }
     private void showMenu(){
-        if(ended||disconnected){scenes.showLobbyMenu();return;}
+        if(ended||(disconnected&&network.isClosed())){scenes.showLobbyMenu();return;}
+        if(network.isRecovering()||!network.isReady()){
+            status.setText("Reconnecting automatically. The server match is not paused.");
+            return;
+        }
         ButtonType resume=new ButtonType("Resume"),forfeit=new ButtonType("Surrender");
         var alert=new Alert(Alert.AlertType.INFORMATION,
                 "The match is not paused.\nLeft click: select • Shift: add • Drag: group select\nRight click: move / attack / gather / resume build\nQ/E: rotate • WASD: camera • Scroll: zoom • X: stop",resume,forfeit);
@@ -296,7 +312,15 @@ public final class LiveGameScreen {
                 boolean first=snapshot==null;
                 try{
                     var next=LiveSnapshot.from(p,network.playerId());
-                    if(snapshot!=null&&next.tick()<=snapshot.tick())return;
+                    boolean recovered=f.path("clientRecovered").asBoolean();
+                    if(snapshot!=null&&(next.tick()<snapshot.tick()||(!recovered&&next.tick()==snapshot.tick())))return;
+                    if(recovered){
+                        // Drop all temporary presentation/input state; rebuild from the authoritative snapshot.
+                        animations.clear();motion.clear();gatherOrders.clear();cancelPlacement();
+                        selectedUnits.clear();selectedBuilding=null;inspected=null;pressed=false;dragging=false;
+                        opponent.clear();updateOpponentNotice();
+                        disconnected=false;
+                    }
                     long now=System.nanoTime();
                     animations.accept(next,now);motion.accept(next,now);snapshot=next;
                 }catch(RuntimeException ex){
@@ -307,22 +331,56 @@ public final class LiveGameScreen {
                 if(snapshot.entity(inspected)==null)inspected=null;
                 if(singleWorker()==null)cancelPlacement();
                 if(first)focusBase();
+                if(p.path("outcome").isObject()&&p.path("outcome").path("resultReason").isTextual())showResult(p.path("outcome"));
+            }
+            case "ROOM_UPDATE" -> {
+                if(opponent.update(p.path("players"),network.playerId()))updateOpponentNotice();
             }
             case "GAME_EVENT" -> animations.event(p.path("eventType").asText(),p.path("entityId").asText(),motion,System.nanoTime());
-            case "COMMAND_RESULT","ERROR" -> {if(!ended)status.setText(p.path("code").asText(f.path("type").asText())+" "+p.path("message").asText(""));}
-            case "GAME_OVER" -> {
-                ended=true;cancelPlacement();gatherOrders.clear();
-                String winner=p.path("winnerPlayerId").asText("");
-                status.setText((winner.isBlank()?"DRAW":winner.equals(network.playerId())?"VICTORY":"DEFEAT")+" | "+p.path("resultReason").asText());
-                status.getStyleClass().add("game-result");
-            }
+            case "COMMAND_RESULT","ERROR" -> {if(!ended)status.setText(GroupCommandFeedback.describe(p,f.path("type").asText()));}
+            case "GAME_OVER" -> showResult(p);
         }
         render();
     }
+    private void showResult(com.fasterxml.jackson.databind.JsonNode result){
+        if(ended)return;
+        ended=true;cancelPlacement();gatherOrders.clear();
+        String winner=result.path("winnerPlayerId").asText("");
+        status.setText((winner.isBlank()?"DRAW":winner.equals(network.playerId())?"VICTORY":"DEFEAT")+" | "+result.path("resultReason").asText());
+        status.getStyleClass().add("game-result");
+        refreshConnectionNotice();
+    }
     public void networkStatus(String message){
-        disconnected=!network.isReady();
-        if(disconnected){cancelPlacement();gatherOrders.clear();animations.clear();motion.clear();}
-        if(!ended)status.setText(message+(disconnected?" — Reconnect UI pending.":""));render();
+        boolean lost=!network.isReady();
+        if(lost&&!disconnected){
+            cancelPlacement();gatherOrders.clear();animations.clear();motion.clear();
+            pressed=false;dragging=false;
+            opponent.clear();updateOpponentNotice();
+        }
+        disconnected=lost;
+        if(!ended)status.setText(message);
+        refreshConnectionNotice();render();
+    }
+    private void refreshConnectionNotice(){
+        String text="";
+        if(!ended){
+            if(network.state()==NetworkClient.State.RESYNCING)text="Connection restored • Synchronizing full server state";
+            else if(network.isRecovering())text="Connection interrupted • Reconnecting automatically ("+
+                    network.reconnectSecondsRemaining()+" s local retry budget) • Match continues on server";
+            else if(network.isClosed()&&disconnected)text="Connection unavailable • Server decides the result";
+        }
+        if(!text.equals(connectionNotice.getText()))connectionNotice.setText(text);
+        boolean visible=!text.isEmpty();
+        if(connectionNotice.isVisible()!=visible){connectionNotice.setVisible(visible);connectionNotice.setManaged(visible);}
+    }
+    private void updateOpponentNotice(){
+        opponentNotice.setText(switch(opponent.status()){
+            case CONNECTED -> "Opponent: connected";
+            case DISCONNECTED -> "Opponent disconnected • Match continues";
+            case UNKNOWN -> "Opponent: connection status unavailable";
+        });
+        opponentNotice.setStyle(opponent.status()==OpponentConnection.Status.DISCONNECTED
+                ?"-fx-text-fill: #F1B66A; -fx-font-weight: bold;":"-fx-text-fill: #B8C5CA;");
     }
     private Set<String> selectedForRender(){
         Set<String> ids=new HashSet<>(selectedUnits);if(selectedBuilding!=null)ids.add(selectedBuilding);return ids;
@@ -383,7 +441,7 @@ public final class LiveGameScreen {
                 for(var t:b.queue())q.append("\n").append(InteractionRules.label(t.type())).append(" · ").append(String.format(Locale.ROOT,"%.1fs",t.remainingTicks()/(double)renderer.getMap().tickRate()));
                 queueLabel.setText(q.toString());
             }else queueLabel.setText("");
-            stop.setDisable(blocked()||selectedUnits.isEmpty());surrender.setDisable(blocked());back.setDisable(!ended&&!disconnected);
+            stop.setDisable(blocked()||selectedUnits.isEmpty());surrender.setDisable(blocked());back.setDisable(!ended&&!(disconnected&&network.isClosed()));
         }finally{updating=false;}
     }
     private void render(){
@@ -401,3 +459,4 @@ public final class LiveGameScreen {
         info.setText("Left select · Shift add · Drag group · Right order · Q/E rotate · WASD pan · Scroll zoom · X stop · Esc menu");
     }
 }
+

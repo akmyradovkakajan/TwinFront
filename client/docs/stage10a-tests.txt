@@ -1,0 +1,124 @@
+Lords Of Kings — Stage10A, 2026-12-29
+Actual integration checks in Java 21 headless environment.
+
+Source provenance: Student 2 supplied LordsOfKings-Student2-Task05-06-Review-Fixed.zip (reported commit 61c20fd); actual SHA-256 of imported sources verified against the ZIP.
+Server/shared JUnit classes on combined baseline: 269 passed, 0 failed, 0 skipped.
+Client motion/animation: 33 passed, 0 failed, 0 skipped.
+AssetManifest and directional pixel tests: 12 passed, 0 failed, 0 skipped (actual final asset inventory).
+Combined subtotal: 314 actual JUnit test executions, zero failures.
+Full real local TCP smoke (two clients) passed on final manifest, see details below.
+JavaFX UI changed sources syntax parsed; this is not a full UI compile or visual test.
+Windows Maven clean install, actual eight-direction graphical perception, 400-unit 10-minute FPS, rights review and Huawei Cloud final acceptance remain pending.
+No new battle/garrison implementation claimed.
+
+Asset inventory:
+LOK-DEV-2e41b0e35792c0a2b5e8bbf67d6776ac97324f96455d52e06f84f7f677586e19
+P0 directional: 80/128 | Present: 256/344
+Profile: DEVELOPMENT
+80 unit bases + 80 unit atlases = 1,280 walking/action frames (16 per angle).
+40 new unit bases + 40 new atlases = 640 newly packed animation frames. Actual decoded images and distinct pixels verified.
+All 40 new atlas rows contain 8 distinct walking and 8 distinct action cells; 30 original AI-assisted source sheets archived.
+48 P0 building directional slots remain missing; 32 P1 and 8 P2 building directional slots remain missing.
+Strict OFFICIAL generator correctly refused release. Actual visual and rights review is not inferred from file hashes.
+Additional 40 atlas images are loaded lazily; Windows first-use latency/FPS still to be evaluated.
+
+--- Server/shared ---
+JUnit Jupiter 5.10.2: passed=269 failed/aborted=0 skipped=0
+
+--- Client movement and animation tests ---
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:allFourDiagonalsHaveEuclideanDurationAndEightWayFacing()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:distantCorrectionsNeverInventDiagonalPath()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:singleMissedSnapshotStillInterpolatesKnownAdjacentCell()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:artilleryVisualTimingMatchesOneCellPerSecond()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:workerUsesFullStepTimeInsteadOfJumpThenPause()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:readsOfficialMoveSpeeds()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:diagonalThenCardinalKeepsBothEdgesAndTurns()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:horseHandlesEarlyStepAndTurnsWithoutCuttingCorner()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:burstCorrectionDoesNotQueueLargeBacklog()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationDirectorTest]/[method:workChecksFullBuildingFootprintAndCompletion()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationDirectorTest]/[method:hpLossIsVisualOnlyAndDoesNotInventAttack()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationDirectorTest]/[method:onlyExplicitDeathEventCreatesNonSelectableGhost()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationDirectorTest]/[method:wireFieldsAreReadWithoutChangingProtocol()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationDirectorTest]/[method:walkingUsesActualInterpolatedMovementAndFacing()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationDirectorTest]/[method:attackUpdatesFacingWithinSamePulseAsTargetMoves()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationDirectorTest]/[method:diagonalGaitAdvancesByEuclideanDistance()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationDirectorTest]/[method:onlyServerConfirmedCooldownResetPlaysAttack()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationDirectorTest]/[method:stationaryAttackAimsAtNearestFootprintCellEvenBeforeCooldownReset()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationDirectorTest]/[method:workingOnlyWhenActuallyAdjacent()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationDirectorTest]/[method:eventBeforeSnapshotWaitsForRemoval()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationTimelineTest]/[method:pursuingAttackKeepsWalkingPoseAcrossSmallSnapshotGap()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationTimelineTest]/[method:consecutiveKnownTileTurnKeepsGaitFromActualTravel()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationTimelineTest]/[method:shortSnapshotGapHoldsPoseWithoutWalkingInPlace()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationTimelineTest]/[method:workerCyclesAllEightThenStopsWhenAuthoritativeStateStops()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationTimelineTest]/[method:movementUsesDistanceAndDuplicateRepaintDoesNotAdvance()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationTimelineTest]/[method:allEightFramesHaveExactTimeBoundaries()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationTimelineTest]/[method:attackClipsAreSlowerAndRespectAuthoritativeCooldown()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.EightDirectionTest]/[method:changingTargetDirectionDuringPulseDoesNotRestartAttack()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.EightDirectionTest]/[method:allEightVectorsAndAll32CameraMappings()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.EightDirectionTest]/[method:diagonalRetainedWhenServerFourValuedFacingStaysCompatible()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.EightDirectionTest]/[method:observesEveryDiagonalWithoutInventingSharedEnumValues()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.EightDirectionTest]/[method:groupResponsePreservesPartialAcceptance()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.EightDirectionTest]/[method:diagonalAttackUsesNearestFootprintRatherThanWireCardinalOrBuildingCenter()]
+JUnit Jupiter 5.10.2: passed=33 failed/aborted=0 skipped=0
+
+
+--- Final manifest and directional pixel validation ---
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:missingOrModifiedDeclaredAssetRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:legacyAndDifferentServerVersionRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:strictModeRejectsIdenticalPixelsAndInvalidPngEvenWhenHashMatches()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:developmentRequiresExplicitOptIn()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:alteredManifestRejectedBeforeFileDecode()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:crlfNormalizationPreservesVersion()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:strictModeRejectsMissingDirectionAndUnreviewedRights()]
+Actual inventory: 80/128 P0; 256 PNG files decoded in 5.18 seconds
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:installedArtMatchesActualHashesAndReadablePng()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:omittedRowsOrDuplicateRowsCannotReduceRequiredRoster()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:strictModeAcceptsCompleteSyntheticRoster()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.DirectionalAssetsTest]/[method:allTenUnitsHaveFourCompleteIndependentViews()]
+New independent unit bases: 40/40; complete new atlases: 40/40
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.DirectionalAssetsTest]/[method:everyDeclaredNewDirectionHasValidIndependentPixelsAndCompleteAtlasWhenPresent()]
+JUnit Jupiter 5.10.2: passed=12 failed/aborted=0 skipped=0
+
+
+--- Final TCP smoke ---
+Connected
+Connected
+PASS both HELLO/WELCOME
+PASS sent CREATE_ROOM
+PASS six digit room code
+PASS sent JOIN_ROOM
+PASS sent SELECT_FACTION
+PASS sent SELECT_FACTION
+PASS sent SET_READY
+PASS sent SET_READY
+PASS same faction + both ready
+PASS sent START_GAME
+Verifying map, balance and asset manifest…
+Verifying map, balance and asset manifest…
+DEVELOPMENT assets verified (80/128 P0 directions); not official release. Waiting for both players.
+DEVELOPMENT assets verified (80/128 P0 directions); not official release. Waiting for both players.
+PASS authoritative snapshot preserves distinct ownership
+PASS own keep exists
+PASS sent MOVE_UNIT
+PASS diagonal move accepted
+PASS diagonal destination synchronized, wire Facing remains EAST
+PASS diagonal destination synchronized, wire Facing remains EAST
+PASS sent TRAIN
+PASS train worker accepted
+PASS connected after heartbeat interval
+PASS sent SURRENDER
+PASS surrender produces opponent victory
+NETWORK SMOKE PASS
+
+
+--- JavaFX source syntax parse ---
+Parsed stage10a/work/client/src/main/java/com/twinfront/frontend/rendering/AssetManager.java
+Parsed stage10a/work/client/src/main/java/com/twinfront/frontend/rendering/EntityRenderer.java
+Parsed stage10a/work/client/src/main/java/com/twinfront/frontend/rendering/GameRenderer.java
+Parsed stage10a/work/client/src/main/java/com/twinfront/frontend/ui/LiveGameScreen.java
+
+
+--- Real image packing ---
+component extraction failed; checking independent silhouette groups ottoman_artillery_walk.png ('/workspace/scratch/850620ea8478/stage10a/raw/ottoman_artillery_walk.png', 33, 32)
+New bases 40 new complete atlases 40
+

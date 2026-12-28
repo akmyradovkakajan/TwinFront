@@ -1,0 +1,1797 @@
+{
+  "schemaVersion": 1,
+  "reviewedAssets": {
+    "units/ottoman/worker.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/ottoman/worker_anim.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/ottoman/worker_walk_0.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/ottoman/worker_walk_1.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/ottoman/worker_action_0.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/ottoman/worker_action_1.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/ottoman/worker_0.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/worker_anim_0.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/worker_90.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/worker_anim_90.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/worker_180.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/worker_anim_180.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/worker_270.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/worker_anim_270.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/swordsman.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/ottoman/swordsman_anim.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/ottoman/swordsman_walk_0.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/ottoman/swordsman_walk_1.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/ottoman/swordsman_action_0.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/ottoman/swordsman_action_1.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/ottoman/swordsman_0.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/swordsman_anim_0.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/swordsman_90.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/swordsman_anim_90.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/swordsman_180.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/swordsman_anim_180.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/swordsman_270.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/swordsman_anim_270.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/horseArcher.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/ottoman/horseArcher_anim.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/ottoman/horseArcher_walk_0.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/ottoman/horseArcher_walk_1.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/ottoman/horseArcher_action_0.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/ottoman/horseArcher_action_1.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/ottoman/horseArcher_0.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/horseArcher_anim_0.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/horseArcher_90.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/horseArcher_anim_90.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/horseArcher_180.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/horseArcher_anim_180.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/horseArcher_270.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/horseArcher_anim_270.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/artillery.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/ottoman/artillery_anim.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/ottoman/artillery_walk_0.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/ottoman/artillery_walk_1.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/ottoman/artillery_action_0.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/ottoman/artillery_action_1.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/ottoman/artillery_0.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/artillery_anim_0.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/artillery_90.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/artillery_anim_90.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/artillery_180.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/artillery_anim_180.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/artillery_270.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/artillery_anim_270.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/sultan.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/ottoman/sultan_anim.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/ottoman/sultan_walk_0.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/ottoman/sultan_walk_1.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/ottoman/sultan_action_0.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/ottoman/sultan_action_1.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/ottoman/sultan_0.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/sultan_anim_0.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/sultan_90.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/sultan_anim_90.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/sultan_180.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/sultan_anim_180.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/sultan_270.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/ottoman/sultan_anim_270.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/keep.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/barracks.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/wall.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/tower.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/stable.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/siegeWorkshop.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/mosque.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/blacksmith.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/marketplace.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/residentialHouse.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/gate.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/byzantine/worker.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/byzantine/worker_anim.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/byzantine/worker_walk_0.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/byzantine/worker_walk_1.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/byzantine/worker_action_0.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/byzantine/worker_action_1.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/byzantine/worker_0.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/worker_anim_0.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/worker_90.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/worker_anim_90.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/worker_180.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/worker_anim_180.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/worker_270.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/worker_anim_270.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/swordsman.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/byzantine/swordsman_anim.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/byzantine/swordsman_walk_0.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/byzantine/swordsman_walk_1.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/byzantine/swordsman_action_0.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/byzantine/swordsman_action_1.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/byzantine/swordsman_0.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/swordsman_anim_0.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/swordsman_90.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/swordsman_anim_90.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/swordsman_180.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/swordsman_anim_180.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/swordsman_270.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/swordsman_anim_270.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/archer.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/byzantine/archer_anim.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/byzantine/archer_walk_0.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/byzantine/archer_walk_1.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/byzantine/archer_action_0.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/byzantine/archer_action_1.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/byzantine/archer_0.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/archer_anim_0.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/archer_90.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/archer_anim_90.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/archer_180.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/archer_anim_180.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/archer_270.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/archer_anim_270.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/artillery.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/byzantine/artillery_anim.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/byzantine/artillery_walk_0.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/byzantine/artillery_walk_1.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/byzantine/artillery_action_0.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/byzantine/artillery_action_1.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/byzantine/artillery_0.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/artillery_anim_0.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/artillery_90.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/artillery_anim_90.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/artillery_180.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/artillery_anim_180.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/artillery_270.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/artillery_anim_270.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/emperor.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/byzantine/emperor_anim.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/byzantine/emperor_walk_0.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/byzantine/emperor_walk_1.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/byzantine/emperor_action_0.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/byzantine/emperor_action_1.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/byzantine/emperor_0.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/emperor_anim_0.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/emperor_90.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/emperor_anim_90.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/emperor_180.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/emperor_anim_180.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/emperor_270.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "units/byzantine/emperor_anim_270.png": {
+      "source": "Stage08C reference-matched AI-generated sprite/atlas (see README-STUDENT1-STAGE08C.md)",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": true,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/keep.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/barracks.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/wall.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/tower.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/stable.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/siegeWorkshop.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/church.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/blacksmith.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/marketplace.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/residentialHouse.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/gate.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "terrain/grass.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "terrain/forest.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "terrain/rock.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "terrain/water.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "terrain/bridge.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "terrain/farm.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "terrain/soil.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "resources/wood.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "resources/stone.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "resources/food.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "resources/gold.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "resources/iron.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "resources/tree.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "resources/boulder.png": {
+      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
+      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "units/ottoman/worker_45.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_worker_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/worker_135.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_worker_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/worker_225.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_worker_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/worker_315.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_worker_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/swordsman_45.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_swordsman_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/swordsman_135.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_swordsman_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/swordsman_225.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_swordsman_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/swordsman_315.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_swordsman_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/horseArcher_45.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_horseArcher_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/horseArcher_135.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_horseArcher_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/horseArcher_225.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_horseArcher_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/horseArcher_315.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_horseArcher_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/swordsman_45.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_swordsman_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/swordsman_135.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_swordsman_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/swordsman_225.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_swordsman_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/swordsman_315.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_swordsman_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/archer_45.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_archer_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/archer_135.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_archer_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/archer_225.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_archer_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/archer_315.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_archer_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/worker_anim_45.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_worker_walk.png + ottoman_worker_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/worker_anim_135.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_worker_walk.png + ottoman_worker_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/worker_anim_225.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_worker_walk.png + ottoman_worker_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/worker_anim_315.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_worker_walk.png + ottoman_worker_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/artillery_45.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_artillery_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/artillery_135.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_artillery_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/artillery_225.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_artillery_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/artillery_315.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_artillery_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/emperor_45.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_emperor_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/emperor_135.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_emperor_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/emperor_225.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_emperor_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/emperor_315.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_emperor_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/swordsman_anim_45.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_swordsman_walk.png + ottoman_swordsman_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/swordsman_anim_135.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_swordsman_walk.png + ottoman_swordsman_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/swordsman_anim_225.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_swordsman_walk.png + ottoman_swordsman_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/swordsman_anim_315.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_swordsman_walk.png + ottoman_swordsman_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/horseArcher_anim_45.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_horseArcher_walk.png + ottoman_horseArcher_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/horseArcher_anim_135.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_horseArcher_walk.png + ottoman_horseArcher_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/horseArcher_anim_225.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_horseArcher_walk.png + ottoman_horseArcher_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/horseArcher_anim_315.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_horseArcher_walk.png + ottoman_horseArcher_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/sultan_45.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_sultan_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/sultan_135.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_sultan_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/sultan_225.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_sultan_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/sultan_315.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_sultan_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/worker_45.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_worker_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/worker_135.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_worker_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/worker_225.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_worker_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/worker_315.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_worker_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/artillery_anim_45.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_artillery_walk.png + ottoman_artillery_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/artillery_anim_135.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_artillery_walk.png + ottoman_artillery_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/artillery_anim_225.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_artillery_walk.png + ottoman_artillery_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/artillery_anim_315.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_artillery_walk.png + ottoman_artillery_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/artillery_45.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_artillery_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/artillery_135.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_artillery_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/artillery_225.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_artillery_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/artillery_315.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_artillery_turnaround.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/sultan_anim_45.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_sultan_walk.png + ottoman_sultan_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/sultan_anim_135.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_sultan_walk.png + ottoman_sultan_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/sultan_anim_225.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_sultan_walk.png + ottoman_sultan_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/ottoman/sultan_anim_315.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source ottoman_sultan_walk.png + ottoman_sultan_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/worker_anim_45.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_worker_walk.png + byzantine_worker_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/worker_anim_135.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_worker_walk.png + byzantine_worker_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/worker_anim_225.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_worker_walk.png + byzantine_worker_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/worker_anim_315.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_worker_walk.png + byzantine_worker_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/swordsman_anim_45.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_swordsman_walk.png + byzantine_swordsman_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/swordsman_anim_135.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_swordsman_walk.png + byzantine_swordsman_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/swordsman_anim_225.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_swordsman_walk.png + byzantine_swordsman_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/swordsman_anim_315.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_swordsman_walk.png + byzantine_swordsman_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/archer_anim_45.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_archer_walk.png + byzantine_archer_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/archer_anim_135.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_archer_walk.png + byzantine_archer_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/archer_anim_225.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_archer_walk.png + byzantine_archer_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/archer_anim_315.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_archer_walk.png + byzantine_archer_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/artillery_anim_45.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_artillery_walk.png + byzantine_artillery_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/artillery_anim_135.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_artillery_walk.png + byzantine_artillery_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/artillery_anim_225.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_artillery_walk.png + byzantine_artillery_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/artillery_anim_315.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_artillery_walk.png + byzantine_artillery_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/emperor_anim_45.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_emperor_walk.png + byzantine_emperor_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/emperor_anim_135.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_emperor_walk.png + byzantine_emperor_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/emperor_anim_225.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_emperor_walk.png + byzantine_emperor_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    },
+    "units/byzantine/emperor_anim_315.png": {
+      "source": "Stage10A AI-assisted original project direction sheet, referenced to Stage08C; raw source byzantine_emperor_walk.png + byzantine_emperor_action.png; packed without mirroring",
+      "author": "Student 1 project artwork (AI-assisted; team approval pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "rightsReviewed": false,
+      "directionReviewed": false
+    }
+  }
+}

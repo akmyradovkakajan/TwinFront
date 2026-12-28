@@ -95,8 +95,12 @@ public final class EntityRenderer {
             gc.scale(zoom, zoom);
 
             String facing=item.pose().visual()==null?item.pose().facing():item.pose().visual().facing();
-            int view="units".equals(item.object().category())&&facing!=null
-                    ?SpriteDirection.forUnit(facing,camera.getDirection()):camera.getDirection();
+            int view=camera.getDirection()*90;
+            if("units".equals(item.object().category())&&facing!=null){
+                var o=item.object();
+                String path=o.category()+"/"+o.faction()+"/"+o.type()+".png";
+                view=assets.resolveUnitAngle(path,SpriteDirection.angleForUnit(facing,camera.getDirection()));
+            }
             if(item.pose().deathProgress()<0)drawGroundMarker(gc,item.pose());
             drawObject(gc,item.object(),view,item.pose());
             if(item.pose().deathProgress()<0)drawIndicators(gc,item.pose());
@@ -150,11 +154,16 @@ public final class EntityRenderer {
 
         String path = object.category() + "/" +
                 (object.faction().isBlank() ? "" : object.faction() + "/") + object.type() + ".png";
-        var exact = assets.getExactDirectionalImage(path, direction);
+        var exact = assets.getExactAngleImage(path, direction);
         var sprite = exact != null ? exact : assets.getImage(path);
         var baseSprite=sprite;
-        var frame="units".equals(object.category())?assets.animationFrame(path,direction,pose.visual()):null;
+        boolean isUnit="units".equals(object.category());
+        var deathFrame=isUnit&&pose.deathProgress()>=0?assets.deathFrame(path,direction,pose.deathProgress()):null;
+        var frame=deathFrame!=null?deathFrame:isUnit?assets.animationFrame(path,direction,pose.visual()):null;
         boolean animated=frame!=null&&baseSprite!=null;
+        boolean authored=animated&&frame.directional();
+        boolean liveAnimation=animated&&deathFrame==null&&pose.visual()!=null
+                &&pose.visual().clip()!=AnimationDirector.Clip.IDLE;
         if (sprite != null) {
             boolean building="buildings".equals(object.category()), unit="units".equals(object.category());
             double w,h;
@@ -180,7 +189,15 @@ public final class EntityRenderer {
             double shadowFoot=foot;
             // Draw a cell from the atlas at the original scale; all poses share one baseline.
             if(animated){
-                double scale=("artillery".equals(object.type())?w:h)/frame.reference();
+                // Directional sprites have one transparent square cell, not a tight crop.
+                // Use the desired rendered height (or cannon width) for their shared reference.
+                double reference=authored?switch(object.type()){
+                    case "artillery" -> 82;
+                    case "horseArcher" -> 65;
+                    case "sultan","emperor" -> 64;
+                    default -> 49;
+                }:("artillery".equals(object.type())?w:h);
+                double scale=reference/frame.reference();
                 w=frame.size()*scale;h=frame.size()*scale;
                 foot+=frame.padding()*scale;
             }
@@ -188,14 +205,14 @@ public final class EntityRenderer {
             double sw=building?w*0.83:unit?Math.min(w,"horseArcher".equals(object.type())?46:"artillery".equals(object.type())?58:28):w*0.82;
             double sh=building?Math.max(14,w*0.16):unit?9:Math.max(8,w*0.18);
             gc.setFill(Color.web("#142318",0.26));gc.fillOval(-sw/2,shadowFoot-sh*0.68,sw,sh);
-            double gait=animated&&pose.visual().clip()==AnimationDirector.Clip.WALK?pose.visual().actionProgress():0;
+            double gait=liveAnimation&&pose.visual().clip()==AnimationDirector.Clip.WALK?pose.visual().actionProgress():0;
             // Gentle continuous bob follows the same gait phase, avoiding an independent jitter.
-            double bob=unit&&pose.moving()&&animated?("horseArcher".equals(object.type())?1.15:0.45)
+            double bob=unit&&pose.moving()&&liveAnimation&&(!authored||frame.size()==512)?("horseArcher".equals(object.type())?1.15:0.45)
                     *Math.abs(Math.sin(gait*2*Math.PI)):0;
             gc.save();
             if(pose.deathProgress()>=0){
                 double t=pose.deathProgress();
-                if(unit){gc.rotate((SpriteDirection.mirrorNeutral(direction)?-1:1)*t*80);gc.scale(1,1-0.35*t);}
+                if(unit&&deathFrame==null){gc.rotate((SpriteDirection.mirrorNeutralAngle(direction)?-1:1)*t*80);gc.scale(1,1-0.35*t);}
                 if(building){gc.translate(0,Math.min(h*0.25,30)*t);gc.scale(1,1-0.40*t);}
             }
             if(building&&!pose.complete()){
@@ -204,13 +221,14 @@ public final class EntityRenderer {
             }
             // Neutral images face screen-right. Mirror only as a temporary left/right fallback.
             // True four-direction PNGs, when present, are always drawn exactly as authored.
-            if(unit&&!(animated?frame.directional():exact!=null)&&SpriteDirection.mirrorNeutral(direction)) gc.scale(-1,1);
+            if(unit&&!(animated?frame.directional():exact!=null)&&SpriteDirection.mirrorNeutralAngle(direction)) gc.scale(-1,1);
             double recoil=0;
-            if(animated&&pose.visual().clip()==AnimationDirector.Clip.ATTACK&&"artillery".equals(object.type()))
+            if(pose.visual()!=null&&pose.visual().clip()==AnimationDirector.Clip.ATTACK&&"artillery".equals(object.type()))
                 recoil=pose.visual().actionProgress()>=AnimationDirector.RELEASE
                         ?4*Math.exp(-9*(pose.visual().actionProgress()-AnimationDirector.RELEASE)):0;
-            if(animated)gc.drawImage(frame.image(),frame.x(),frame.y(),frame.size(),frame.size(),-w/2-recoil,foot-h-bob,w,h);
-            else gc.drawImage(sprite,-w/2-recoil,foot-h-bob,w,h);
+            double recoilX=recoil*SpriteDirection.screenX(direction),recoilY=recoil*SpriteDirection.screenY(direction)*0.5;
+            if(animated)gc.drawImage(frame.image(),frame.x(),frame.y(),frame.size(),frame.size(),-w/2-recoilX,foot-h-bob-recoilY,w,h);
+            else gc.drawImage(sprite,-w/2-recoilX,foot-h-bob-recoilY,w,h);
             gc.restore();
         } else switch (object.type()) {
 
@@ -267,21 +285,24 @@ public final class EntityRenderer {
         }
     }
 
-    private static void drawEffects(GraphicsContext gc,Pose p,int direction){
+    private void drawEffects(GraphicsContext gc,Pose p,int direction){
         if(p.deathProgress()>=0){
             dust(gc,p.deathProgress(),"buildings".equals(p.object().category())?38:15);
             return;
         }
         var v=p.visual();
         if(v==null)return;
-        double side=SpriteDirection.mirrorNeutral(direction)?-1:1;
+        double side=SpriteDirection.screenX(direction),vertical=SpriteDirection.screenY(direction);
         if(v.clip()==AnimationDirector.Clip.WORK&&v.actionProgress()>=0.5){
             double t=(v.actionProgress()-0.5)*2;
-            gc.save();gc.translate(side*12,0);dust(gc,t,10);gc.restore();
+            gc.save();gc.translate(side*12,vertical*6);dust(gc,t,10);gc.restore();
         }
         if(v.clip()==AnimationDirector.Clip.ATTACK&&v.actionProgress()>=AnimationDirector.RELEASE&&"artillery".equals(p.object().type())){
             double t=Math.max(0,(v.actionProgress()-AnimationDirector.RELEASE)/(1-AnimationDirector.RELEASE));
-            gc.save();gc.translate(side*27,-28);
+            var o=p.object();
+            String path=o.category()+"/"+o.faction()+"/"+o.type()+".png";
+            boolean authored=assets.getExactAngleImage(path,direction)!=null;
+            gc.save();gc.translate(side*(authored?31:27),-24+vertical*18);
             gc.setFill(Color.web("#F9CC72",Math.max(0,0.85-t*3)));
             gc.fillOval(-5,-5,10,10);
             gc.setFill(Color.web("#B8B4A6",Math.max(0,0.52*(1-t))));
