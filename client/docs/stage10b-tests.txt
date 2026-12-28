@@ -1,0 +1,130 @@
+Stage10B headless checks (Java 21/JUnit Jupiter 5.10.2; 2026-12-29)
+Baseline regression: new tests against unchanged Stage10A SnapshotMotion (four expected failures).
+FAILED [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:burstPreservesTheDisplayedPositionAndFinishesBothEdges()]
+org.opentest4j.AssertionFailedError: new packet must not teleport the sprite ==> expected: <Position[x=10.2, y=10.0]> but was: <Position[x=12.0, y=10.0]>
+FAILED [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:catchUpPreservesEveryKnownTurnEvenWithThreeQueuedEdges()]
+org.opentest4j.AssertionFailedError: expected: <Position[x=10.2, y=10.0]> but was: <Position[x=11.0, y=11.0]>
+FAILED [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:realTickCadenceAndJitterNeverTeleportOnKnownPath()]
+org.opentest4j.AssertionFailedError: x jumped, speed=1.0 tick=58 ==> expected: <30.87044844787028> but was: <32.0>
+FAILED [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:adjacentStepAfterSeveralMissedSnapshotsStillWalks()]
+org.opentest4j.AssertionFailedError: expected: <Position[x=10.0, y=10.0]> but was: <Position[x=11.0, y=11.0]>
+JUnit Jupiter 5.10.2: passed=9 failed/aborted=4 skipped=0
+
+Stage10B fixed direct movement checks:
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:allFourDiagonalsHaveEuclideanDurationAndEightWayFacing()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:distantCorrectionsNeverInventDiagonalPath()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:singleMissedSnapshotStillInterpolatesKnownAdjacentCell()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:artilleryVisualTimingMatchesOneCellPerSecond()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:reconnectResetsInsteadOfReplayingStaleEdges()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:burstPreservesTheDisplayedPositionAndFinishesBothEdges()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:catchUpPreservesEveryKnownTurnEvenWithThreeQueuedEdges()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:realTickCadenceAndJitterNeverTeleportOnKnownPath()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:workerUsesFullStepTimeInsteadOfJumpThenPause()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:readsOfficialMoveSpeeds()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:diagonalThenCardinalKeepsBothEdgesAndTurns()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:adjacentStepAfterSeveralMissedSnapshotsStillWalks()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:horseHandlesEarlyStepAndTurnsWithoutCuttingCorner()]
+JUnit Jupiter 5.10.2: passed=13 failed/aborted=0 skipped=0
+
+Combined headless frontend suite (includes the 13 movement checks, not additional):
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:missingOrModifiedDeclaredAssetRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:legacyAndDifferentServerVersionRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:strictModeRejectsIdenticalPixelsAndInvalidPngEvenWhenHashMatches()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:developmentRequiresExplicitOptIn()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:alteredManifestRejectedBeforeFileDecode()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:crlfNormalizationPreservesVersion()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:strictModeRejectsMissingDirectionAndUnreviewedRights()]
+Actual inventory: 80/128 P0; 256 PNG files decoded in 6.52 seconds
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:installedArtMatchesActualHashesAndReadablePng()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:omittedRowsOrDuplicateRowsCannotReduceRequiredRoster()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:strictModeAcceptsCompleteSyntheticRoster()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.network.AssetLoadingProtocolTest]/[method:wrongVersionSendsFalseAndForgedStartIsNeverDelivered()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.network.NetworkReliabilityTest]/[method:snapshotPartsAreDelegatedToAssemblerAndInvalidIdsRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.network.NetworkReliabilityTest]/[method:roomEventDedupBeforeSideEffectsAndAcrossLifecycle()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.network.NetworkReliabilityTest]/[method:retryAtFiveSecondsWithIdenticalPayloadAndId()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.network.NetworkReliabilityTest]/[method:fullQueueAndShutdownDoNotLeaveUnboundedPending()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.network.NetworkReliabilityTest]/[method:retryIsBoundedAndNeitherCreatesNewIdNorLeaksPending()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.network.NetworkRetrySocketTest]/[method:duplicateEventsAndResultsAreDeliveredOnceAndRetryUsesSameEnvelope()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.network.ReconnectProtocolTest]/[method:localBudgetUsesMonotonicTimeAndNeverExtendsBeforeRecovery()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.network.ReconnectProtocolTest]/[method:rotatesTokenWaitsForFullSnapshotAndStopsOnInvalidToken()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.network.ReconnectProtocolTest]/[method:opponentStatusOnlyUsesAuthoritativeBoolean()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.network.ReconnectProtocolTest]/[method:lobbyDisconnectDoesNotEnterReconnectWindow()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationDirectorTest]/[method:workChecksFullBuildingFootprintAndCompletion()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationDirectorTest]/[method:hpLossIsVisualOnlyAndDoesNotInventAttack()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationDirectorTest]/[method:onlyExplicitDeathEventCreatesNonSelectableGhost()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationDirectorTest]/[method:wireFieldsAreReadWithoutChangingProtocol()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationDirectorTest]/[method:walkingUsesActualInterpolatedMovementAndFacing()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationDirectorTest]/[method:attackUpdatesFacingWithinSamePulseAsTargetMoves()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationDirectorTest]/[method:diagonalGaitAdvancesByEuclideanDistance()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationDirectorTest]/[method:onlyServerConfirmedCooldownResetPlaysAttack()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationDirectorTest]/[method:stationaryAttackAimsAtNearestFootprintCellEvenBeforeCooldownReset()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationDirectorTest]/[method:workingOnlyWhenActuallyAdjacent()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationDirectorTest]/[method:eventBeforeSnapshotWaitsForRemoval()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationTimelineTest]/[method:pursuingAttackKeepsWalkingPoseAcrossSmallSnapshotGap()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationTimelineTest]/[method:consecutiveKnownTileTurnKeepsGaitFromActualTravel()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationTimelineTest]/[method:shortSnapshotGapHoldsPoseWithoutWalkingInPlace()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationTimelineTest]/[method:workerCyclesAllEightThenStopsWhenAuthoritativeStateStops()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationTimelineTest]/[method:movementUsesDistanceAndDuplicateRepaintDoesNotAdvance()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationTimelineTest]/[method:allEightFramesHaveExactTimeBoundaries()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationTimelineTest]/[method:attackClipsAreSlowerAndRespectAuthoritativeCooldown()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:allFourDiagonalsHaveEuclideanDurationAndEightWayFacing()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:distantCorrectionsNeverInventDiagonalPath()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:singleMissedSnapshotStillInterpolatesKnownAdjacentCell()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:artilleryVisualTimingMatchesOneCellPerSecond()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:reconnectResetsInsteadOfReplayingStaleEdges()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:burstPreservesTheDisplayedPositionAndFinishesBothEdges()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:catchUpPreservesEveryKnownTurnEvenWithThreeQueuedEdges()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:realTickCadenceAndJitterNeverTeleportOnKnownPath()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:workerUsesFullStepTimeInsteadOfJumpThenPause()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:readsOfficialMoveSpeeds()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:diagonalThenCardinalKeepsBothEdgesAndTurns()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:adjacentStepAfterSeveralMissedSnapshotsStillWalks()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:horseHandlesEarlyStepAndTurnsWithoutCuttingCorner()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.DirectionalAssetsTest]/[method:allTenUnitsHaveFourCompleteIndependentViews()]
+New independent unit bases: 40/40; complete new atlases: 40/40
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.DirectionalAssetsTest]/[method:everyDeclaredNewDirectionHasValidIndependentPixelsAndCompleteAtlasWhenPresent()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.EightDirectionTest]/[method:changingTargetDirectionDuringPulseDoesNotRestartAttack()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.EightDirectionTest]/[method:allEightVectorsAndAll32CameraMappings()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.EightDirectionTest]/[method:diagonalRetainedWhenServerFourValuedFacingStaysCompatible()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.EightDirectionTest]/[method:observesEveryDiagonalWithoutInventingSharedEnumValues()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.EightDirectionTest]/[method:groupResponsePreservesPartialAcceptance()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.EightDirectionTest]/[method:diagonalAttackUsesNearestFootprintRatherThanWireCardinalOrBuildingCenter()]
+PASS building preview footprint, terrain, entities, cost, builder
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.InteractionRulesTest]/[method:constructionPreviewChecksBothDimensionsTerrainAndOccupancy()]
+PASS faction-specific training, Keep, reserved population and cost
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.InteractionRulesTest]/[method:trainingUsesOfficialFactionBuildingAndPopulationRules()]
+PASS snapshot HP, progress, queue and hidden entity projection
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.InteractionRulesTest]/[method:snapshotPreservesQueueAndFiltersHiddenUnits()]
+PASS 16 facing/camera combinations
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.InteractionRulesTest]/[method:spriteDirectionTracksFacingAndCamera()]
+PASS officialMetadataAndSize
+PASS terrainOverlay
+PASS previewUnitsAndCommanders
+PASS keepFootprints
+PASS initialHudValues
+PASS resourceNodes
+RESULT 6/6 PASS
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.PreviewMapTest]/[method:officialPreview()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.Stage04AssetsTest]/[method:spriteCutoutsHaveTransparencyAndVisibleContent()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.Stage04AssetsTest]/[method:terrainTexturesDecodeAndRepeatAcrossEdges()]
+PASS left/right neutral fallback; actual angle lookup remains separate
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.Stage05AssetsTest]/[method:neutralMirrorFollowsScreenDirectionButNotDirectionalAsset()]
+PASS 32/32 faction-specific unit/building neutral PNGs
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.Stage05AssetsTest]/[method:everyConfiguredFactionUnitAndBuildingHasDistinctTransparentArt()]
+PASS 40/40 unique transparent animation frames, shared 512px canvas and bottom alignment
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.Stage06AssetsTest]/[method:allFortyFramesAreTransparentAlignedAndDistinct()]
+PASS 10 atlases, 160 distinct aligned transparent frames
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.Stage07AtlasTest]/[method:allUnitsHaveSixteenDistinctAlignedCells()]
+PASS no invented route on missed snapshots
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.VisualPolishTest]/[method:noSmoothingThroughUnknownPath()]
+PASS removed and newly appearing units
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.VisualPolishTest]/[method:removedEntityDoesNotRetainMotion()]
+PASS unchanged and older frames
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.VisualPolishTest]/[method:stationaryAndStaleFramesDoNotResetTrack()]
+PASS all 25600 cells covered exactly; 31 regions
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.VisualPolishTest]/[method:regionsCoverOfficialMapExactly()]
+PASS adjacent unit motion without extrapolation
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.VisualPolishTest]/[method:interpolatesOnlyBetweenAuthoritativePositions()]
+JUnit Jupiter 5.10.2: passed=76 failed/aborted=0 skipped=0
+
+Windows JavaFX GUI, full Maven reactor, actual two-client visual retest and long-run FPS acceptance remain to be executed on target PC.
