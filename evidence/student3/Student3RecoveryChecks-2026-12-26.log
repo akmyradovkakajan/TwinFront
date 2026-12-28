@@ -1,0 +1,47 @@
+PASS heartbeatBoundaries
+PASS heartbeatReplay
+PASS tokenBindingAndRotation
+PASS tokenExpiryAndIsolation
+PASS concurrentTokenRedeem
+11:44:45.969 [virtual-29] INFO com.twinfront.server.ServerMain -- Connected TCP session
+11:44:46.322 [virtual-29] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-1 event=WELCOME code=- tick=0
+11:44:46.345 [virtual-41] INFO com.twinfront.server.ServerMain -- Connected TCP session
+11:44:46.348 [virtual-41] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-1 event=WELCOME code=- tick=0
+11:44:46.351 [virtual-44] INFO com.twinfront.server.ServerMain -- Connected TCP session
+11:44:46.352 [virtual-44] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-1 event=WELCOME code=- tick=0
+11:44:46.355 [virtual-47] INFO com.twinfront.server.ServerMain -- Connected TCP session
+11:44:46.357 [virtual-47] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-1 event=WELCOME code=- tick=0
+11:44:46.362 [virtual-29] INFO com.twinfront.server.RoomService -- roomId=744740 requestId=r-2 event=ROOM_CREATED code=- tick=0
+11:44:46.410 [virtual-41] INFO com.twinfront.server.RoomService -- roomId=744740 requestId=r-2 event=JOIN_RESULT code=OK tick=0
+11:44:46.468 [virtual-44] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-2 event=ERROR code=BAD_REQUEST tick=0
+11:44:47.519 [virtual-44] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-3 event=ERROR code=BAD_REQUEST tick=0
+11:44:48.569 [virtual-44] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-4 event=ERROR code=BAD_REQUEST tick=0
+11:44:49.617 [virtual-44] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-5 event=ERROR code=BAD_REQUEST tick=0
+11:44:50.668 [virtual-44] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-6 event=ERROR code=BAD_REQUEST tick=0
+11:44:51.850 [virtual-44] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-7 event=ERROR code=BAD_REQUEST tick=0
+11:44:52.906 [virtual-44] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-8 event=ERROR code=BAD_REQUEST tick=0
+11:44:53.956 [virtual-44] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-9 event=ERROR code=BAD_REQUEST tick=0
+11:44:55.004 [virtual-44] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-10 event=ERROR code=BAD_REQUEST tick=0
+11:44:56.059 [virtual-44] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-11 event=ERROR code=BAD_REQUEST tick=0
+11:44:57.107 [virtual-44] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-12 event=ERROR code=BAD_REQUEST tick=0
+11:44:58.160 [virtual-44] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-13 event=ERROR code=BAD_REQUEST tick=0
+11:44:59.211 [virtual-44] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-14 event=ERROR code=BAD_REQUEST tick=0
+11:45:00.261 [virtual-44] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-15 event=ERROR code=BAD_REQUEST tick=0
+11:45:01.309 [virtual-44] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-16 event=ERROR code=BAD_REQUEST tick=0
+11:45:01.386 [virtual-43] INFO com.twinfront.server.RoomService -- Heartbeat timeout: roomId=744740 event=DISCONNECTED tick=0
+11:45:01.394 [virtual-41] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (SocketException)
+11:45:01.399 [virtual-46] INFO com.twinfront.server.RoomService -- Heartbeat timeout: roomId=- event=DISCONNECTED tick=0
+11:45:01.402 [virtual-44] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (SocketException)
+11:45:01.498 [virtual-49] INFO com.twinfront.server.RoomService -- Heartbeat timeout: roomId=- event=DISCONNECTED tick=0
+11:45:01.501 [virtual-47] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (SocketException)
+silent disconnected 15.05s; invalid disconnected 15.05s; replay disconnected 15.14s; valid peer kept alive through 18s
+PASS realHeartbeatAndTimeout
+11:45:04.499 [virtual-29] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+11:45:04.505 [virtual-55] INFO com.twinfront.server.ServerMain -- Connected TCP session
+11:45:04.506 [virtual-55] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-1 event=WELCOME code=- tick=0
+11:45:04.556 [virtual-55] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (SocketException)
+11:45:04.558 [virtual-58] INFO com.twinfront.server.ServerMain -- Connected TCP session
+11:45:04.561 [virtual-58] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-1 event=WELCOME code=- tick=0
+PASS heartbeatFloodCloses
+11:45:04.569 [virtual-58] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+RESULT 7/7 PASS (standalone Java runner; TCP + component checks)

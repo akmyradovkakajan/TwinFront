@@ -1,0 +1,14 @@
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+Observed snapshot tick=10; initial units=6, keeps=2
+PASS loadingAndCommands
+PASS loadingFailureAndStaleAttempt
+PASS timeoutAndDisconnectDuringLoading
+PASS reconnectAndReplay
+Oversized fixture bytes=120891 parts=2
+PASS splitLargeSnapshot
+PASS twoRoomsIsolation
+Actual disconnect-to-game-over ms=30037
+PASS disconnectTimeout
+RESULT 7/7 PASS (standalone Java runner; real loopback TCP except split fixture)

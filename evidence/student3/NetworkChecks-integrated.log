@@ -1,0 +1,415 @@
+PASS frameCodec
+12:18:57.003 [virtual-26] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:18:57.045 [virtual-26] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+12:18:57.101 [virtual-26] INFO com.twinfront.server.RoomService -- roomId=- requestId=r2 event=PONG code=- tick=0
+12:18:57.106 [virtual-26] INFO com.twinfront.server.RoomService -- roomId=- requestId=r3 event=PONG code=- tick=0
+PASS fragmentedAndCoalesced
+12:18:57.116 [virtual-26] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+12:18:57.120 [virtual-38] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:18:57.126 [virtual-38] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (IOException)
+12:18:57.127 [virtual-40] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:18:57.128 [virtual-40] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (IOException)
+12:18:57.129 [virtual-42] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:18:57.135 [virtual-42] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (IOException)
+12:18:57.138 [virtual-44] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:18:57.139 [virtual-44] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (IOException)
+12:18:57.140 [virtual-46] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:18:57.141 [virtual-46] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (JsonParseException)
+12:18:57.144 [virtual-48] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:18:57.145 [virtual-48] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (MismatchedInputException)
+12:18:57.150 [virtual-50] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:18:57.154 [virtual-50] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+PASS invalidFramesDisconnect
+12:18:57.173 [virtual-50] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+12:18:57.177 [virtual-53] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:18:57.181 [virtual-53] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=ERROR code=INVALID_STATE tick=0
+12:18:57.191 [virtual-53] INFO com.twinfront.server.RoomService -- roomId=- requestId=r2 event=ERROR code=VERSION_MISMATCH tick=0
+12:18:57.196 [virtual-53] INFO com.twinfront.server.RoomService -- roomId=- requestId=r3 event=ERROR code=VERSION_MISMATCH tick=0
+12:18:57.203 [virtual-53] INFO com.twinfront.server.RoomService -- roomId=- requestId=r4 event=ERROR code=BAD_REQUEST tick=0
+12:18:57.209 [virtual-53] INFO com.twinfront.server.RoomService -- roomId=- requestId=r5 event=ERROR code=BAD_REQUEST tick=0
+12:18:57.219 [virtual-53] INFO com.twinfront.server.RoomService -- roomId=- requestId=r6 event=WELCOME code=- tick=0
+12:18:57.227 [virtual-55] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:18:57.230 [virtual-55] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=ERROR code=INVALID_STATE tick=0
+12:18:57.235 [virtual-53] INFO com.twinfront.server.RoomService -- roomId=- requestId=r7 event=ERROR code=BAD_REQUEST tick=0
+12:18:57.240 [virtual-53] INFO com.twinfront.server.RoomService -- roomId=- requestId=r8 event=ERROR code=BAD_REQUEST tick=0
+12:18:57.246 [virtual-53] INFO com.twinfront.server.RoomService -- roomId=- requestId=r9 event=ERROR code=BAD_REQUEST tick=0
+12:18:57.249 [virtual-53] INFO com.twinfront.server.RoomService -- roomId=- requestId=- event=ERROR code=BAD_REQUEST tick=0
+12:18:57.255 [virtual-53] INFO com.twinfront.server.RoomService -- roomId=716870 requestId=r11 event=ROOM_CREATED code=- tick=0
+PASS handshakeAndEnvelope
+12:18:57.263 [virtual-55] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+12:18:57.271 [virtual-58] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:18:57.273 [virtual-58] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+12:18:57.275 [virtual-53] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+12:18:57.291 [virtual-60] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:18:57.296 [virtual-60] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+12:18:57.300 [virtual-62] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:18:57.303 [virtual-62] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+12:18:57.313 [virtual-58] INFO com.twinfront.server.RoomService -- roomId=314342 requestId=r2 event=ROOM_CREATED code=- tick=0
+12:18:57.322 [virtual-60] INFO com.twinfront.server.RoomService -- roomId=- requestId=r2 event=ERROR code=BAD_REQUEST tick=0
+12:18:57.327 [virtual-60] INFO com.twinfront.server.RoomService -- roomId=- requestId=r3 event=ERROR code=BAD_REQUEST tick=0
+12:18:57.337 [virtual-60] INFO com.twinfront.server.RoomService -- roomId=- requestId=r4 event=ERROR code=BAD_REQUEST tick=0
+12:18:57.342 [virtual-60] INFO com.twinfront.server.RoomService -- roomId=- requestId=r5 event=ERROR code=BAD_REQUEST tick=0
+12:18:57.346 [virtual-60] INFO com.twinfront.server.RoomService -- roomId=999999 requestId=r6 event=JOIN_RESULT code=ROOM_NOT_FOUND tick=0
+12:18:57.354 [virtual-60] INFO com.twinfront.server.RoomService -- roomId=314342 requestId=r7 event=JOIN_RESULT code=OK tick=0
+12:18:57.366 [virtual-62] INFO com.twinfront.server.RoomService -- roomId=314342 requestId=r2 event=JOIN_RESULT code=ROOM_FULL tick=0
+PASS roomCodeAndCapacity
+12:18:57.394 [virtual-62] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+12:18:57.393 [virtual-60] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+12:18:57.395 [virtual-58] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+12:18:57.401 [virtual-66] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:18:57.402 [virtual-66] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+12:18:57.408 [virtual-68] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:18:57.418 [virtual-68] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+12:18:57.423 [virtual-66] INFO com.twinfront.server.RoomService -- roomId=722238 requestId=r2 event=ROOM_CREATED code=- tick=0
+12:18:57.427 [virtual-68] INFO com.twinfront.server.RoomService -- roomId=722238 requestId=r2 event=JOIN_RESULT code=OK tick=0
+12:18:57.437 [virtual-66] INFO com.twinfront.server.RoomService -- roomId=722238 requestId=r3 event=ERROR code=INVALID_STATE tick=0
+12:18:57.450 [virtual-66] INFO com.twinfront.server.RoomService -- roomId=722238 requestId=r4 event=ERROR code=INVALID_FACTION tick=0
+12:18:57.456 [virtual-66] INFO com.twinfront.server.RoomService -- roomId=722238 requestId=r5 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:57.463 [virtual-68] INFO com.twinfront.server.RoomService -- roomId=722238 requestId=r3 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:57.472 [virtual-66] INFO com.twinfront.server.RoomService -- roomId=722238 requestId=r6 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:57.477 [virtual-68] INFO com.twinfront.server.RoomService -- roomId=722238 requestId=r4 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:57.486 [virtual-68] INFO com.twinfront.server.RoomService -- roomId=722238 requestId=r5 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:57.493 [virtual-66] INFO com.twinfront.server.RoomService -- roomId=722238 requestId=r7 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:57.501 [virtual-68] INFO com.twinfront.server.RoomService -- roomId=722238 requestId=r6 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:57.514 [virtual-68] INFO com.twinfront.server.RoomService -- roomId=722238 requestId=r7 event=ROOM_ACTION_RESULT code=OK tick=0
+PASS sameFactionReadyAndReset
+12:18:57.529 [virtual-66] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+12:18:57.531 [virtual-68] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (SocketException)
+12:18:57.536 [virtual-71] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:18:57.543 [virtual-71] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+12:18:57.545 [virtual-73] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:18:57.545 [virtual-73] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+12:18:57.555 [virtual-75] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:18:57.559 [virtual-75] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+12:18:57.572 [virtual-77] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:18:57.584 [virtual-77] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+12:18:57.594 [virtual-71] INFO com.twinfront.server.RoomService -- roomId=103367 requestId=r2 event=ROOM_CREATED code=- tick=0
+12:18:57.615 [virtual-73] INFO com.twinfront.server.RoomService -- roomId=103367 requestId=r2 event=JOIN_RESULT code=OK tick=0
+12:18:57.634 [virtual-75] INFO com.twinfront.server.RoomService -- roomId=343858 requestId=r2 event=ROOM_CREATED code=- tick=0
+12:18:57.650 [virtual-77] INFO com.twinfront.server.RoomService -- roomId=343858 requestId=r2 event=JOIN_RESULT code=OK tick=0
+12:18:57.667 [virtual-71] INFO com.twinfront.server.RoomService -- roomId=343858 requestId=r3 event=ERROR code=INVALID_STATE tick=0
+12:18:57.678 [virtual-73] INFO com.twinfront.server.RoomService -- roomId=103367 requestId=r3 event=ERROR code=NOT_HOST tick=0
+12:18:57.684 [virtual-71] INFO com.twinfront.server.RoomService -- roomId=103367 requestId=r4 event=ERROR code=INVALID_STATE tick=0
+12:18:57.691 [virtual-71] INFO com.twinfront.server.RoomService -- roomId=103367 requestId=r5 event=ROOM_ACTION_RESULT code=OK tick=0
+PASS roomIsolationAndOwnership
+12:18:57.886 [virtual-71] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+12:18:57.887 [virtual-75] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+12:18:57.887 [virtual-77] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+12:18:57.887 [virtual-73] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+12:18:57.890 [virtual-81] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:18:57.890 [virtual-81] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+12:18:57.897 [virtual-81] INFO com.twinfront.server.RoomService -- roomId=171019 requestId=r2 event=ROOM_CREATED code=- tick=0
+12:18:57.900 [virtual-81] INFO com.twinfront.server.RoomService -- roomId=171019 requestId=r2 event=ROOM_CREATED code=- tick=0
+12:18:58.055 [virtual-81] INFO com.twinfront.server.RoomService -- roomId=171019 requestId=r2 event=ERROR code=BAD_REQUEST tick=0
+12:18:58.061 [virtual-81] INFO com.twinfront.server.RoomService -- roomId=171019 requestId=r3 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:58.071 [virtual-81] INFO com.twinfront.server.RoomService -- roomId=171019 requestId=r3 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:58.101 [virtual-81] INFO com.twinfront.server.RoomService -- roomId=171019 requestId=r4 event=JOIN_RESULT code=ROOM_NOT_FOUND tick=0
+12:18:58.106 [virtual-81] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+PASS deduplicateRequests
+12:18:58.135 [virtual-85] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:18:58.136 [virtual-85] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+12:18:58.141 [virtual-87] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:18:58.155 [virtual-87] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+12:18:58.164 [virtual-89] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:18:58.167 [virtual-89] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+12:18:58.176 [virtual-85] INFO com.twinfront.server.RoomService -- roomId=596061 requestId=r2 event=ROOM_CREATED code=- tick=0
+12:18:58.189 [virtual-87] INFO com.twinfront.server.RoomService -- roomId=596061 requestId=r2 event=JOIN_RESULT code=OK tick=0
+12:18:58.194 [virtual-85] INFO com.twinfront.server.RoomService -- roomId=596061 requestId=r3 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:58.201 [virtual-87] INFO com.twinfront.server.RoomService -- roomId=596061 requestId=r3 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:58.211 [virtual-85] INFO com.twinfront.server.RoomService -- roomId=596061 requestId=r4 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:58.215 [virtual-87] INFO com.twinfront.server.RoomService -- roomId=596061 requestId=r4 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:58.227 [virtual-87] INFO com.twinfront.server.RoomService -- roomId=596061 requestId=r5 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:58.262 [virtual-89] INFO com.twinfront.server.RoomService -- roomId=596061 requestId=r2 event=JOIN_RESULT code=OK tick=0
+12:18:58.275 [virtual-85] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+12:18:58.285 [virtual-89] INFO com.twinfront.server.RoomService -- roomId=596061 requestId=r3 event=JOIN_RESULT code=ROOM_NOT_FOUND tick=0
+12:18:58.292 [virtual-91] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:18:58.293 [virtual-91] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+12:18:58.296 [virtual-93] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:18:58.296 [virtual-93] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+12:18:58.304 [virtual-91] INFO com.twinfront.server.RoomService -- roomId=728568 requestId=r2 event=ROOM_CREATED code=- tick=0
+12:18:58.307 [virtual-93] INFO com.twinfront.server.RoomService -- roomId=728568 requestId=r2 event=JOIN_RESULT code=OK tick=0
+12:18:58.312 [virtual-93] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+PASS leaveAndDisconnect
+12:18:58.319 [virtual-87] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+12:18:58.320 [virtual-89] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+12:18:58.320 [virtual-91] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+12:18:58.322 [virtual-96] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:18:58.334 [virtual-96] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+12:18:58.339 [virtual-96] INFO com.twinfront.server.RoomService -- roomId=177747 requestId=r2 event=ROOM_CREATED code=- tick=0
+12:18:58.342 [virtual-96] INFO com.twinfront.server.RoomService -- roomId=177747 requestId=r3 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:58.347 [virtual-96] INFO com.twinfront.server.RoomService -- roomId=305119 requestId=r4 event=ROOM_CREATED code=- tick=0
+12:18:58.360 [virtual-96] INFO com.twinfront.server.RoomService -- roomId=305119 requestId=r5 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:58.366 [virtual-96] INFO com.twinfront.server.RoomService -- roomId=300267 requestId=r6 event=ROOM_CREATED code=- tick=0
+12:18:58.373 [virtual-96] INFO com.twinfront.server.RoomService -- roomId=300267 requestId=r7 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:58.379 [virtual-96] INFO com.twinfront.server.RoomService -- roomId=952460 requestId=r8 event=ROOM_CREATED code=- tick=0
+12:18:58.383 [virtual-96] INFO com.twinfront.server.RoomService -- roomId=952460 requestId=r9 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:58.407 [virtual-96] INFO com.twinfront.server.RoomService -- roomId=159748 requestId=r10 event=ROOM_CREATED code=- tick=0
+12:18:58.415 [virtual-96] INFO com.twinfront.server.RoomService -- roomId=159748 requestId=r11 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:58.424 [virtual-96] INFO com.twinfront.server.RoomService -- roomId=715523 requestId=r12 event=ROOM_CREATED code=- tick=0
+12:18:58.437 [virtual-96] INFO com.twinfront.server.RoomService -- roomId=715523 requestId=r13 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:58.444 [virtual-96] INFO com.twinfront.server.RoomService -- roomId=622855 requestId=r14 event=ROOM_CREATED code=- tick=0
+12:18:58.453 [virtual-96] INFO com.twinfront.server.RoomService -- roomId=622855 requestId=r15 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:58.461 [virtual-96] INFO com.twinfront.server.RoomService -- roomId=836324 requestId=r16 event=ROOM_CREATED code=- tick=0
+12:18:58.486 [virtual-96] INFO com.twinfront.server.RoomService -- roomId=836324 requestId=r17 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:58.496 [virtual-96] INFO com.twinfront.server.RoomService -- roomId=710556 requestId=r18 event=ROOM_CREATED code=- tick=0
+12:18:58.505 [virtual-96] INFO com.twinfront.server.RoomService -- roomId=710556 requestId=r19 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:58.529 [virtual-96] INFO com.twinfront.server.RoomService -- roomId=120395 requestId=r20 event=ROOM_CREATED code=- tick=0
+12:18:58.533 [virtual-96] INFO com.twinfront.server.RoomService -- roomId=120395 requestId=r21 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:58.538 [virtual-98] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:18:58.543 [virtual-96] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+12:18:58.545 [virtual-98] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+12:18:58.559 [virtual-98] INFO com.twinfront.server.RoomService -- roomId=103855 requestId=r2 event=ROOM_CREATED code=- tick=0
+12:18:58.564 [virtual-98] INFO com.twinfront.server.RoomService -- roomId=103855 requestId=r3 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:58.575 [virtual-98] INFO com.twinfront.server.RoomService -- roomId=348679 requestId=r4 event=ROOM_CREATED code=- tick=0
+12:18:58.582 [virtual-98] INFO com.twinfront.server.RoomService -- roomId=348679 requestId=r5 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:58.601 [virtual-98] INFO com.twinfront.server.RoomService -- roomId=626360 requestId=r6 event=ROOM_CREATED code=- tick=0
+12:18:58.616 [virtual-98] INFO com.twinfront.server.RoomService -- roomId=626360 requestId=r7 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:58.622 [virtual-98] INFO com.twinfront.server.RoomService -- roomId=184296 requestId=r8 event=ROOM_CREATED code=- tick=0
+12:18:58.633 [virtual-98] INFO com.twinfront.server.RoomService -- roomId=184296 requestId=r9 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:58.641 [virtual-98] INFO com.twinfront.server.RoomService -- roomId=765532 requestId=r10 event=ROOM_CREATED code=- tick=0
+12:18:58.652 [virtual-98] INFO com.twinfront.server.RoomService -- roomId=765532 requestId=r11 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:58.661 [virtual-98] INFO com.twinfront.server.RoomService -- roomId=512020 requestId=r12 event=ROOM_CREATED code=- tick=0
+12:18:58.670 [virtual-98] INFO com.twinfront.server.RoomService -- roomId=512020 requestId=r13 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:58.678 [virtual-98] INFO com.twinfront.server.RoomService -- roomId=571009 requestId=r14 event=ROOM_CREATED code=- tick=0
+12:18:58.686 [virtual-98] INFO com.twinfront.server.RoomService -- roomId=571009 requestId=r15 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:58.692 [virtual-98] INFO com.twinfront.server.RoomService -- roomId=355621 requestId=r16 event=ROOM_CREATED code=- tick=0
+12:18:58.704 [virtual-98] INFO com.twinfront.server.RoomService -- roomId=355621 requestId=r17 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:58.711 [virtual-98] INFO com.twinfront.server.RoomService -- roomId=726850 requestId=r18 event=ROOM_CREATED code=- tick=0
+12:18:58.712 [virtual-98] INFO com.twinfront.server.RoomService -- roomId=726850 requestId=r19 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:58.721 [virtual-98] INFO com.twinfront.server.RoomService -- roomId=103902 requestId=r20 event=ROOM_CREATED code=- tick=0
+12:18:58.724 [virtual-98] INFO com.twinfront.server.RoomService -- roomId=103902 requestId=r21 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:58.736 [virtual-98] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (SocketException)
+12:18:58.732 [virtual-100] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:18:58.738 [virtual-100] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+12:18:58.748 [virtual-100] INFO com.twinfront.server.RoomService -- roomId=192438 requestId=r2 event=ROOM_CREATED code=- tick=0
+12:18:58.754 [virtual-100] INFO com.twinfront.server.RoomService -- roomId=192438 requestId=r3 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:58.758 [virtual-100] INFO com.twinfront.server.RoomService -- roomId=667689 requestId=r4 event=ROOM_CREATED code=- tick=0
+12:18:58.766 [virtual-100] INFO com.twinfront.server.RoomService -- roomId=667689 requestId=r5 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:58.798 [virtual-100] INFO com.twinfront.server.RoomService -- roomId=265060 requestId=r6 event=ROOM_CREATED code=- tick=0
+12:18:58.853 [virtual-100] INFO com.twinfront.server.RoomService -- roomId=265060 requestId=r7 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:58.895 [virtual-100] INFO com.twinfront.server.RoomService -- roomId=851871 requestId=r8 event=ROOM_CREATED code=- tick=0
+12:18:58.898 [virtual-100] INFO com.twinfront.server.RoomService -- roomId=851871 requestId=r9 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:58.903 [virtual-100] INFO com.twinfront.server.RoomService -- roomId=619409 requestId=r10 event=ROOM_CREATED code=- tick=0
+12:18:58.924 [virtual-100] INFO com.twinfront.server.RoomService -- roomId=619409 requestId=r11 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:58.926 [virtual-100] INFO com.twinfront.server.RoomService -- roomId=235880 requestId=r12 event=ROOM_CREATED code=- tick=0
+12:18:58.929 [virtual-100] INFO com.twinfront.server.RoomService -- roomId=235880 requestId=r13 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:58.950 [virtual-100] INFO com.twinfront.server.RoomService -- roomId=921865 requestId=r14 event=ROOM_CREATED code=- tick=0
+12:18:58.965 [virtual-100] INFO com.twinfront.server.RoomService -- roomId=921865 requestId=r15 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:58.982 [virtual-100] INFO com.twinfront.server.RoomService -- roomId=859170 requestId=r16 event=ROOM_CREATED code=- tick=0
+12:18:58.991 [virtual-100] INFO com.twinfront.server.RoomService -- roomId=859170 requestId=r17 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:58.994 [virtual-100] INFO com.twinfront.server.RoomService -- roomId=105563 requestId=r18 event=ROOM_CREATED code=- tick=0
+12:18:59.005 [virtual-100] INFO com.twinfront.server.RoomService -- roomId=105563 requestId=r19 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.026 [virtual-100] INFO com.twinfront.server.RoomService -- roomId=120172 requestId=r20 event=ROOM_CREATED code=- tick=0
+12:18:59.033 [virtual-100] INFO com.twinfront.server.RoomService -- roomId=120172 requestId=r21 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.041 [virtual-100] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+12:18:59.042 [virtual-102] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:18:59.046 [virtual-102] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+12:18:59.057 [virtual-102] INFO com.twinfront.server.RoomService -- roomId=358814 requestId=r2 event=ROOM_CREATED code=- tick=0
+12:18:59.079 [virtual-102] INFO com.twinfront.server.RoomService -- roomId=358814 requestId=r3 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.082 [virtual-102] INFO com.twinfront.server.RoomService -- roomId=641327 requestId=r4 event=ROOM_CREATED code=- tick=0
+12:18:59.095 [virtual-102] INFO com.twinfront.server.RoomService -- roomId=641327 requestId=r5 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.112 [virtual-102] INFO com.twinfront.server.RoomService -- roomId=831842 requestId=r6 event=ROOM_CREATED code=- tick=0
+12:18:59.117 [virtual-102] INFO com.twinfront.server.RoomService -- roomId=831842 requestId=r7 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.118 [virtual-102] INFO com.twinfront.server.RoomService -- roomId=895797 requestId=r8 event=ROOM_CREATED code=- tick=0
+12:18:59.121 [virtual-102] INFO com.twinfront.server.RoomService -- roomId=895797 requestId=r9 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.124 [virtual-102] INFO com.twinfront.server.RoomService -- roomId=882296 requestId=r10 event=ROOM_CREATED code=- tick=0
+12:18:59.128 [virtual-102] INFO com.twinfront.server.RoomService -- roomId=882296 requestId=r11 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.131 [virtual-102] INFO com.twinfront.server.RoomService -- roomId=974779 requestId=r12 event=ROOM_CREATED code=- tick=0
+12:18:59.141 [virtual-102] INFO com.twinfront.server.RoomService -- roomId=974779 requestId=r13 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.145 [virtual-102] INFO com.twinfront.server.RoomService -- roomId=435598 requestId=r14 event=ROOM_CREATED code=- tick=0
+12:18:59.151 [virtual-102] INFO com.twinfront.server.RoomService -- roomId=435598 requestId=r15 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.159 [virtual-102] INFO com.twinfront.server.RoomService -- roomId=399713 requestId=r16 event=ROOM_CREATED code=- tick=0
+12:18:59.161 [virtual-102] INFO com.twinfront.server.RoomService -- roomId=399713 requestId=r17 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.162 [virtual-102] INFO com.twinfront.server.RoomService -- roomId=517395 requestId=r18 event=ROOM_CREATED code=- tick=0
+12:18:59.167 [virtual-102] INFO com.twinfront.server.RoomService -- roomId=517395 requestId=r19 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.172 [virtual-102] INFO com.twinfront.server.RoomService -- roomId=930117 requestId=r20 event=ROOM_CREATED code=- tick=0
+12:18:59.177 [virtual-102] INFO com.twinfront.server.RoomService -- roomId=930117 requestId=r21 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.178 [virtual-102] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+12:18:59.181 [virtual-104] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:18:59.184 [virtual-104] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+12:18:59.189 [virtual-104] INFO com.twinfront.server.RoomService -- roomId=820278 requestId=r2 event=ROOM_CREATED code=- tick=0
+12:18:59.202 [virtual-104] INFO com.twinfront.server.RoomService -- roomId=820278 requestId=r3 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.213 [virtual-104] INFO com.twinfront.server.RoomService -- roomId=739123 requestId=r4 event=ROOM_CREATED code=- tick=0
+12:18:59.214 [virtual-104] INFO com.twinfront.server.RoomService -- roomId=739123 requestId=r5 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.219 [virtual-104] INFO com.twinfront.server.RoomService -- roomId=835857 requestId=r6 event=ROOM_CREATED code=- tick=0
+12:18:59.220 [virtual-104] INFO com.twinfront.server.RoomService -- roomId=835857 requestId=r7 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.223 [virtual-104] INFO com.twinfront.server.RoomService -- roomId=463430 requestId=r8 event=ROOM_CREATED code=- tick=0
+12:18:59.228 [virtual-104] INFO com.twinfront.server.RoomService -- roomId=463430 requestId=r9 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.238 [virtual-104] INFO com.twinfront.server.RoomService -- roomId=847402 requestId=r10 event=ROOM_CREATED code=- tick=0
+12:18:59.250 [virtual-104] INFO com.twinfront.server.RoomService -- roomId=847402 requestId=r11 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.268 [virtual-104] INFO com.twinfront.server.RoomService -- roomId=440234 requestId=r12 event=ROOM_CREATED code=- tick=0
+12:18:59.271 [virtual-104] INFO com.twinfront.server.RoomService -- roomId=440234 requestId=r13 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.279 [virtual-104] INFO com.twinfront.server.RoomService -- roomId=860945 requestId=r14 event=ROOM_CREATED code=- tick=0
+12:18:59.285 [virtual-104] INFO com.twinfront.server.RoomService -- roomId=860945 requestId=r15 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.292 [virtual-104] INFO com.twinfront.server.RoomService -- roomId=850394 requestId=r16 event=ROOM_CREATED code=- tick=0
+12:18:59.294 [virtual-104] INFO com.twinfront.server.RoomService -- roomId=850394 requestId=r17 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.304 [virtual-104] INFO com.twinfront.server.RoomService -- roomId=557309 requestId=r18 event=ROOM_CREATED code=- tick=0
+12:18:59.313 [virtual-104] INFO com.twinfront.server.RoomService -- roomId=557309 requestId=r19 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.314 [virtual-104] INFO com.twinfront.server.RoomService -- roomId=741890 requestId=r20 event=ROOM_CREATED code=- tick=0
+12:18:59.331 [virtual-104] INFO com.twinfront.server.RoomService -- roomId=741890 requestId=r21 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.339 [virtual-106] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:18:59.339 [virtual-106] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+12:18:59.340 [virtual-104] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+12:18:59.342 [virtual-106] INFO com.twinfront.server.RoomService -- roomId=612126 requestId=r2 event=ROOM_CREATED code=- tick=0
+12:18:59.344 [virtual-106] INFO com.twinfront.server.RoomService -- roomId=612126 requestId=r3 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.348 [virtual-106] INFO com.twinfront.server.RoomService -- roomId=418245 requestId=r4 event=ROOM_CREATED code=- tick=0
+12:18:59.350 [virtual-106] INFO com.twinfront.server.RoomService -- roomId=418245 requestId=r5 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.358 [virtual-106] INFO com.twinfront.server.RoomService -- roomId=385205 requestId=r6 event=ROOM_CREATED code=- tick=0
+12:18:59.361 [virtual-106] INFO com.twinfront.server.RoomService -- roomId=385205 requestId=r7 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.369 [virtual-106] INFO com.twinfront.server.RoomService -- roomId=234039 requestId=r8 event=ROOM_CREATED code=- tick=0
+12:18:59.369 [virtual-106] INFO com.twinfront.server.RoomService -- roomId=234039 requestId=r9 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.377 [virtual-106] INFO com.twinfront.server.RoomService -- roomId=343062 requestId=r10 event=ROOM_CREATED code=- tick=0
+12:18:59.387 [virtual-106] INFO com.twinfront.server.RoomService -- roomId=343062 requestId=r11 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.402 [virtual-106] INFO com.twinfront.server.RoomService -- roomId=556627 requestId=r12 event=ROOM_CREATED code=- tick=0
+12:18:59.404 [virtual-106] INFO com.twinfront.server.RoomService -- roomId=556627 requestId=r13 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.407 [virtual-106] INFO com.twinfront.server.RoomService -- roomId=321374 requestId=r14 event=ROOM_CREATED code=- tick=0
+12:18:59.409 [virtual-106] INFO com.twinfront.server.RoomService -- roomId=321374 requestId=r15 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.413 [virtual-106] INFO com.twinfront.server.RoomService -- roomId=196967 requestId=r16 event=ROOM_CREATED code=- tick=0
+12:18:59.417 [virtual-106] INFO com.twinfront.server.RoomService -- roomId=196967 requestId=r17 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.418 [virtual-106] INFO com.twinfront.server.RoomService -- roomId=839147 requestId=r18 event=ROOM_CREATED code=- tick=0
+12:18:59.422 [virtual-106] INFO com.twinfront.server.RoomService -- roomId=839147 requestId=r19 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.423 [virtual-106] INFO com.twinfront.server.RoomService -- roomId=665201 requestId=r20 event=ROOM_CREATED code=- tick=0
+12:18:59.424 [virtual-106] INFO com.twinfront.server.RoomService -- roomId=665201 requestId=r21 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.425 [virtual-106] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+12:18:59.428 [virtual-108] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:18:59.428 [virtual-108] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+12:18:59.433 [virtual-108] INFO com.twinfront.server.RoomService -- roomId=422662 requestId=r2 event=ROOM_CREATED code=- tick=0
+12:18:59.436 [virtual-108] INFO com.twinfront.server.RoomService -- roomId=422662 requestId=r3 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.441 [virtual-108] INFO com.twinfront.server.RoomService -- roomId=891631 requestId=r4 event=ROOM_CREATED code=- tick=0
+12:18:59.444 [virtual-108] INFO com.twinfront.server.RoomService -- roomId=891631 requestId=r5 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.446 [virtual-108] INFO com.twinfront.server.RoomService -- roomId=636037 requestId=r6 event=ROOM_CREATED code=- tick=0
+12:18:59.459 [virtual-108] INFO com.twinfront.server.RoomService -- roomId=636037 requestId=r7 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.463 [virtual-108] INFO com.twinfront.server.RoomService -- roomId=271874 requestId=r8 event=ROOM_CREATED code=- tick=0
+12:18:59.469 [virtual-108] INFO com.twinfront.server.RoomService -- roomId=271874 requestId=r9 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.476 [virtual-108] INFO com.twinfront.server.RoomService -- roomId=104127 requestId=r10 event=ROOM_CREATED code=- tick=0
+12:18:59.481 [virtual-108] INFO com.twinfront.server.RoomService -- roomId=104127 requestId=r11 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.488 [virtual-108] INFO com.twinfront.server.RoomService -- roomId=774157 requestId=r12 event=ROOM_CREATED code=- tick=0
+12:18:59.505 [virtual-108] INFO com.twinfront.server.RoomService -- roomId=774157 requestId=r13 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.514 [virtual-108] INFO com.twinfront.server.RoomService -- roomId=633787 requestId=r14 event=ROOM_CREATED code=- tick=0
+12:18:59.531 [virtual-108] INFO com.twinfront.server.RoomService -- roomId=633787 requestId=r15 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.537 [virtual-108] INFO com.twinfront.server.RoomService -- roomId=583923 requestId=r16 event=ROOM_CREATED code=- tick=0
+12:18:59.541 [virtual-108] INFO com.twinfront.server.RoomService -- roomId=583923 requestId=r17 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.549 [virtual-108] INFO com.twinfront.server.RoomService -- roomId=498488 requestId=r18 event=ROOM_CREATED code=- tick=0
+12:18:59.557 [virtual-108] INFO com.twinfront.server.RoomService -- roomId=498488 requestId=r19 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.568 [virtual-108] INFO com.twinfront.server.RoomService -- roomId=521769 requestId=r20 event=ROOM_CREATED code=- tick=0
+12:18:59.580 [virtual-108] INFO com.twinfront.server.RoomService -- roomId=521769 requestId=r21 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.582 [virtual-110] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:18:59.582 [virtual-108] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+12:18:59.590 [virtual-110] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+12:18:59.598 [virtual-110] INFO com.twinfront.server.RoomService -- roomId=932654 requestId=r2 event=ROOM_CREATED code=- tick=0
+12:18:59.602 [virtual-110] INFO com.twinfront.server.RoomService -- roomId=932654 requestId=r3 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.604 [virtual-110] INFO com.twinfront.server.RoomService -- roomId=588210 requestId=r4 event=ROOM_CREATED code=- tick=0
+12:18:59.606 [virtual-110] INFO com.twinfront.server.RoomService -- roomId=588210 requestId=r5 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.608 [virtual-110] INFO com.twinfront.server.RoomService -- roomId=229851 requestId=r6 event=ROOM_CREATED code=- tick=0
+12:18:59.613 [virtual-110] INFO com.twinfront.server.RoomService -- roomId=229851 requestId=r7 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.616 [virtual-110] INFO com.twinfront.server.RoomService -- roomId=813257 requestId=r8 event=ROOM_CREATED code=- tick=0
+12:18:59.617 [virtual-110] INFO com.twinfront.server.RoomService -- roomId=813257 requestId=r9 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.619 [virtual-110] INFO com.twinfront.server.RoomService -- roomId=196722 requestId=r10 event=ROOM_CREATED code=- tick=0
+12:18:59.625 [virtual-110] INFO com.twinfront.server.RoomService -- roomId=196722 requestId=r11 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.629 [virtual-110] INFO com.twinfront.server.RoomService -- roomId=114524 requestId=r12 event=ROOM_CREATED code=- tick=0
+12:18:59.632 [virtual-110] INFO com.twinfront.server.RoomService -- roomId=114524 requestId=r13 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.635 [virtual-110] INFO com.twinfront.server.RoomService -- roomId=751085 requestId=r14 event=ROOM_CREATED code=- tick=0
+12:18:59.637 [virtual-110] INFO com.twinfront.server.RoomService -- roomId=751085 requestId=r15 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.637 [virtual-110] INFO com.twinfront.server.RoomService -- roomId=579936 requestId=r16 event=ROOM_CREATED code=- tick=0
+12:18:59.639 [virtual-110] INFO com.twinfront.server.RoomService -- roomId=579936 requestId=r17 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.643 [virtual-110] INFO com.twinfront.server.RoomService -- roomId=979874 requestId=r18 event=ROOM_CREATED code=- tick=0
+12:18:59.648 [virtual-110] INFO com.twinfront.server.RoomService -- roomId=979874 requestId=r19 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.657 [virtual-110] INFO com.twinfront.server.RoomService -- roomId=723516 requestId=r20 event=ROOM_CREATED code=- tick=0
+12:18:59.664 [virtual-110] INFO com.twinfront.server.RoomService -- roomId=723516 requestId=r21 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.668 [virtual-110] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+12:18:59.671 [virtual-112] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:18:59.672 [virtual-112] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+12:18:59.677 [virtual-112] INFO com.twinfront.server.RoomService -- roomId=823115 requestId=r2 event=ROOM_CREATED code=- tick=0
+12:18:59.678 [virtual-112] INFO com.twinfront.server.RoomService -- roomId=823115 requestId=r3 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.679 [virtual-112] INFO com.twinfront.server.RoomService -- roomId=530366 requestId=r4 event=ROOM_CREATED code=- tick=0
+12:18:59.693 [virtual-112] INFO com.twinfront.server.RoomService -- roomId=530366 requestId=r5 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.694 [virtual-112] INFO com.twinfront.server.RoomService -- roomId=137778 requestId=r6 event=ROOM_CREATED code=- tick=0
+12:18:59.699 [virtual-112] INFO com.twinfront.server.RoomService -- roomId=137778 requestId=r7 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.708 [virtual-112] INFO com.twinfront.server.RoomService -- roomId=565248 requestId=r8 event=ROOM_CREATED code=- tick=0
+12:18:59.712 [virtual-112] INFO com.twinfront.server.RoomService -- roomId=565248 requestId=r9 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.717 [virtual-112] INFO com.twinfront.server.RoomService -- roomId=391411 requestId=r10 event=ROOM_CREATED code=- tick=0
+12:18:59.723 [virtual-112] INFO com.twinfront.server.RoomService -- roomId=391411 requestId=r11 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.725 [virtual-112] INFO com.twinfront.server.RoomService -- roomId=993803 requestId=r12 event=ROOM_CREATED code=- tick=0
+12:18:59.727 [virtual-112] INFO com.twinfront.server.RoomService -- roomId=993803 requestId=r13 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.728 [virtual-112] INFO com.twinfront.server.RoomService -- roomId=224061 requestId=r14 event=ROOM_CREATED code=- tick=0
+12:18:59.731 [virtual-112] INFO com.twinfront.server.RoomService -- roomId=224061 requestId=r15 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.733 [virtual-112] INFO com.twinfront.server.RoomService -- roomId=347651 requestId=r16 event=ROOM_CREATED code=- tick=0
+12:18:59.738 [virtual-112] INFO com.twinfront.server.RoomService -- roomId=347651 requestId=r17 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.745 [virtual-112] INFO com.twinfront.server.RoomService -- roomId=261622 requestId=r18 event=ROOM_CREATED code=- tick=0
+12:18:59.754 [virtual-112] INFO com.twinfront.server.RoomService -- roomId=261622 requestId=r19 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.763 [virtual-112] INFO com.twinfront.server.RoomService -- roomId=753020 requestId=r20 event=ROOM_CREATED code=- tick=0
+12:18:59.770 [virtual-112] INFO com.twinfront.server.RoomService -- roomId=753020 requestId=r21 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.774 [virtual-114] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:18:59.775 [virtual-112] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+12:18:59.776 [virtual-114] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+12:18:59.782 [virtual-114] INFO com.twinfront.server.RoomService -- roomId=136941 requestId=r2 event=ROOM_CREATED code=- tick=0
+12:18:59.783 [virtual-114] INFO com.twinfront.server.RoomService -- roomId=136941 requestId=r3 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.787 [virtual-114] INFO com.twinfront.server.RoomService -- roomId=387567 requestId=r4 event=ROOM_CREATED code=- tick=0
+12:18:59.790 [virtual-114] INFO com.twinfront.server.RoomService -- roomId=387567 requestId=r5 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.792 [virtual-114] INFO com.twinfront.server.RoomService -- roomId=683406 requestId=r6 event=ROOM_CREATED code=- tick=0
+12:18:59.798 [virtual-114] INFO com.twinfront.server.RoomService -- roomId=683406 requestId=r7 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.802 [virtual-114] INFO com.twinfront.server.RoomService -- roomId=958498 requestId=r8 event=ROOM_CREATED code=- tick=0
+12:18:59.804 [virtual-114] INFO com.twinfront.server.RoomService -- roomId=958498 requestId=r9 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.804 [virtual-114] INFO com.twinfront.server.RoomService -- roomId=234844 requestId=r10 event=ROOM_CREATED code=- tick=0
+12:18:59.807 [virtual-114] INFO com.twinfront.server.RoomService -- roomId=234844 requestId=r11 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.811 [virtual-114] INFO com.twinfront.server.RoomService -- roomId=533749 requestId=r12 event=ROOM_CREATED code=- tick=0
+12:18:59.813 [virtual-114] INFO com.twinfront.server.RoomService -- roomId=533749 requestId=r13 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.815 [virtual-114] INFO com.twinfront.server.RoomService -- roomId=784634 requestId=r14 event=ROOM_CREATED code=- tick=0
+12:18:59.821 [virtual-114] INFO com.twinfront.server.RoomService -- roomId=784634 requestId=r15 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.824 [virtual-114] INFO com.twinfront.server.RoomService -- roomId=911018 requestId=r16 event=ROOM_CREATED code=- tick=0
+12:18:59.825 [virtual-114] INFO com.twinfront.server.RoomService -- roomId=911018 requestId=r17 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.825 [virtual-114] INFO com.twinfront.server.RoomService -- roomId=307653 requestId=r18 event=ROOM_CREATED code=- tick=0
+12:18:59.829 [virtual-114] INFO com.twinfront.server.RoomService -- roomId=307653 requestId=r19 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.839 [virtual-114] INFO com.twinfront.server.RoomService -- roomId=446265 requestId=r20 event=ROOM_CREATED code=- tick=0
+12:18:59.841 [virtual-114] INFO com.twinfront.server.RoomService -- roomId=446265 requestId=r21 event=ROOM_ACTION_RESULT code=OK tick=0
+12:18:59.847 [virtual-114] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+12:18:59.852 [virtual-116] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:18:59.853 [virtual-116] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+12:18:59.856 [virtual-118] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:18:59.860 [virtual-118] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+12:18:59.870 [virtual-116] INFO com.twinfront.server.RoomService -- roomId=149486 requestId=r2 event=ROOM_CREATED code=- tick=0
+12:18:59.871 [virtual-118] INFO com.twinfront.server.RoomService -- roomId=585072 requestId=r2 event=ROOM_CREATED code=- tick=0
+PASS roomIdNonReuse
+12:18:59.876 [virtual-116] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+12:18:59.876 [virtual-118] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+12:18:59.884 [virtual-123] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:18:59.884 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+12:18:59.886 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=668260 requestId=r2 event=ROOM_CREATED code=- tick=0
+12:18:59.888 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=668260 requestId=r3 event=ERROR code=BAD_REQUEST tick=0
+12:18:59.890 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=668260 requestId=r4 event=ERROR code=BAD_REQUEST tick=0
+12:18:59.892 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=668260 requestId=r5 event=ERROR code=BAD_REQUEST tick=0
+12:18:59.893 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=668260 requestId=r6 event=ERROR code=BAD_REQUEST tick=0
+12:18:59.894 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=668260 requestId=r7 event=ERROR code=BAD_REQUEST tick=0
+12:18:59.897 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=668260 requestId=r8 event=ERROR code=BAD_REQUEST tick=0
+12:18:59.900 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=668260 requestId=r9 event=ERROR code=BAD_REQUEST tick=0
+12:18:59.903 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=668260 requestId=r10 event=ERROR code=BAD_REQUEST tick=0
+12:18:59.906 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=668260 requestId=r11 event=ERROR code=BAD_REQUEST tick=0
+12:18:59.910 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=668260 requestId=r12 event=ERROR code=BAD_REQUEST tick=0
+12:18:59.912 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=668260 requestId=r13 event=ERROR code=BAD_REQUEST tick=0
+12:18:59.916 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=668260 requestId=r14 event=ERROR code=BAD_REQUEST tick=0
+12:18:59.921 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=668260 requestId=r15 event=ERROR code=BAD_REQUEST tick=0
+12:18:59.925 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=668260 requestId=r16 event=ERROR code=BAD_REQUEST tick=0
+12:18:59.928 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=668260 requestId=r17 event=ERROR code=BAD_REQUEST tick=0
+12:18:59.937 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=668260 requestId=r18 event=ERROR code=BAD_REQUEST tick=0
+12:18:59.944 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=668260 requestId=r19 event=ERROR code=BAD_REQUEST tick=0
+12:18:59.946 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=668260 requestId=r20 event=ERROR code=BAD_REQUEST tick=0
+12:18:59.949 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=668260 requestId=r21 event=ERROR code=BAD_REQUEST tick=0
+12:18:59.950 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=668260 requestId=r22 event=ERROR code=BAD_REQUEST tick=0
+12:18:59.951 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=668260 requestId=r23 event=ERROR code=BAD_REQUEST tick=0
+12:18:59.956 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=668260 requestId=r24 event=ERROR code=BAD_REQUEST tick=0
+12:18:59.963 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=668260 requestId=r25 event=ERROR code=BAD_REQUEST tick=0
+12:18:59.968 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=668260 requestId=r26 event=ERROR code=BAD_REQUEST tick=0
+12:18:59.969 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=668260 requestId=r27 event=ERROR code=BAD_REQUEST tick=0
+12:18:59.971 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=668260 requestId=r28 event=ERROR code=BAD_REQUEST tick=0
+12:18:59.972 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=668260 requestId=r29 event=ERROR code=BAD_REQUEST tick=0
+12:18:59.973 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=668260 requestId=r30 event=ERROR code=BAD_REQUEST tick=0
+12:18:59.974 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=668260 requestId=r31 event=ERROR code=RATE_LIMIT tick=0
+12:18:59.976 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=668260 requestId=r32 event=ERROR code=RATE_LIMIT tick=0
+12:18:59.976 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=668260 requestId=r33 event=ERROR code=RATE_LIMIT tick=0
+12:18:59.977 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=668260 requestId=r34 event=ERROR code=RATE_LIMIT tick=0
+12:18:59.979 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=668260 requestId=r35 event=ERROR code=RATE_LIMIT tick=0
+12:18:59.986 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=- requestId=r36 event=PONG code=- tick=0
+12:19:01.078 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=668260 requestId=r37 event=ROOM_ACTION_RESULT code=OK tick=0
+12:19:01.100 [virtual-123] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+PASS requestRateAndValidation
+RESULT 11/11 PASS (standalone Java runner; actual loopback TCP)
