@@ -1,0 +1,15 @@
+PASS Fixed map, hash, initial states and same faction
+PASS Bounds, terrain, bridge and occupancy
+PASS Reject terrain/spawn/Keep/unit asymmetry
+PASS Reject disconnected bases and inaccessible resource
+PASS Variable mirrored resource count and invalid layouts
+PASS Five resources and independent balances
+PASS 99/100 Tick, interruption and remainder
+PASS Two players conserve shared stock
+PASS Reject foreign/non-worker/unknown/unreachable gather
+PASS Atomic costs and invalid configuration
+PASS Room isolation and immutable snapshots
+PASS Integer overflow protection
+PASS Canonical digest, CRLF and tampering
+PASS Official map, commanders and node occupancy
+TOTAL: 14 PASSED, 0 FAILED

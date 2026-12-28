@@ -1,0 +1,21 @@
+SERVER: actual loopback listener ready
+HOST: <- {"protocolVersion":2,"type":"WELCOME","payload":{"serverVersion":"1.0"},"requestId":"req-1","playerId":"43b75631-3d87-4b82-a8be-b27be8167df1"}
+GUEST: <- {"protocolVersion":2,"type":"WELCOME","payload":{"serverVersion":"1.0"},"requestId":"req-1","playerId":"cf8d4a7b-3242-4e4d-a8d6-ff896ac744cd"}
+HOST: <- {"protocolVersion":2,"type":"ROOM_CREATED","payload":{},"requestId":"req-2","playerId":"43b75631-3d87-4b82-a8be-b27be8167df1","roomId":"791987"}
+GUEST: <- {"protocolVersion":2,"type":"JOIN_RESULT","payload":{"accepted":true,"code":"OK","message":"Joined"},"requestId":"req-2","playerId":"cf8d4a7b-3242-4e4d-a8d6-ff896ac744cd","roomId":"791987"}
+HOST: <- {"protocolVersion":2,"type":"ROOM_ACTION_RESULT","payload":{"action":"SELECT_FACTION","accepted":true,"code":"OK","message":"Accepted"},"requestId":"req-3","playerId":"43b75631-3d87-4b82-a8be-b27be8167df1","roomId":"791987"}
+GUEST: <- {"protocolVersion":2,"type":"ROOM_ACTION_RESULT","payload":{"action":"SELECT_FACTION","accepted":true,"code":"OK","message":"Accepted"},"requestId":"req-3","playerId":"cf8d4a7b-3242-4e4d-a8d6-ff896ac744cd","roomId":"791987"}
+HOST: <- {"protocolVersion":2,"type":"ROOM_ACTION_RESULT","payload":{"action":"SET_READY","accepted":true,"code":"OK","message":"Accepted"},"requestId":"req-4","playerId":"43b75631-3d87-4b82-a8be-b27be8167df1","roomId":"791987"}
+GUEST: <- {"protocolVersion":2,"type":"ROOM_ACTION_RESULT","payload":{"action":"SET_READY","accepted":true,"code":"OK","message":"Accepted"},"requestId":"req-4","playerId":"cf8d4a7b-3242-4e4d-a8d6-ff896ac744cd","roomId":"791987"}
+HOST: <- {"protocolVersion":2,"type":"GAME_LOADING","payload":{"loadingId":"dcb53082-6201-47a1-a767-88cba05eca23","mapId":"default","mapVersion":"2.1","mapHash":"26077b2888f20b83c783493ac1caf675b6011ed556c0d61de1b9675112f6f22d","balanceVersion":"1.4","assetManifestVersion":"TEST_ONLY"},"roomId":"791987","serverTick":0,"eventId":"event-11"}
+GUEST: <- {"protocolVersion":2,"type":"GAME_LOADING","payload":{"loadingId":"dcb53082-6201-47a1-a767-88cba05eca23","mapId":"default","mapVersion":"2.1","mapHash":"26077b2888f20b83c783493ac1caf675b6011ed556c0d61de1b9675112f6f22d","balanceVersion":"1.4","assetManifestVersion":"TEST_ONLY"},"roomId":"791987","serverTick":0,"eventId":"event-11"}
+HOST: <- {"protocolVersion":2,"type":"GAME_STARTED","payload":{"loadingId":"dcb53082-6201-47a1-a767-88cba05eca23","mapId":"default","mapVersion":"2.1","mapHash":"26077b2888f20b83c783493ac1caf675b6011ed556c0d61de1b9675112f6f22d","balanceVersion":"1.4","assetManifestVersion":"TEST_ONLY","slot":1},"roomId":"791987","serverTick":0,"eventId":"event-13"}
+HOST: <- STATE_SNAPSHOT tick=0 players=2 units=6 part=0/1
+GUEST: <- {"protocolVersion":2,"type":"GAME_STARTED","payload":{"loadingId":"dcb53082-6201-47a1-a767-88cba05eca23","mapId":"default","mapVersion":"2.1","mapHash":"26077b2888f20b83c783493ac1caf675b6011ed556c0d61de1b9675112f6f22d","balanceVersion":"1.4","assetManifestVersion":"TEST_ONLY","slot":2},"roomId":"791987","serverTick":0,"eventId":"event-14"}
+GUEST: <- STATE_SNAPSHOT tick=0 players=2 units=6 part=0/1
+HOST: Own building 21 keep
+HOST: <- {"protocolVersion":2,"type":"COMMAND_RESULT","payload":{"accepted":true,"code":"OK","message":"Accepted"},"requestId":"req-7","playerId":"43b75631-3d87-4b82-a8be-b27be8167df1","roomId":"791987"}
+GUEST: <- STATE_SNAPSHOT tick=20 players=2 units=6 part=0/1
+HOST: <- {"protocolVersion":2,"type":"GAME_OVER","payload":{"winnerPlayerId":"cf8d4a7b-3242-4e4d-a8d6-ff896ac744cd","resultReason":"SURRENDER","endTick":21},"roomId":"791987","serverTick":21,"eventId":"event-40"}
+GUEST: <- {"protocolVersion":2,"type":"GAME_OVER","payload":{"winnerPlayerId":"cf8d4a7b-3242-4e4d-a8d6-ff896ac744cd","resultReason":"SURRENDER","endTick":21},"roomId":"791987","serverTick":21,"eventId":"event-40"}
+RESULT: SERVER MAIN + TWO CONSOLE CLIENTS PASS (TEST_ONLY assets; loopback; no cloud)

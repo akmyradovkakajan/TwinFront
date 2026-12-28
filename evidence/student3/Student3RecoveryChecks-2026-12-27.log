@@ -1,0 +1,12 @@
+PASS heartbeatBoundaries
+PASS heartbeatReplay
+PASS tokenBindingAndRotation
+PASS tokenExpiryAndIsolation
+PASS concurrentTokenRedeem
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+silent disconnected 15.09s; invalid disconnected 15.02s; replay disconnected 15.25s; valid peer kept alive through 18s
+PASS realHeartbeatAndTimeout
+PASS heartbeatFloodCloses
+RESULT 7/7 PASS (standalone Java runner; TCP + component checks)

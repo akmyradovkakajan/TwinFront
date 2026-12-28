@@ -1,0 +1,13 @@
+Official map 2.1 160x160 balance 1.4 hash=26077b2888f20b83c783493ac1caf675b6011ed556c0d61de1b9675112f6f22d
+PASS officialMetadata
+PASS digestRejection
+PASS entityIds
+PASS commandMappings
+PASS invalidCommandData
+Actual PLAYER_PAYLOAD {"playerId":"00000000-0000-4000-8000-000000000001","slot":1,"factionId":"OTTOMAN","resources":{"wood":300,"stone":200,"food":300,"gold":200,"iron":200},"activePopulation":3,"reservedPopulation":0,"activeCommanders":1,"reservedCommanders":0}
+Actual UNIT_PAYLOAD {"unitId":"23","ownerPlayerId":"00000000-0000-4000-8000-000000000001","factionId":"OTTOMAN","type":"worker","position":{"x":19,"y":16},"hp":60,"maxHp":60,"attack":0,"range":0,"moveSpeed":2,"attackCooldownTicks":0,"cooldownRemainingTicks":0,"state":"IDLE","facing":"SOUTH","targetId":null,"destination":null}
+Actual BUILDING_PAYLOAD {"buildingId":"21","ownerPlayerId":"00000000-0000-4000-8000-000000000001","factionId":"OTTOMAN","type":"keep","footprintTopLeft":{"x":16,"y":16},"footprintW":3,"footprintH":3,"hp":2000,"maxHp":2000,"buildTicks":0,"requiredBuildTicks":0,"complete":true,"gateOpen":false,"trainingQueue":[]}
+PASS snapshotProjection
+Actual OUTCOME_PAYLOAD {"winnerPlayerId":null,"resultReason":"DRAW_MIXED_FORFEIT","endTick":1}
+PASS commandResultAndMixedForfeit
+RESULT 7/7 PASS (standalone Java runner; adapter only, not actual network match)

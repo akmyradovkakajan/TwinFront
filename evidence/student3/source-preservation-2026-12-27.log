@@ -1,0 +1,8 @@
+PASS byte-identical shared: 33 files
+PASS byte-identical client: 7 files
+PASS byte-identical server/src/main/java/com/twinfront/server/game: 4 files
+PASS byte-identical server/src/test/java/com/twinfront/server/game: 5 files
+PASS byte-identical server/src/test/resources: 1 files
+PASS byte-identical pom.xml
+PASS byte-identical server/pom.xml
+All other student code, public data, map/config, and baseline build descriptors preserved.

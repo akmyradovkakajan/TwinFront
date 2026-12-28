@@ -1,0 +1,33 @@
+2026-12-26 Windows 本地控制台联机测试（Begench 提供的真实日志摘录）
+命令：java -jar server/target/twinfront-server-1.0.0-SNAPSHOT.jar
+11:58:56.017 [main] INFO com.twinfront.server.ServerMain -- Validated mapVersion=2.1 balanceVersion=1.4 mapHash=26077b2888f20b83c783493ac1caf675b6011ed556c0d61de1b9675112f6f22d size=160x160
+11:58:56.026 [main] INFO com.twinfront.server.ServerMain -- Lords Of Kings server listening on 127.0.0.1:7777
+11:59:20.216 [virtual-28] INFO com.twinfront.server.ServerMain -- Connected TCP session
+11:59:20.337 [virtual-28] INFO com.twinfront.server.RoomService -- roomId=- requestId=req-1 event=WELCOME code=- tick=0
+11:59:49.481 [virtual-28] INFO com.twinfront.server.RoomService -- roomId=190684 requestId=req-2 event=ROOM_CREATED code=- tick=0
+12:00:22.225 [virtual-50] INFO com.twinfront.server.ServerMain -- Connected TCP session
+12:00:22.349 [virtual-50] INFO com.twinfront.server.RoomService -- roomId=- requestId=req-1 event=WELCOME code=- tick=0
+12:00:33.710 [virtual-50] INFO com.twinfront.server.RoomService -- roomId=190684 requestId=req-2 event=JOIN_RESULT code=OK tick=0
+12:00:52.963 [virtual-28] INFO com.twinfront.server.RoomService -- roomId=190684 requestId=req-3 event=ROOM_ACTION_RESULT code=OK tick=0
+12:01:10.010 [virtual-28] INFO com.twinfront.server.RoomService -- roomId=190684 requestId=req-4 event=ROOM_ACTION_RESULT code=OK tick=0
+12:01:48.364 [virtual-50] INFO com.twinfront.server.RoomService -- roomId=190684 requestId=req-3 event=ROOM_ACTION_RESULT code=OK tick=0
+12:01:52.127 [virtual-50] INFO com.twinfront.server.RoomService -- roomId=190684 requestId=req-4 event=ROOM_ACTION_RESULT code=OK tick=0
+12:02:27.867 [virtual-28] INFO com.twinfront.server.RoomService -- roomId=190684 requestId=req-5 event=ROOM_ACTION_RESULT code=OK tick=0
+12:03:06.076 [virtual-50] INFO com.twinfront.server.RoomService -- roomId=190684 requestId=req-5 event=ROOM_ACTION_RESULT code=OK tick=0
+12:03:28.924 [virtual-50] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+12:04:22.007 [virtual-28] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+
+客户端输出摘录（Local 2 / Host）
+ready
+<- {"protocolVersion":2,"type":"ROOM_ACTION_RESULT","payload":{"action":"SET_READY","accepted":true,"code":"OK","message":"Accepted"},"requestId":"req-5","playerId":"cdece293-59ab-4177-b8ad-b89e0b6d6b41","roomId":"190684"}
+<- {"protocolVersion":2,"type":"ROOM_UPDATE","payload":{"state":"READY","hostId":"cdece293-59ab-4177-b8ad-b89e0b6d6b41","loading":false,"players":[{"playerId":"cdece293-59ab-4177-b8ad-b89e0b6d6b41","slot":1,"factionId":"OTTOMAN","ready":true},{"playerId":"746c6a90-e5a3-4477-acbe-944ef90bfcec","slot":2,"factionId":"OTTOMAN","ready":true}]},"roomId":"190684","serverTick":0,"eventId":"event-12"}
+
+客户端输出摘录（Local 3 / Guest）
+unready
+<- {"protocolVersion":2,"type":"ROOM_ACTION_RESULT","payload":{"action":"SET_READY","accepted":true,"code":"OK","message":"Accepted"},"requestId":"req-5","playerId":"746c6a90-e5a3-4477-acbe-944ef90bfcec","roomId":"190684"}
+<- {"protocolVersion":2,"type":"ROOM_UPDATE","payload":{"state":"WAITING","hostId":"cdece293-59ab-4177-b8ad-b89e0b6d6b41","loading":false,"players":[{"playerId":"cdece293-59ab-4177-b8ad-b89e0b6d6b41","slot":1,"factionId":"OTTOMAN","ready":true},{"playerId":"746c6a90-e5a3-4477-acbe-944ef90bfcec","slot":2,"factionId":"OTTOMAN","ready":false}]},"roomId":"190684","serverTick":0,"eventId":"event-14"}
+
+Guest退出后 Host 收到的状态：
+{"protocolVersion":2,"type":"ROOM_UPDATE","payload":{"state":"WAITING","hostId":"cdece293-59ab-4177-b8ad-b89e0b6d6b41","loading":false,"players":[{"playerId":"cdece293-59ab-4177-b8ad-b89e0b6d6b41","slot":1,"factionId":"OTTOMAN","ready":false}]},"roomId":"190684","serverTick":0,"eventId":"event-15"}
+
+结论：同阵营双READY成功；两次Ready状态操作间隔38.209秒，连接保持且操作成功；Guest正常退出后Host槽位保留并清空Ready，随后Host正常退出。心跳帧本身未逐条打印，不能将上述日志当作完整网络抓包。未执行真实比赛重连或华为云部署。

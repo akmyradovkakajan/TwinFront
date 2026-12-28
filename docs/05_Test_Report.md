@@ -1,113 +1,118 @@
-# TwinFront (Lords Of Kings) - Software Test Report, V1.4 baseline
+# TwinFront（Lords Of Kings）软件测试报告 — V1.4 基线
 
-> Status: test design and automated test inventory are complete. The result columns marked `TBD` must be filled with
-> **real** output (`mvn clean install` log, screenshots, recordings). Nothing in this report is a claimed pass until a result is entered.
+> Student 4 原文的中文译版。测试设计及自动化测试清单已完成。标记为「待测（TBD）」的结果必须填写真实输出（`mvn clean install` 日志、截图或录像），没有记录的项目不得宣称通过。历史构建结果为 Student 4 原报告所载，不是 Student 3 本次构建结果。
 
-## 1. Test plan
-### 1.1 Scope
-- Unit tests: configuration and map validation (`shared`), local settings and Player ID (`client`), game logic (Student 2).
-- Integration tests: server + client + shared on one machine, then on Huawei Cloud ECS.
-- Network tests: room flow, sync, disconnect/reconnect, rate limit (Student 3 with Student 4).
-- Stability and performance: 3 consecutive matches (AC-14); 2 rooms / 4 players on ECS; single room with 400 units peak (AC-13).
+## 1. 测试计划
 
-### 1.2 Test levels and owners
-| Level | Owner | When |
+### 1.1 范围
+- 单元测试：shared 的配置和地图校验、client 的本地设置和玩家 ID、Student 2 的游戏逻辑。
+- 集成测试：先在同一机器集成服务端、客户端和 Shared，再部署至华为云 ECS。
+- 网络测试：房间流程、同步、断线重连、限流（Student 3 与 Student 4 协作）。
+- 稳定性及性能：连续3局（AC-14）；ECS 双房间4玩家；单房间峰值400单位（AC-13）。
+
+### 1.2 测试层次与负责人
+| 层次 | 负责人 | 时间 |
 |---|---|---|
-| Unit (shared, client) | Student 4 | Dec 24-28 |
-| Unit (game logic) | Student 2 | during implementation |
-| Integration (local) | Student 4 | Dec 28-30 |
-| Network (2 machines / ECS) | Student 3 + Student 4 | Dec 28-30 |
-| Performance and stability | Student 4 | Dec 29-30 |
+| 单元（shared、client） | Student 4 | 12月24—28日 |
+| 单元（游戏逻辑） | Student 2 | 开发过程中 |
+| 本地集成 | Student 4 | 12月28—30日 |
+| 网络（双机／ECS） | Student 3 + Student 4 | 12月28—30日 |
+| 性能及稳定性 | Student 4 | 12月29—30日 |
 
-### 1.3 Entry and exit criteria
-- Entry: `mvn clean install` passes; server jar starts.
-- Exit: all automated tests pass; all manual cases in section 3 have a recorded result; no open blocker bug; 3-match stability passes.
+### 1.3 准入与退出条件
+- 准入：`mvn clean install` 通过；服务端 JAR 能启动。
+- 退出：自动化测试全部通过；第3节手工用例均有结果记录；没有未解决的阻塞缺陷；连续3局稳定性测试通过。
 
-## 2. Automated tests (JUnit 5)
-| Class | Module | Tests | What it checks |
-|---|---|---|---|
-| `BalanceBaselineV14Test` | shared | 5 | every number of SRS V1.4 section 7.3: global settings, units, buildings, training sources, no candidate (provisional) values left |
-| `ConfigNegativeTest` | shared | 68 | illegal configs are rejected: version, 30-min/36,000-tick time, 20 Hz / 10 Hz, 200 population, 5-slot queue, 1 population per unit, illegal unit/building/resource types, missing fields, negative values, wrong faction-to-building mapping, commanders trainable / with cost or time, any building training a commander, duplicate IDs, broken JSON |
-| `MapValidationTest` | shared | 57 | five resource types present, stock > 0, no overlap, mirrored nodes (type and stock), initial Worker/Keep/Commander count, slots, footprints and overlaps, spawn points, terrain types and walkable/buildable flags, full 180-degree symmetry, walkable path between players, reachable resources and Keeps |
-| `MapDigestTest` | shared | 9 | map version 2.1, SHA-256 of canonical JSON (stable across line endings/BOM/key order, changes with content), tampered digest rejected |
-| `ConfigValidationTest` | shared | 2 | shipped config and map load; invalid cost rejected |
-| `MapSymmetryTest` | shared | 5 | Keep symmetry with footprint, no resource overlap, terrain symmetry, Workers outside Keep, faction/unit mapping |
-| `ValidationExtraTest` | shared | 4 | invalid resource type, out-of-bounds footprint, invalid faction training mapping, duplicate IDs |
-| `EnumJsonTest` | shared | 4 | JSON names of the four public enums |
-| `LocalSettingsStoreTest` | client | 26 | first-launch UUID, restart persistence, deleted file regenerated, reset, missing/corrupt/empty/non-object JSON, illegal and wrong-typed values, token never written, only 7 settings stored |
-| **Total** | | **180** | |
+## 2. 自动化测试（JUnit 5）
+| 测试类 | 模块 | 测试数 | 检查内容 |
+|---|---|---:|---|
+| `BalanceBaselineV14Test` | shared | 5 | SRS V1.4 7.3 全部数值：全局设置、单位、建筑、训练来源；无剩余候选值 |
+| `ConfigNegativeTest` | shared | 68 | 拒绝错误版本、30分钟/36000 Tick、20Hz/10Hz、人口200、队列5、单单位人口1等错误配置；拒绝未知类型、缺失字段、负数、错误阵营训练映射、统帅可训练或有费用/耗时、建筑训练统帅、重复ID和损坏JSON |
+| `MapValidationTest` | shared | 57 | 五类资源齐全、库存大于0、不重叠、节点镜像（类型及库存）；初始 Worker/Keep/Commander 数量、槽位、占地、出生点、地形通行/建造标记；180度对称，双方可通行且资源与主城可达 |
+| `MapDigestTest` | shared | 9 | 地图2.1；规范化 JSON 摘要（换行符/BOM/键顺序不影响，内容变化会改变摘要）；拒绝被篡改的摘要 |
+| `ConfigValidationTest` | shared | 2 | 正式配置与地图可加载，拒绝非法费用 |
+| `MapSymmetryTest` | shared | 5 | Keep 占地镜像、资源无重叠、地形镜像、Worker 位于 Keep 外、阵营与单位映射 |
+| `ValidationExtraTest` | shared | 4 | 非法资源类型、占地越界、非法阵营训练映射、重复 ID |
+| `EnumJsonTest` | shared | 4 | 四个公共枚举的 JSON 名称 |
+| `LocalSettingsStoreTest` | client | 26 | 首次 UUID、重启持久化、删除后重新生成、重置、缺失/损坏/空/非对象 JSON、非法值或类型、不写令牌、仅保存7项设置 |
+| **合计** | | **180** | |
 
-Removed old requirement: "at least 20 resource nodes" (SRS V1.4 FR-022: the node count is chosen by the map maker).
+已移除旧要求「至少20个资源节点」：SRS V1.4 FR-022 规定节点数量由地图制作者决定。
 
-### 2.1 Build result (fill from the real log)
-| Command | Date | Result | Tests run / failed / skipped | Log |
+### 2.1 构建结果（原报告历史记录）
+| 命令 | 日期 | 结果 | 测试数／失败／错误／跳过 | 日志 |
 |---|---|---|---|---|
-| `mvn clean install` | 2026-12-24 | BUILD SUCCESS (18.2 s) | 180 run / 0 failures / 0 errors / 0 skipped (shared 154, client 26) | `evidence/build-log.txt` |
+| `mvn clean install` | 2026-12-24 | BUILD SUCCESS（18.2秒） | 180／0／0／0（shared 154、client 26） | `evidence/build-log.txt` |
 
-Environment: Windows 11, Java 21.0.12.1, Maven 3.10.0. Smoke test `SharedMain`: Validation OK, map version 2.1, digest verified.
+原报告环境：Windows 11、Java 21.0.12.1、Maven 3.10.0。SharedMain 冒烟测试：校验成功、地图2.1、摘要验证通过。
 
-## 3. Manual / integration test cases (V1.4)
-| ID | Case | Expected | SRS / AC | Result |
+## 3. 手工／集成测试用例（V1.4）
+| ID | 用例 | 预期 | SRS／AC | 结果 |
 |---|---|---|---|---|
-| TC-004 | Create room | server returns a unique 6-digit numeric Room ID, first digit non-zero; room state WAITING | FR-006, AC-02 | TBD |
-| TC-005 | Join room (valid ID) | second player enters; room stays WAITING until both chose a legal faction and are Ready | FR-007, FR-009, AC-03 | TBD |
-| TC-005a | Ready with same faction | both pick the same faction and Ready -> room READY | FR-010, AC-04 | TBD |
-| TC-005b | Ready with different factions | room READY | FR-010, AC-04 | TBD |
-| TC-005c | Change faction / cancel Ready | room returns to WAITING | FR-009 | TBD |
-| TC-006 | Join with invalid ID | ROOM_NOT_FOUND; letters, wrong length and leading 0 rejected; third player gets ROOM_FULL | FR-007, FR-008, AC-03 | TBD |
-| TC-007 | Start game | only Host can start in READY; both clients load the same 160x160 map, config 1.4, map version 2.1 | FR-011, AC-05, AC-19 | TBD |
-| TC-008 | Unit move sync | other client shows the move; server state authoritative | FR-043, AC-08 | TBD |
-| TC-009 | Player disconnect | server detects after 15 s, notifies opponent, match continues | FR-059, AC-12 | TBD |
-| TC-010 | Room cleanup | room removed 60 s after the end or when both leave | AC-21 | TBD |
-| TC-028 | End-to-end match | victory/defeat shown on both clients on the 160x160 map, 30-minute limit | AC-10, AC-18 | TBD |
-| TC-029 | Latency | 100 actions, timestamps recorded, within NFR limits | NFR-003, AC-13 | TBD |
-| TC-030 | Reconnect | valid token restores at 29 s with full snapshot; wrong or rotated token rejected | FR-060, AC-12 | TBD |
-| TC-031 | 3-match stability | three consecutive matches without crash or desync | AC-14 | TBD |
-| TC-032 | Commander start and uniqueness | each player starts with exactly 1 commander (also when both choose the same faction); every training request for a commander is rejected with no charge or reservation | FR-092, AC-17 | TBD |
-| TC-033 | Commander garrison and auto-exit | garrisoned commander invisible and passive, population unchanged; enemy within 6 cells of the Keep triggers exit, 7 cells does not; blocked exit retries; death cannot be retrained | FR-092 | TBD |
-| TC-034 | Population and queue | 199+1 reserved accepted, extra rejected; 6th queue item rejected; stock never negative | AC-17 | TBD |
-| TC-035 | Config consistency | client and server load identical config 1.4 and map 2.1 digest; mismatch refuses the match | AC-19 | TBD |
-| TC-036 | 2 rooms / 4 players on ECS | rooms isolated; Tick 20 Hz, snapshot 10 Hz; single room 400-unit peak | AC-13, AC-21 | TBD |
-| TC-037 | Local settings | first start creates Player ID; restart keeps ID and settings; deleted file regenerates; corrupted file recovers | FR-003, FR-004 | TBD |
+| TC-004 | 创建房间 | 返回唯一6位数字房间号，首位非0；状态 WAITING | FR-006, AC-02 | 待测 |
+| TC-005 | 合法加入 | 第二人进入；双方均合法选择阵营并准备前保持 WAITING | FR-007, FR-009, AC-03 | 待测 |
+| TC-005a | 同阵营准备 | 同阵营双方准备后进入 READY | FR-010, AC-04 | 待测 |
+| TC-005b | 不同阵营准备 | 房间 READY | FR-010, AC-04 | 待测 |
+| TC-005c | 改阵营／取消准备 | 返回 WAITING | FR-009 | 待测 |
+| TC-006 | 非法房间号 | 不存在返回 ROOM_NOT_FOUND；字母、错误长度、首位0拒绝；第三人返回 ROOM_FULL | FR-007, FR-008, AC-03 | 待测 |
+| TC-007 | 开始比赛 | 仅 Host 在 READY 时可开始；双方加载相同160×160地图、配置1.4、地图2.1 | FR-011, AC-05, AC-19 | 待测 |
+| TC-008 | 移动同步 | 另一客户端显示移动，以服务端为准 | FR-043, AC-08 | 待测 |
+| TC-009 | 玩家断线 | 15秒后服务端检测并通知对方，比赛继续 | FR-059, AC-12 | 待测 |
+| TC-010 | 房间清理 | 结束后60秒或双方离开时清理 | AC-21 | 待测 |
+| TC-028 | 端到端比赛 | 160×160地图、30分钟上限、双方正确显示胜负 | AC-10, AC-18 | 待测 |
+| TC-029 | 延迟 | 记录100次操作时间戳，达到 NFR 限制 | NFR-003, AC-13 | 待测 |
+| TC-030 | 重连 | 合法令牌29秒时恢复并收到完整快照；拒绝错误或已轮换令牌 | FR-060, AC-12 | 待测 |
+| TC-031 | 连续3局稳定性 | 连续三场无崩溃、无不同步 | AC-14 | 待测 |
+| TC-032 | 统帅初始及唯一性 | 每方恰好1名统帅（同阵营亦然）；训练统帅不扣费、不预约并拒绝 | FR-092, AC-17 | 待测 |
+| TC-033 | 驻守及自动出城 | 驻守不可见、不攻击、人口不变；敌人距 Keep 6格触发，7格不触发；堵塞重试，死亡不可重训 | FR-092 | 待测 |
+| TC-034 | 人口与队列 | 199+1预约合法，额外拒绝；第6项队列拒绝；库存不为负 | AC-17 | 待测 |
+| TC-035 | 配置一致 | 双方配置1.4、地图2.1及摘要一致；不一致拒绝开局 | AC-19 | 待测 |
+| TC-036 | ECS 双房间4玩家 | 房间隔离，20Hz Tick、10Hz快照，单房间400单位峰值 | AC-13, AC-21 | 待测 |
+| TC-037 | 本地设置 | 首次生成玩家 ID；重启保留 ID 与设置；删除后重新生成；损坏后恢复 | FR-003, FR-004 | 待测 |
 
-### 3.1 New team rules (confirmed by the team leader)
-**RESUME_BUILD** - a player continues building an unfinished building of their own. The command carries the Worker ID and the Building ID; progress is kept and nothing is charged again.
-| ID | Case | Expected |
+### 3.1 组长确认的新规则
+**RESUME_BUILD（继续施工）**：玩家使用 Worker ID 和 Building ID 继续本方未完工建筑，保留进度且不重复扣费。
+
+| ID | 用例 | 预期 |
 |---|---|---|
-| RB-1 | valid resume with own Worker and own unfinished building | Worker goes to the building, progress continues from the saved value, resources unchanged |
-| RB-2 | resume twice / repeated requestId | executed once, no second charge |
-| RB-3 | building belongs to the opponent | rejected (NOT_OWNER), state unchanged |
-| RB-4 | building already completed | rejected (INVALID_STATE) |
-| RB-5 | unknown Building ID or Worker ID, or Worker belongs to the opponent | rejected (BAD_REQUEST / NOT_OWNER) |
-| RB-6 | Worker cannot reach the building | NO_PATH, progress unchanged |
-| RB-7 | progress after resume | final build time equals remaining time, not the full build time |
+| RB-1 | 己方工人继续己方未完工建筑 | 工人前往建筑，原进度继续，资源不变 |
+| RB-2 | 重复继续施工请求／requestId | 仅执行一次，不再次扣费 |
+| RB-3 | 对方建筑 | NOT_OWNER，状态不变 |
+| RB-4 | 已完工建筑 | INVALID_STATE |
+| RB-5 | 未知建筑或工人 ID，或对方工人 | BAD_REQUEST／NOT_OWNER |
+| RB-6 | 工人无法到达 | NO_PATH，进度不变 |
+| RB-7 | 继续施工后进度 | 完工时间等于剩余时间，而非全部建造时间 |
 
-**DRAW_MIXED_FORFEIT** - one player surrenders and the other reaches the 30 s disconnect timeout in the same Tick: the match is a draw.
-| ID | Case | Expected |
+**DRAW_MIXED_FORFEIT（混合弃权平局）**：一方认输且另一方在同 Tick 达到30秒断线超时，判平局。
+
+| ID | 用例 | 预期 |
 |---|---|---|
-| DF-1 | surrender and 30 s timeout in the same Tick | outcome DRAW_MIXED_FORFEIT, exactly one GAME_OVER |
-| DF-2 | surrender one Tick before the timeout | surrendering player loses |
-| DF-3 | timeout one Tick before the surrender | disconnected player loses |
-| DF-4 | both surrender in the same Tick / both time out in the same Tick | DRAW_BOTH_SURRENDER / DRAW_BOTH_TIMEOUT (existing rules) |
-| DF-5 | result consistency | both clients show the same outcome and reason |
-(DF-2/DF-3 follow FR-061 and AC-12; confirm the exact tie-break order with Student 2.)
+| DF-1 | 同 Tick 认输及30秒超时 | DRAW_MIXED_FORFEIT，GAME_OVER 仅一次 |
+| DF-2 | 认输提前一个 Tick | 认输方输 |
+| DF-3 | 超时提前一个 Tick | 断线方输 |
+| DF-4 | 同 Tick 双认输／双超时 | DRAW_BOTH_SURRENDER／DRAW_BOTH_TIMEOUT（既有规则） |
+| DF-5 | 结果一致 | 双方客户端显示相同结果及原因 |
 
-## 4. Network environment record
-| Run | Network A | Network B | Server host | Baseline ping (ms) | Avg action latency (ms) | Notes |
+原文注明 DF-2/DF-3 依据 FR-061 和 AC-12，确切规则顺序需与 Student 2 确认。
+
+## 4. 网络环境记录
+| 序号 | 网络 A | 网络 B | 服务端 | 基准 Ping(ms) | 平均操作延迟(ms) | 备注 |
 |---|---|---|---|---|---|---|
-| 1 | TBD | TBD | Huawei Cloud ECS | TBD | TBD | |
+| 1 | 待填 | 待填 | 华为云 ECS | 待填 | 待填 | |
 
-## 5. Bug list
-| ID | Title | Severity | Steps | Assignee | Status |
+## 5. 缺陷清单
+| ID | 标题 | 严重程度 | 步骤 | 负责人 | 状态 |
 |---|---|---|---|---|---|
-| - | none recorded yet | | | | |
+| — | 原报告尚无记录 | | | | |
 
-## 6. Evidence
-- `evidence/build-log.txt` - real `mvn clean install` output
-- `evidence/stability-3matches/` - logs and video for TC-031
-- `evidence/network-runs/` - latency tables and screenshots
+## 6. 证据
+- `evidence/build-log.txt`：原报告的 Maven 实际构建日志。
+- `evidence/stability-3matches/`：计划保存 TC-031 日志与视频。
+- `evidence/network-runs/`：计划保存延迟表及截图。
 
-## 7. Sign-off
-- Tested by: Student 4
-- Reviewed by: Student 3 (network), Student 2 (logic), Student 1 (UI)
-- Date: TBD
+## 7. 签署
+- 测试：Student 4
+- 评审：Student 3（网络）、Student 2（逻辑）、Student 1（界面）
+- 日期：待确认
+
+Student 2 第3项历史验证见 `09_Student2_Task03_Integration.md`；Student 3 的本次验证见 `Student3-Heartbeat-Recovery-2026-12-26.md`，均不替代完整系统验收。

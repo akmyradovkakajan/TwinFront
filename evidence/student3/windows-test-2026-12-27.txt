@@ -1,0 +1,81 @@
+2026-12-27 Windows test evidence — excerpts submitted by Student 3.
+Only observed lines are reproduced; independent excerpts are separated below.
+The full console history was not supplied.
+
+=== mvn -pl server -am clean test ===
+[INFO] Tests run: 154, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 25, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.903 s -- in com.twinfront.server.game.GameEngineTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.737 s -- in com.twinfront.server.game.Task03WorldResourceTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 18.18 s -- in com.twinfront.server.Student3RecoveryTest
+[INFO] Results:
+[INFO] Tests run: 71, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Reactor Summary for TwinFront Parent 1.0.0-SNAPSHOT:
+[INFO] TwinFront Parent ................................... SUCCESS [  2.639 s]
+[INFO] twinfront-shared ................................... SUCCESS [  5.121 s]
+[INFO] twinfront-server ................................... SUCCESS [ 57.595 s]
+[INFO] BUILD SUCCESS
+[INFO] Total time:  01:05 min
+[INFO] Finished at: 2026-12-27T10:24:38+08:00
+
+=== mvn -pl server -am clean package ===
+[INFO] Replacing original artifact with shaded artifact.
+[INFO] TwinFront Parent ................................... SUCCESS [  0.371 s]
+[INFO] twinfront-shared ................................... SUCCESS [  5.369 s]
+[INFO] twinfront-server ................................... SUCCESS [01:00 min]
+[INFO] BUILD SUCCESS
+[INFO] Total time:  01:06 min
+[INFO] Finished at: 2026-12-27T10:36:02+08:00
+
+=== java -jar server/target/twinfront-server-1.0.0-SNAPSHOT.jar ===
+10:37:56.283 [main] INFO com.twinfront.server.ServerMain -- Validated mapVersion=2.1 balanceVersion=1.4 mapHash=26077b2888f20b83c783493ac1caf675b6011ed556c0d61de1b9675112f6f22d size=160x160
+10:37:56.286 [main] WARN com.twinfront.server.ServerMain -- TEST_ONLY asset manifest: console integration only, not P0 asset acceptance
+10:37:56.296 [main] INFO com.twinfront.server.ServerMain -- Lords Of Kings server listening on 127.0.0.1:7777
+
+=== Manual console match — room 870645 ===
+create
+<- {"protocolVersion":2,"type":"ROOM_CREATED","payload":{},"requestId":"req-5","playerId":"6cabec41-2ada-477c-8635-dad43a550f83","roomId":"870645"}
+
+join 870645
+<- {"protocolVersion":2,"type":"JOIN_RESULT","payload":{"accepted":true,"code":"OK","message":"Joined"},"requestId":"req-2","playerId":"2c6744cf-0f64-406a-8e8c-70fdf23819fa","roomId":"870645"}
+
+<- {"protocolVersion":2,"type":"ROOM_UPDATE","payload":{"state":"READY","hostId":"6cabec41-2ada-477c-8635-dad43a550f83","loading":false,"players":[{"playerId":"6cabec41-2ada-477c-8635-dad43a550f83","slot":1,"factionId":"OTTOMAN","ready":true},{"playerId":"2c6744cf-0f64-406a-8e8c-70fdf23819fa","slot":2,"factionId":"OTTOMAN","ready":true}]},"roomId":"870645","serverTick":0,"eventId":"event-12"}
+
+start
+<- {"protocolVersion":2,"type":"ROOM_ACTION_RESULT","payload":{"action":"START_GAME","accepted":true,"code":"OK","message":"Accepted"},"requestId":"req-8","playerId":"6cabec41-2ada-477c-8635-dad43a550f83","roomId":"870645"}
+<- {"protocolVersion":2,"type":"GAME_LOADING","payload":{"loadingId":"cb0d1e2f-504b-41a9-986e-493e60615a95","mapId":"default","mapVersion":"2.1","mapHash":"26077b2888f20b83c783493ac1caf675b6011ed556c0d61de1b9675112f6f22d","balanceVersion":"1.4","assetManifestVersion":"TEST_ONLY"},"roomId":"870645","serverTick":0,"eventId":"event-13"}
+
+load-test
+TEST ONLY: local map/balance checked; no JavaFX asset acceptance.
+<- {"protocolVersion":2,"type":"ROOM_ACTION_RESULT","payload":{"action":"LOAD_READY","accepted":true,"code":"OK","message":"Accepted"},"requestId":"req-5","playerId":"2c6744cf-0f64-406a-8e8c-70fdf23819fa","roomId":"870645"}
+<- {"protocolVersion":2,"type":"GAME_STARTED","payload":{"loadingId":"cb0d1e2f-504b-41a9-986e-493e60615a95","mapId":"default","mapVersion":"2.1","mapHash":"26077b2888f20b83c783493ac1caf675b6011ed556c0d61de1b9675112f6f22d","balanceVersion":"1.4","assetManifestVersion":"TEST_ONLY","slot":2},"roomId":"870645","serverTick":0,"eventId":"event-16"}
+<- STATE_SNAPSHOT tick=0 players=2 units=6 part=0/1
+Own unit 25 worker position={"x":140,"y":143}
+Own unit 26 worker position={"x":143,"y":140}
+Own unit 28 sultan position={"x":140,"y":140}
+Own building 22 keep
+
+train 22 WORKER
+<- {"protocolVersion":2,"type":"COMMAND_RESULT","payload":{"accepted":true,"code":"OK","message":"Accepted"},"requestId":"req-6","playerId":"2c6744cf-0f64-406a-8e8c-70fdf23819fa","roomId":"870645"}
+<- STATE_SNAPSHOT tick=860 players=2 units=6 part=0/1
+<- {"protocolVersion":2,"type":"GAME_EVENT","payload":{"eventType":"UNIT_TRAINED","playerId":"2c6744cf-0f64-406a-8e8c-70fdf23819fa","detail":"WORKER","entityId":"29"},"roomId":"870645","serverTick":865,"eventId":"event-884"}
+<- STATE_SNAPSHOT tick=880 players=2 units=7 part=0/1
+<- STATE_SNAPSHOT tick=900 players=2 units=7 part=0/1
+
+stop 29
+<- {"protocolVersion":2,"type":"COMMAND_RESULT","payload":{"accepted":false,"code":"NOT_OWNER","message":"Entity belongs to another player"},"requestId":"req-10","playerId":"6cabec41-2ada-477c-8635-dad43a550f83","roomId":"870645"}
+<- STATE_SNAPSHOT tick=2160 players=2 units=7 part=0/1
+
+=== Host console input issue (observed; cause unconfirmed) ===
+surrender
+Unknown command
+<- STATE_SNAPSHOT tick=4060 players=2 units=7 part=0/1
+
+=== Guest console successful surrender ===
+surrender
+<- {"protocolVersion":2,"type":"COMMAND_RESULT","payload":{"accepted":true,"code":"OK","message":"Accepted"},"requestId":"req-7","playerId":"2c6744cf-0f64-406a-8e8c-70fdf23819fa","roomId":"870645"}
+<- STATE_SNAPSHOT tick=5571 players=2 units=7 part=0/1
+<- {"protocolVersion":2,"type":"GAME_OVER","payload":{"winnerPlayerId":"6cabec41-2ada-477c-8635-dad43a550f83","resultReason":"SURRENDER","endTick":5571},"roomId":"870645","serverTick":5571,"eventId":"event-5593"}
+<- {"protocolVersion":2,"type":"ROOM_UPDATE","payload":{"state":"FINISHED","hostId":"6cabec41-2ada-477c-8635-dad43a550f83","loading":false,"players":[{"playerId":"6cabec41-2ada-477c-8635-dad43a550f83","slot":1,"factionId":"OTTOMAN","ready":true},{"playerId":"2c6744cf-0f64-406a-8e8c-70fdf23819fa","slot":2,"factionId":"OTTOMAN","ready":true}]},"roomId":"870645","serverTick":5571,"eventId":"event-5594"}
+
+quit
+Connection closed

@@ -1,0 +1,259 @@
+
+    Directory: C:\Users\Administrator\Desktop\proje-student 3\2026.12.27
+
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2026/12/27     10:15                client
+d-----        2026/12/27     10:15                docs
+d-----        2026/12/27     10:15                evidence
+d-----        2026/12/27     10:15                server
+d-----        2026/12/27     10:15                shared
+-a----        2026/12/27     10:15            109 .gitignore
+-a----        2026/12/27     10:15           3411 pom.xml
+-a----        2026/12/27     10:15           4525 README-STUDENT3.md
+-a----        2026/12/27     10:15           5023 README.md
+
+
+PS C:\Users\Administrator\Desktop\proje-student 3\2026.12.27> mvn -pl server -am clean test
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO]
+[INFO] TwinFront Parent                                                   [pom]
+[INFO] twinfront-shared                                                   [jar]
+[INFO] twinfront-server                                                   [jar]
+[INFO]
+[INFO] -------------------< com.twinfront:twinfront-parent >-------------------
+[INFO] Building TwinFront Parent 1.0.0-SNAPSHOT                           [1/3]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] Loaded 25079 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO]
+[INFO] --- clean:3.5.0:clean (default-clean) @ twinfront-parent ---
+[INFO]
+[INFO] -------------------< com.twinfront:twinfront-shared >-------------------
+[INFO] Building twinfront-shared 1.0.0-SNAPSHOT                           [2/3]
+[INFO]   from shared\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- clean:3.5.0:clean (default-clean) @ twinfront-shared ---
+[INFO]
+[INFO] --- resources:3.5.0:resources (default-resources) @ twinfront-shared ---
+[INFO] Copying 3 resources from src\main\resources to target\classes
+[INFO]
+[INFO] --- compiler:3.13.0:compile (default-compile) @ twinfront-shared ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 19 source files with javac [debug release 21] to target\classes
+[INFO]
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ twinfront-shared ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO]
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ twinfront-shared ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 9 source files with javac [debug release 21] to target\test-classes
+[INFO]
+[INFO] --- surefire:3.2.5:test (default-test) @ twinfront-shared ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.twinfront.shared.model.BalanceBaselineV14Test
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.233 s -- in com.twinfront.shared.model.BalanceBaselineV14Test
+[INFO] Running com.twinfront.shared.model.ConfigNegativeTest
+[INFO] Tests run: 68, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.233 s -- in com.twinfront.shared.model.ConfigNegativeTest
+[INFO] Running com.twinfront.shared.model.ConfigValidationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.040 s -- in com.twinfront.shared.model.ConfigValidationTest
+[INFO] Running com.twinfront.shared.model.EnumJsonTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in com.twinfront.shared.model.EnumJsonTest
+[INFO] Running com.twinfront.shared.model.MapDigestTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.063 s -- in com.twinfront.shared.model.MapDigestTest
+[INFO] Running com.twinfront.shared.model.MapSymmetryTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.036 s -- in com.twinfront.shared.model.MapSymmetryTest
+[INFO] Running com.twinfront.shared.model.MapValidationTest
+[INFO] Tests run: 57, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.618 s -- in com.twinfront.shared.model.MapValidationTest
+[INFO] Running com.twinfront.shared.model.ValidationExtraTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.039 s -- in com.twinfront.shared.model.ValidationExtraTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 154, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] -------------------< com.twinfront:twinfront-server >-------------------
+[INFO] Building twinfront-server 1.0.0-SNAPSHOT                           [3/3]
+[INFO]   from server\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- clean:3.5.0:clean (default-clean) @ twinfront-server ---
+[INFO]
+[INFO] --- resources:3.5.0:resources (default-resources) @ twinfront-server ---
+[INFO] skip non existing resourceDirectory C:\Users\Administrator\Desktop\proje-student 3\2026.12.27\server\src\main\resources
+[INFO]
+[INFO] --- compiler:3.13.0:compile (default-compile) @ twinfront-server ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 13 source files with javac [debug release 21] to target\classes
+[INFO]
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ twinfront-server ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO]
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ twinfront-server ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 13 source files with javac [debug release 21] to target\test-classes
+[INFO]
+[INFO] --- surefire:3.2.5:test (default-test) @ twinfront-server ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.twinfront.server.game.GameEngineTest
+[INFO] Tests run: 25, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.903 s -- in com.twinfront.server.game.GameEngineTest
+[INFO] Running com.twinfront.server.game.Task03WorldResourceTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.737 s -- in com.twinfront.server.game.Task03WorldResourceTest
+[INFO] Running com.twinfront.server.Student3MatchTest
+10:23:45.439 [virtual-41] INFO com.twinfront.server.ServerMain -- Connected TCP session
+10:23:45.446 [virtual-41] INFO com.twinfront.server.RoomService -- roomId=- requestId=b87f0e6f-bab0-49e1-86b6-f2847ae12ee1 event=WELCOME code=- tick=0
+10:23:45.451 [virtual-50] INFO com.twinfront.server.ServerMain -- Connected TCP session
+10:23:45.452 [virtual-50] INFO com.twinfront.server.RoomService -- roomId=- requestId=081a283f-f51d-401f-b257-ccd866a96daa event=WELCOME code=- tick=0
+10:23:45.453 [virtual-41] INFO com.twinfront.server.RoomService -- roomId=191329 requestId=a56b94f2-2c9f-4267-ac89-bff2b7e9529e event=ROOM_CREATED code=- tick=0
+10:23:45.456 [virtual-50] INFO com.twinfront.server.RoomService -- roomId=191329 requestId=c287eb93-aea9-4614-9c62-45cbce511df7 event=JOIN_RESULT code=OK tick=0
+10:23:45.457 [virtual-41] INFO com.twinfront.server.RoomService -- roomId=191329 requestId=43f26fb6-5889-4975-b5fb-26c56cfc4480 event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:45.459 [virtual-50] INFO com.twinfront.server.RoomService -- roomId=191329 requestId=f0b686cb-5df6-4b03-a5e1-80eaed136595 event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:45.460 [virtual-41] INFO com.twinfront.server.RoomService -- roomId=191329 requestId=307232ed-f359-4907-8ca1-95cbba55a378 event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:45.461 [virtual-50] INFO com.twinfront.server.RoomService -- roomId=191329 requestId=7a33e308-7e76-416f-a8ae-fada18fa1d6e event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:45.461 [virtual-41] INFO com.twinfront.server.RoomService -- roomId=191329 requestId=a07dbd4d-1762-42fd-9a7c-09c6b5a457ed event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:45.463 [virtual-41] INFO com.twinfront.server.RoomService -- roomId=191329 requestId=44de0fcd-2c57-4257-aa59-f40229247c14 event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:45.819 [virtual-41] INFO com.twinfront.server.RoomService -- roomId=191329 requestId=c1ce121f-4975-41a5-8b41-6889a756144e event=COMMAND_RESULT code=INVALID_STATE tick=0
+10:23:45.820 [virtual-41] INFO com.twinfront.server.RoomService -- roomId=191329 requestId=02e42927-cb4c-4a81-bdec-341d5bb17e25 event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:45.821 [virtual-50] INFO com.twinfront.server.RoomService -- roomId=191329 requestId=f08bd135-e89b-4ca7-a082-99a07c353446 event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:45.822 [virtual-41] INFO com.twinfront.server.RoomService -- roomId=191329 requestId=274b4206-1754-4e7b-a2e2-6058dc555039 event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:45.823 [virtual-50] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+10:23:45.823 [virtual-41] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+Oversized fixture bytes=120891 parts=2
+10:23:45.855 [virtual-57] INFO com.twinfront.server.ServerMain -- Connected TCP session
+10:23:45.856 [virtual-57] INFO com.twinfront.server.RoomService -- roomId=- requestId=108f48e5-cedf-4ba7-bdf9-867ea0c04184 event=WELCOME code=- tick=0
+10:23:45.857 [virtual-60] INFO com.twinfront.server.ServerMain -- Connected TCP session
+10:23:45.857 [virtual-60] INFO com.twinfront.server.RoomService -- roomId=- requestId=8c26fabb-99ce-45cb-92ba-8d7e90d98bfd event=WELCOME code=- tick=0
+10:23:45.858 [virtual-57] INFO com.twinfront.server.RoomService -- roomId=736149 requestId=033bfde6-daf6-47cf-8e44-f94869f485fb event=ROOM_CREATED code=- tick=0
+10:23:45.858 [virtual-60] INFO com.twinfront.server.RoomService -- roomId=736149 requestId=bed981cd-daae-4983-a6b3-3d3d3a79be81 event=JOIN_RESULT code=OK tick=0
+10:23:45.859 [virtual-57] INFO com.twinfront.server.RoomService -- roomId=736149 requestId=d98f2fa9-58f7-4b70-a004-dc86728f282c event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:45.860 [virtual-60] INFO com.twinfront.server.RoomService -- roomId=736149 requestId=3f93ac56-ed6b-4394-82ff-2a3f0e41d820 event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:45.860 [virtual-57] INFO com.twinfront.server.RoomService -- roomId=736149 requestId=56a56214-9119-4aa2-8a0f-db7e90150c65 event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:45.861 [virtual-60] INFO com.twinfront.server.RoomService -- roomId=736149 requestId=5e8d236b-f6d2-4bd7-b3e9-726f293c7bfa event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:45.861 [virtual-57] INFO com.twinfront.server.RoomService -- roomId=736149 requestId=b9ab50e2-ed7f-4346-89e1-2143dd5c4458 event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:45.862 [virtual-57] INFO com.twinfront.server.RoomService -- roomId=736149 requestId=e32ff568-e90d-4ba3-a871-64c61e885ac2 event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:45.885 [virtual-60] INFO com.twinfront.server.RoomService -- roomId=736149 requestId=8a3b6f7b-2485-4924-867d-c221a4431217 event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:45.943 [virtual-63] INFO com.twinfront.server.RoomService -- roomId=736149 requestId=69fd83e9-3033-4059-af1e-a8a1581f00f9 event=COMMAND_RESULT code=OK tick=0
+10:23:45.944 [virtual-57] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+10:23:46.151 [virtual-64] INFO com.twinfront.server.ServerMain -- Connected TCP session
+10:23:46.152 [virtual-64] INFO com.twinfront.server.RoomService -- roomId=- requestId=dbdd3992-00a7-460e-b0d3-2652cdb31863 event=WELCOME code=- tick=0
+10:23:46.159 [virtual-64] INFO com.twinfront.server.RoomService -- roomId=736149 requestId=4b774540-3a31-481f-923c-c6ff0d828662 event=RECONNECT_RESULT code=TOKEN_INVALID tick=0
+10:23:46.162 [virtual-64] INFO com.twinfront.server.RoomService -- roomId=736149 requestId=9a9abfbc-3563-45c9-b4a8-e8734e4b4ede event=RECONNECT_RESULT code=OK tick=5
+10:23:46.166 [virtual-64] INFO com.twinfront.server.RoomService -- roomId=736149 requestId=69fd83e9-3033-4059-af1e-a8a1581f00f9 event=COMMAND_RESULT code=OK tick=5
+10:23:46.168 [virtual-64] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+10:23:46.369 [virtual-67] INFO com.twinfront.server.ServerMain -- Connected TCP session
+10:23:46.370 [virtual-67] INFO com.twinfront.server.RoomService -- roomId=- requestId=5d2e7570-0f21-40b8-87b8-02b90e4ac3b4 event=WELCOME code=- tick=0
+10:23:46.371 [virtual-67] INFO com.twinfront.server.RoomService -- roomId=736149 requestId=8af3a6cd-e7ce-4248-8c01-9b78b361c49b event=RECONNECT_RESULT code=TOKEN_INVALID tick=0
+10:23:46.372 [virtual-67] INFO com.twinfront.server.RoomService -- roomId=736149 requestId=5cb92166-0f63-484a-92ad-fe7edcc8b4b9 event=RECONNECT_RESULT code=OK tick=9
+10:23:46.400 [virtual-63] INFO com.twinfront.server.RoomService -- roomId=736149 requestId=868b2f50-76f6-47c7-8268-1b99ee1d0832 event=COMMAND_RESULT code=OK tick=9
+10:23:46.403 [virtual-60] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+10:23:46.403 [virtual-67] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+10:23:46.417 [virtual-71] INFO com.twinfront.server.ServerMain -- Connected TCP session
+10:23:46.417 [virtual-71] INFO com.twinfront.server.RoomService -- roomId=- requestId=359c3a44-233e-4bf7-9dbe-5c1ec4ca5f3c event=WELCOME code=- tick=0
+10:23:46.418 [virtual-74] INFO com.twinfront.server.ServerMain -- Connected TCP session
+10:23:46.418 [virtual-74] INFO com.twinfront.server.RoomService -- roomId=- requestId=4bd3e757-9b52-4933-b8ff-bfac5ac82b88 event=WELCOME code=- tick=0
+10:23:46.418 [virtual-71] INFO com.twinfront.server.RoomService -- roomId=835070 requestId=9d040654-e46c-4705-a118-e0e5adaefcf8 event=ROOM_CREATED code=- tick=0
+10:23:46.419 [virtual-74] INFO com.twinfront.server.RoomService -- roomId=835070 requestId=b7e21f67-ab94-45a5-9137-7abe80c90da2 event=JOIN_RESULT code=OK tick=0
+10:23:46.420 [virtual-71] INFO com.twinfront.server.RoomService -- roomId=835070 requestId=62f08a5c-3d3e-473b-94c8-c2172369bfd2 event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:46.420 [virtual-74] INFO com.twinfront.server.RoomService -- roomId=835070 requestId=6cd0afa2-799b-49e1-bbbf-76459b5c526a event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:46.421 [virtual-71] INFO com.twinfront.server.RoomService -- roomId=835070 requestId=896df3bc-f4a8-4031-81c0-74753e681e8c event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:46.421 [virtual-74] INFO com.twinfront.server.RoomService -- roomId=835070 requestId=d7a3340c-4906-4613-b4cc-1a2e6626048e event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:46.421 [virtual-71] INFO com.twinfront.server.RoomService -- roomId=835070 requestId=59b52381-a1b6-4273-8505-d954802f2847 event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:46.423 [virtual-74] INFO com.twinfront.server.RoomService -- roomId=835070 requestId=f003efc1-ec48-4805-9084-c29c86d816c3 event=ERROR code=VERSION_MISMATCH tick=0
+10:23:46.424 [virtual-71] INFO com.twinfront.server.RoomService -- roomId=835070 requestId=be397f41-68d1-4dd4-b68e-0ef1b618a12c event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:46.424 [virtual-74] INFO com.twinfront.server.RoomService -- roomId=835070 requestId=e17b43e1-7b42-4852-abe2-b71a6bf03e9f event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:46.425 [virtual-71] INFO com.twinfront.server.RoomService -- roomId=835070 requestId=c9b7239e-4abc-4382-9486-784c46562d45 event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:46.426 [virtual-71] INFO com.twinfront.server.RoomService -- roomId=835070 requestId=bc70fb2b-c00f-4fcb-ab02-81a428c9b8fe event=ERROR code=INVALID_STATE tick=0
+10:23:46.426 [virtual-71] INFO com.twinfront.server.RoomService -- roomId=835070 requestId=69767fc7-6ed8-43ba-9497-958d5c863f30 event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:46.427 [virtual-71] INFO com.twinfront.server.RoomService -- roomId=835070 requestId=ad6f91c2-e393-417e-ad36-a07dcaaceccb event=COMMAND_RESULT code=INVALID_STATE tick=0
+10:23:46.427 [virtual-71] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+10:23:46.427 [virtual-74] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+10:23:46.433 [virtual-80] INFO com.twinfront.server.ServerMain -- Connected TCP session
+10:23:46.433 [virtual-80] INFO com.twinfront.server.RoomService -- roomId=- requestId=a2393f28-b650-4339-8e15-454fb1e8a347 event=WELCOME code=- tick=0
+10:23:46.435 [virtual-83] INFO com.twinfront.server.ServerMain -- Connected TCP session
+10:23:46.435 [virtual-83] INFO com.twinfront.server.RoomService -- roomId=- requestId=280b821b-3755-4c0f-9b20-a171f03f1547 event=WELCOME code=- tick=0
+10:23:46.435 [virtual-86] INFO com.twinfront.server.ServerMain -- Connected TCP session
+10:23:46.435 [virtual-86] INFO com.twinfront.server.RoomService -- roomId=- requestId=0214e5f4-b97a-4c6a-b732-78995b8c0cf1 event=WELCOME code=- tick=0
+10:23:46.437 [virtual-89] INFO com.twinfront.server.ServerMain -- Connected TCP session
+10:23:46.437 [virtual-89] INFO com.twinfront.server.RoomService -- roomId=- requestId=951eb9b4-d106-4706-884a-473c1a70707b event=WELCOME code=- tick=0
+10:23:46.437 [virtual-80] INFO com.twinfront.server.RoomService -- roomId=670652 requestId=889bfcde-48e0-4391-990a-1fa2e647949e event=ROOM_CREATED code=- tick=0
+10:23:46.438 [virtual-83] INFO com.twinfront.server.RoomService -- roomId=670652 requestId=81e00020-1ae6-4a15-a8c5-195fdf308a6c event=JOIN_RESULT code=OK tick=0
+10:23:46.438 [virtual-80] INFO com.twinfront.server.RoomService -- roomId=670652 requestId=3ae77431-e377-4d60-af27-ac4c4735d968 event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:46.438 [virtual-83] INFO com.twinfront.server.RoomService -- roomId=670652 requestId=372f5fa2-90f3-439b-b80b-8b0343a02750 event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:46.440 [virtual-80] INFO com.twinfront.server.RoomService -- roomId=670652 requestId=51ae1e48-6d02-4e27-accf-9fb5492dc17d event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:46.440 [virtual-83] INFO com.twinfront.server.RoomService -- roomId=670652 requestId=8cd59e2b-3775-4b2b-8bb8-ab0d333922f0 event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:46.441 [virtual-86] INFO com.twinfront.server.RoomService -- roomId=984542 requestId=41418750-472b-409d-9ad1-4b3eff97f62e event=ROOM_CREATED code=- tick=0
+10:23:46.441 [virtual-89] INFO com.twinfront.server.RoomService -- roomId=984542 requestId=6ac160e9-e931-4559-bf96-94a51bf3209b event=JOIN_RESULT code=OK tick=0
+10:23:46.442 [virtual-86] INFO com.twinfront.server.RoomService -- roomId=984542 requestId=015c9b66-d8d3-4ee5-8de8-834875ffb585 event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:46.442 [virtual-89] INFO com.twinfront.server.RoomService -- roomId=984542 requestId=4d8d1b10-acc2-49ae-8a7f-9ddca16bc62e event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:46.442 [virtual-86] INFO com.twinfront.server.RoomService -- roomId=984542 requestId=0f115354-f4d9-4609-895d-0836b5e32316 event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:46.444 [virtual-89] INFO com.twinfront.server.RoomService -- roomId=984542 requestId=a664f959-e494-4edb-b0a4-c79725412c27 event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:46.445 [virtual-80] INFO com.twinfront.server.RoomService -- roomId=670652 requestId=e232c4af-b416-4e48-a4da-09e30096735e event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:46.445 [virtual-80] INFO com.twinfront.server.RoomService -- roomId=670652 requestId=a51ab49f-fe4f-474e-afba-06f1cc6d6e5b event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:46.457 [virtual-83] INFO com.twinfront.server.RoomService -- roomId=670652 requestId=0909d62f-7595-4146-abce-162237f991c2 event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:46.458 [virtual-86] INFO com.twinfront.server.RoomService -- roomId=984542 requestId=eb7bb3a8-9fda-4a1f-9f8a-78acc52ff25f event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:46.459 [virtual-86] INFO com.twinfront.server.RoomService -- roomId=984542 requestId=5dc09a94-5ac1-4482-b034-6ccf62cb2380 event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:46.472 [virtual-89] INFO com.twinfront.server.RoomService -- roomId=984542 requestId=abc59c71-c309-40aa-9938-e80bcb08c742 event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:46.510 [virtual-92] INFO com.twinfront.server.RoomService -- roomId=670652 requestId=04b25a68-6747-4857-ba9d-a86d13746af6 event=COMMAND_RESULT code=OK tick=0
+10:23:47.032 [virtual-93] INFO com.twinfront.server.RoomService -- roomId=984542 requestId=0906f5bc-2cc6-43ae-ae63-ccf8b932b359 event=COMMAND_RESULT code=OK tick=10
+10:23:47.034 [virtual-80] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+10:23:47.034 [virtual-89] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+10:23:47.034 [virtual-83] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+10:23:47.034 [virtual-86] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+10:23:47.040 [virtual-100] INFO com.twinfront.server.ServerMain -- Connected TCP session
+10:23:47.040 [virtual-100] INFO com.twinfront.server.RoomService -- roomId=- requestId=20e6f95a-18e9-4b3f-8baf-729df8bb7414 event=WELCOME code=- tick=0
+10:23:47.042 [virtual-103] INFO com.twinfront.server.ServerMain -- Connected TCP session
+10:23:47.042 [virtual-103] INFO com.twinfront.server.RoomService -- roomId=- requestId=ecbeb3a5-8181-40d9-84e4-c0a861d6f2b4 event=WELCOME code=- tick=0
+10:23:47.042 [virtual-100] INFO com.twinfront.server.RoomService -- roomId=938692 requestId=f44242f0-ddb8-4932-8624-5ce8f8a534be event=ROOM_CREATED code=- tick=0
+10:23:47.042 [virtual-103] INFO com.twinfront.server.RoomService -- roomId=938692 requestId=3761f5eb-1be6-477c-8ac4-dbc2b903e4ec event=JOIN_RESULT code=OK tick=0
+10:23:47.043 [virtual-100] INFO com.twinfront.server.RoomService -- roomId=938692 requestId=af378194-0f1f-4772-8846-38cded657e57 event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:47.043 [virtual-103] INFO com.twinfront.server.RoomService -- roomId=938692 requestId=d2adfe05-03bb-4e76-ac6a-ee96d7af921d event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:47.043 [virtual-100] INFO com.twinfront.server.RoomService -- roomId=938692 requestId=689c590b-799b-4cd8-9093-30806cc535c6 event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:47.045 [virtual-103] INFO com.twinfront.server.RoomService -- roomId=938692 requestId=382fda65-db63-49af-82ed-c897218eb539 event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:47.045 [virtual-103] INFO com.twinfront.server.RoomService -- roomId=938692 requestId=f4c312ce-12a4-4178-aa4b-7ed43c21298f event=ERROR code=NOT_HOST tick=0
+10:23:47.046 [virtual-100] INFO com.twinfront.server.RoomService -- roomId=938692 requestId=931d183f-edb2-47ac-a7cb-3da12db65651 event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:47.046 [virtual-100] INFO com.twinfront.server.RoomService -- roomId=938692 requestId=931d183f-edb2-47ac-a7cb-3da12db65651 event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:47.046 [virtual-100] INFO com.twinfront.server.RoomService -- roomId=938692 requestId=98f3e5ca-b47b-4c34-9475-3b4d8fc2d58d event=ERROR code=INVALID_STATE tick=0
+10:23:47.048 [virtual-100] INFO com.twinfront.server.RoomService -- roomId=938692 requestId=14a29a50-8018-44ce-8095-8a6b7e3ab053 event=COMMAND_RESULT code=INVALID_STATE tick=0
+10:23:47.049 [virtual-103] INFO com.twinfront.server.RoomService -- roomId=938692 requestId=b130d0b0-f701-4c04-bed4-717b2a52520a event=ERROR code=INVALID_STATE tick=0
+10:23:47.049 [virtual-100] INFO com.twinfront.server.RoomService -- roomId=938692 requestId=f6748980-ba39-402d-9d3f-d18cca5d4c5f event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:47.049 [virtual-100] INFO com.twinfront.server.RoomService -- roomId=938692 requestId=6ac55ed6-04fa-4078-86ba-aafb8400fe43 event=COMMAND_RESULT code=INVALID_STATE tick=0
+10:23:47.062 [virtual-103] INFO com.twinfront.server.RoomService -- roomId=938692 requestId=623c3275-a165-4a2f-b872-2e6ca3d0bb08 event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:47.127 [virtual-106] INFO com.twinfront.server.RoomService -- roomId=938692 requestId=26f12a40-ff2c-4497-8619-ca268bb7920c event=COMMAND_RESULT code=OK tick=0
+10:23:47.128 [virtual-100] INFO com.twinfront.server.RoomService -- roomId=938692 requestId=26f12a40-ff2c-4497-8619-ca268bb7920c event=COMMAND_RESULT code=OK tick=1
+10:23:47.175 [virtual-106] INFO com.twinfront.server.RoomService -- roomId=938692 requestId=b46d17ab-e378-49a8-a434-0849b7b4f7f1 event=COMMAND_RESULT code=NOT_OWNER tick=1
+10:23:47.176 [virtual-100] INFO com.twinfront.server.RoomService -- roomId=938692 requestId=9bf099c4-a0a2-4743-9fe5-652fadddcd85 event=COMMAND_RESULT code=BAD_REQUEST tick=2
+10:23:47.222 [virtual-106] INFO com.twinfront.server.RoomService -- roomId=938692 requestId=a56efb35-62e4-430f-8a14-cdd388d1cf15 event=COMMAND_RESULT code=OK tick=2
+10:23:47.223 [virtual-100] INFO com.twinfront.server.RoomService -- roomId=938692 requestId=a56efb35-62e4-430f-8a14-cdd388d1cf15 event=COMMAND_RESULT code=OK tick=3
+10:23:47.317 [virtual-106] INFO com.twinfront.server.RoomService -- roomId=938692 requestId=744acc5f-667e-4e54-a0b6-7710a82ee820 event=COMMAND_RESULT code=NOT_OWNER tick=4
+Observed snapshot tick=10; initial units=6, keeps=2
+10:23:47.615 [virtual-106] INFO com.twinfront.server.RoomService -- roomId=938692 requestId=ab5ba1be-02c4-427e-9c78-f04e14efa682 event=COMMAND_RESULT code=OK tick=10
+10:23:47.619 [virtual-100] INFO com.twinfront.server.RoomService -- roomId=938692 requestId=a9904007-c52f-4ce1-a483-b758ba1f8475 event=COMMAND_RESULT code=MATCH_ENDED tick=11
+10:23:47.620 [virtual-103] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+10:23:47.621 [virtual-100] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+10:23:47.637 [virtual-108] INFO com.twinfront.server.ServerMain -- Connected TCP session
+10:23:47.637 [virtual-108] INFO com.twinfront.server.RoomService -- roomId=- requestId=fd683d2c-c449-4b96-a8a0-1babf1464abf event=WELCOME code=- tick=0
+10:23:47.640 [virtual-111] INFO com.twinfront.server.ServerMain -- Connected TCP session
+10:23:47.640 [virtual-111] INFO com.twinfront.server.RoomService -- roomId=- requestId=8da393f6-18f8-420e-a1f7-8c1546c2a926 event=WELCOME code=- tick=0
+10:23:47.641 [virtual-108] INFO com.twinfront.server.RoomService -- roomId=343613 requestId=307ad017-941c-4ee1-bdaf-4251c91fec9b event=ROOM_CREATED code=- tick=0
+10:23:47.642 [virtual-111] INFO com.twinfront.server.RoomService -- roomId=343613 requestId=47dcc389-0484-416f-be04-12960fdf060b event=JOIN_RESULT code=OK tick=0
+10:23:47.644 [virtual-108] INFO com.twinfront.server.RoomService -- roomId=343613 requestId=7eca2f37-1c92-4ac6-8a96-2db09e13de89 event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:47.645 [virtual-111] INFO com.twinfront.server.RoomService -- roomId=343613 requestId=b8c6d68e-b3f5-41f1-b3ab-c77ce1db2a84 event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:47.646 [virtual-108] INFO com.twinfront.server.RoomService -- roomId=343613 requestId=ad33d235-ce8d-45a0-a114-65179f7dd099 event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:47.648 [virtual-111] INFO com.twinfront.server.RoomService -- roomId=343613 requestId=131930d3-f254-4093-b7ee-21fadf65556c event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:47.650 [virtual-108] INFO com.twinfront.server.RoomService -- roomId=343613 requestId=90e65ddc-2a54-4200-9e76-5054e68a9928 event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:47.652 [virtual-108] INFO com.twinfront.server.RoomService -- roomId=343613 requestId=4de31fa9-2b73-49d1-8782-3cce5a71a43f event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:47.670 [virtual-111] INFO com.twinfront.server.RoomService -- roomId=343613 requestId=e3d29db7-53c7-4271-a8d4-211a80323d4c event=ROOM_ACTION_RESULT code=OK tick=0
+10:23:47.672 [virtual-108] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (SocketException)
