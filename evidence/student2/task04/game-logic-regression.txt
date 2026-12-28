@@ -1,0 +1,26 @@
+PASS Initialization, fixed 20Hz/10Hz cadence and immutable snapshots
+PASS Terrain overlay, 180-degree symmetry, bridge and shortest path
+PASS Move speed, bounds, ownership, obstacles and group movement
+PASS Five resources, 5-second gathering cycle and partial depletion
+PASS Placement, atomic debit, pause/resume, overlap and building limit
+PASS Worker timing, queue, commander uniqueness and training validation
+PASS Attack damage/cooldown, enemy target, Keep destruction and freeze
+PASS Simultaneous Keep destruction
+PASS Surrender, disconnect timeout, draw and 36,000 tick limit
+PASS Exclusive units and optional gate permission/collision
+PASS Population 199+1 reservation, 200 cap and blocked spawning
+PASS Tower targeting, lethal damage and dead entity rejection
+PASS Rejected commands are atomic and commander snapshot fields
+PASS Unreachable walkable target returns NO_PATH
+PASS Two players exhaust one resource without double credit
+PASS Jackson roundtrip and deterministic replay
+PASS Keep priority and mixed forfeit policy
+PASS Building destruction releases queue; commander death forbids retraining
+PASS Dynamic blocker reroute
+PASS Faction ranged units and artillery range, exact damage and cooldown
+PASS RESUME_BUILD validated and atomic
+PASS Unreachable RESUME_BUILD is atomic
+PASS V1.4 config and variable mirrored resource count
+PASS Mixed forfeit order and state freeze
+PASS Same faction ownership
+TOTAL: 25 PASSED, 0 FAILED

@@ -1,0 +1,17 @@
+PASS baselineAttributes
+PASS initialFactionAndCommander
+PASS allLegalTrainingAndExactTicks
+PASS invalidFactionAndTrainingSource
+PASS fifoAndQueueSnapshot
+PASS fivePerBuildingAndParallelQueues
+PASS exactCostAndOneShort
+PASS ownershipAndUnfinished
+PASS concurrentQueueRequests
+PASS capAcrossTrainingBuildings
+PASS blockedSpawnKeepsFifoAndCost
+PASS openGateIsNotFreeSpawnCell
+PASS deathReleasesPopulationAndDestroyedQueue
+PASS commanderNeverTrainable
+PASS configIsolationAndInvalidTrainingDuration
+PASS matchEndReleasesReservations
+TOTAL: 16 PASSED, 0 FAILED; 4.949 seconds
