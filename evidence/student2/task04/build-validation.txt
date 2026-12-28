@@ -1,0 +1,7 @@
+openjdk version "21.0.13.1" 2026-11-17
+OpenJDK Runtime Environment (build 21.0.13.1+2-1-deb13u1-Debian)
+OpenJDK 64-Bit Server VM (build 21.0.13.1+2-1-deb13u1-Debian, mixed mode, sharing)
+Java 21 compiler module, -source 21 -target 21, UTF-8, fresh shared/server classes; exit 0.
+Task04: 16/16; Task03: 14/14; GameLogic regression: 25/25.
+Separate Student 3 handoff compilation and localhost TCP: 11/11.
+Maven/Surefire not available in this execution environment.

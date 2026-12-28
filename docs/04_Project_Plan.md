@@ -1,54 +1,56 @@
-# TwinFront (Lords Of Kings) - Project Plan, V1.4 baseline
+# TwinFront（Lords Of Kings）项目计划 — V1.4 基线
 
-## 1. Team and responsibilities (SRS V1.4, section 8.2)
-| Student | Role | Modules | Documents |
+>
+
+## 1. 团队及职责（SRS V1.4 第8.2节）
+| 成员 | 职责 | 模块 | 文档 |
 |---|---|---|---|
-| Student 1 | Frontend and rendering | JavaFX UI, isometric rendering, input, faction assets, population/time HUD, garrison feedback | HLD UI, DD UI/Rendering |
-| Student 2 | Game logic and world | units, combat, buildings, resources, balance, commander garrison and auto-exit | HLD Logic, DD Unit/Building/Resource |
-| Student 3 | Networking | rooms, faction selection, sync, disconnect/reconnect, Huawei Cloud ECS 2-room deployment | HLD Network, DD Protocol |
-| Student 4 | Data, tests and integration | local config and Player ID, V1.4 data config and map validation, data lifecycle, persistence boundary, tests, integration | Project Plan, Test Report |
+| Student 1 | 前端与渲染 | JavaFX 界面、等距渲染、输入、阵营素材、人口/时间 HUD、驻守反馈 | 界面概要设计、界面与渲染详细设计 |
+| Student 2 | 游戏逻辑与世界系统 | 单位、战斗、建筑、资源、平衡、统帅驻守与自动出城 | 游戏逻辑概要设计、单位/建筑/资源详细设计 |
+| Student 3 | 网络通信 | 房间、阵营选择、同步、断线/重连、华为云 ECS 双房间部署 | 网络概要设计、协议详细设计 |
+| Student 4 | 数据、测试与集成 | 本地配置及玩家 ID、V1.4 数据配置及地图校验、数据生命周期、持久化边界、测试和集成 | 项目计划、测试报告 |
 
-## 2. Student 4 schedule (current phase)
-| Dates (Dec 2026) | Task | Deliverable |
+## 2. Student 4 当前阶段计划
+| 日期（2026年12月） | 任务 | 交付物 |
 |---|---|---|
-| now | V1.4 `game-config.json`, commander configuration, shared interface agreement | config, `docs/07_Shared_Interface_Agreement.md` |
-| 24-25 | Local JSON settings and Player ID | `com.twinfront.client.settings` + tests |
-| 24-26 | Config and map legality validation | `ConfigLoader`, JUnit positive and negative tests |
-| 25-27 | Data lifecycle and exception handling | lifecycle notes, error-path tests |
-| 25-28 | Unit tests | JUnit suites per module |
-| 28-30 | System integration and regression | merged build, regression log |
-| 29-30 | Performance and stability tests | 3 consecutive matches, 2 rooms / 4 players on ECS |
-| 28-30 | Final software test report | `docs/05_Test_Report.md` with real results |
+| 当前 | V1.4 游戏配置、统帅配置及公共接口约定 | 配置文件、`docs/07_Shared_Interface_Agreement.md` |
+| 24—25日 | 本地 JSON 设置与玩家 ID | `com.twinfront.client.settings` 及测试 |
+| 24—26日 | 配置与地图合法性校验 | `ConfigLoader`、JUnit 正向与反向测试 |
+| 25—27日 | 数据生命周期与异常处理 | 生命周期说明、异常路径测试 |
+| 25—28日 | 单元测试 | 各模块 JUnit 测试套件 |
+| 28—30日 | 系统集成与回归 | 合并后的构建结果及回归日志 |
+| 29—30日 | 性能与稳定性测试 | 连续3局、ECS 双房间4玩家 |
+| 28—30日 | 最终软件测试报告 | 含实际结果的 `docs/05_Test_Report.md` |
 
-## 3. Milestones
-| Milestone | Owner | Deliverable |
+## 3. 里程碑
+| 里程碑 | 负责人 | 交付物 |
 |---|---|---|
-| M1 - Maven skeleton | Student 4 | parent pom + shared/server/client, build passing |
-| M2 - V1.4 data baseline | Student 4 (+ Student 2) | game-config 1.4, map 2.1 with digest, validation tests |
-| M3 - Local config | Student 4 (+ Student 1) | settings store, Player ID, tests |
-| M4 - Game logic core | Student 2 | movement, combat, resources, victory, commander rules |
-| M5 - UI rendering | Student 1 | JavaFX window, isometric map, menus |
-| M6 - Networking | Student 3 | rooms, sync, reconnect, ECS deployment |
-| M7 - Integration | Student 4 | client + server + logic merged |
-| M8 - Test and stability | Student 4 | Test Report, 3-match evidence, 2-room/4-player run |
+| M1 — Maven 工程骨架 | Student 4 | 父 pom、shared/server/client，构建通过 |
+| M2 — V1.4 数据基线 | Student 4（Student 2 协作） | 配置1.4、地图2.1及摘要、校验测试 |
+| M3 — 本地配置 | Student 4（Student 1 协作） | 设置存储、玩家 ID、测试 |
+| M4 — 核心游戏逻辑 | Student 2 | 移动、战斗、资源、胜负与统帅规则 |
+| M5 — 界面渲染 | Student 1 | JavaFX 窗口、等距地图、菜单 |
+| M6 — 网络通信 | Student 3 | 房间、同步、重连、ECS 部署 |
+| M7 — 集成 | Student 4 | 客户端、服务端及逻辑合并 |
+| M8 — 测试与稳定性 | Student 4 | 测试报告、连续3局及双房间4玩家证据 |
 
-## 4. Integration plan
-1. Shared models and `ConfigLoader` are frozen first (Students 2/3 build on them).
-2. Game logic + UI, then networking + logic, then final integration and smoke test (Student 4).
-3. Every merge runs `mvn clean install`; failures are fixed before the next merge.
+## 4. 集成计划
+1. 先冻结 Shared 公共模型与 ConfigLoader，供 Student 2、3 使用。
+2. 先集成游戏逻辑与界面，再集成网络与逻辑，最后由 Student 4 完成整体集成及冒烟测试。
+3. 每次合并执行 `mvn clean install`，失败问题在下一次合并前修复。
 
-## 5. Risks
-| Risk | Impact | Mitigation |
+## 5. 风险
+| 风险 | 影响 | 应对措施 |
 |---|---|---|
-| Different public model definitions in Shared | High | single agreement document, one owner per model, review before merge |
-| Balance or rule drift from SRS V1.4 | High | `BalanceBaselineV14Test` checks every SRS 7.3 number; changes only via SRS 8.5 change control |
-| Network latency / desync | High | authoritative server, snapshots, timestamps |
-| Encoding and line-ending differences | Low | UTF-8; map digest computed on canonical JSON |
-| Merge conflicts | Medium | feature branches and pull requests (`feature/persistence` for this work) |
+| Shared 公共模型定义不一致 | 高 | 统一约定文档，每个模型有唯一负责人，合并前评审 |
+| 平衡参数或规则偏离 SRS V1.4 | 高 | BalanceBaselineV14Test 检查 SRS 7.3 全部数值；修改遵循 SRS 8.5 变更管理 |
+| 网络延迟／状态不同步 | 高 | 服务端权威状态、快照、时间戳 |
+| 编码及换行符差异 | 低 | UTF-8，基于规范化 JSON 计算地图摘要 |
+| 合并冲突 | 中 | 使用功能分支及 Pull Request（Student 4 的分支为 feature/persistence） |
 
-## 6. Submission checklist
-- [ ] `mvn clean install` passes (attach the real build log)
-- [ ] HLD, DD, Project Plan, Test Report complete and free of V1.2 content
-- [ ] Source package without `.git`, `target/`, IDE caches
-- [ ] Meeting photos and course package naming per course requirements
-- [ ] Upload to the course platform
+## 6. 提交检查清单
+- [ ] `mvn clean install` 通过，并附真实构建日志。
+- [ ] 概要设计、详细设计、项目计划、测试报告齐全，清理 V1.2 过时内容。
+- [ ] 源码包不包含 .git、target 或 IDE 缓存。
+- [ ] 按课程要求提供会议照片及规范命名的课程材料。
+- [ ] 上传至课程平台。

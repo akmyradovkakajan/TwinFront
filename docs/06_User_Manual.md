@@ -1,111 +1,110 @@
-# Lords Of Kings (TwinFront) - User Manual, V1.4
+# Lords Of Kings（TwinFront）用户手册 — V1.4
 
-## 1. Introduction
-Lords Of Kings is a two-player online real-time strategy game inspired by the 1453 Ottoman-Byzantine conflict. Two players
-join the same room with a 6-digit Room ID, each chooses OTTOMAN or BYZANTINE (both players may choose the **same or different**
-factions), and play on a fixed **160x160** isometric map. A match lasts at most **30 minutes**.
+> Student 4 原文的中文译版，描述 V1.4 目标功能。未完成的界面、联网及驻守等功能须在团队集成后验证；游戏界面和按钮文字仍使用英文。
 
-## 2. System requirements
-- OS: Windows 10/11 (client); Windows or Linux (server). Java 21. Maven (to build). TCP connection to the game server (Huawei Cloud ECS for online play).
+## 1. 简介
+Lords Of Kings 是一款以1453年奥斯曼与拜占庭冲突为灵感的双人在线即时战略游戏。玩家通过6位数字房间号加入同一房间，各自选择 OTTOMAN 或 BYZANTINE，允许相同或不同阵营，在固定160×160等距地图中对战。一局最多30分钟。
 
-## 3. Build and run
-```
+## 2. 系统要求
+- 客户端：Windows 10/11；服务端：Windows 或 Linux。
+- Java 21；构建需 Maven；客户端能通过 TCP 连接游戏服务器（在线部署使用华为云 ECS）。
+
+## 3. 构建与运行
+```powershell
 mvn clean install
-java -jar server/target/twinfront-server-1.0.0-SNAPSHOT.jar      # server
-mvn -pl client javafx:run                                         # client (after the JavaFX UI is merged)
+java -jar server/target/twinfront-server-1.0.0-SNAPSHOT.jar
+mvn -pl client javafx:run
 ```
-Server host and port are set in the client settings (section 13).
 
-## 4. Main menu
-Create Room, Join Room, Settings, Exit. The connection status is always visible.
+第一条构建工程，第二条启动服务端，第三条在 JavaFX 界面合并后启动客户端。服务端地址及端口在客户端设置中配置（见第13节）。
 
-## 5. Create and join a room
-1. The Host clicks **Create Room**. The server returns a unique **6-digit numeric Room ID** (the first digit is never 0).
-2. The Host shares the Room ID. The guest enters it and clicks **Join**.
-3. A room holds exactly 2 players. A third player is rejected with `ROOM_FULL`; a wrong, non-numeric or leading-zero ID is rejected.
+## 4. 主菜单
+Create Room（创建房间）、Join Room（加入房间）、Settings（设置）、Exit（退出）。连接状态始终可见。
 
-## 6. Faction selection and Ready
-- Each player independently picks OTTOMAN or BYZANTINE. **The same faction is allowed.**
-- Each player presses Ready after choosing a legal faction.
-- The room becomes READY when: 2 players + both chose a legal faction + both are Ready.
-- Changing the faction or cancelling Ready returns the room to WAITING.
-- Only the Host can start the match (READY required). Factions are locked at the start.
-- With the same faction, enemy and friendly objects are told apart by the player (colored ring/flag), not by faction.
+## 5. 创建与加入房间
+1. 房主点击 Create Room，服务端返回唯一6位数字房间号，首位不得为0。
+2. 房主共享房间号，访客输入并点击 Join。
+3. 每房间恰好容纳两名玩家；第三名玩家收到 ROOM_FULL；错误、不全为数字或首位为0的房间号被拒绝。
 
-## 7. Controls
-- Left click: select own unit or building; drag: box-select own units; click empty ground: clear selection.
-- Right click ground: move; right click an enemy: attack; right click a resource node: the selected Worker gathers.
-- Build: choose a building button, then left click a legal tile (green = legal, red = illegal).
-- Train: Keep trains **Worker only**; Barracks trains Swordsman and (Byzantine) Archer; Stable trains (Ottoman) HorseArcher; SiegeWorkshop trains Artillery.
-- Commander: right click your own Keep with the commander selected to **garrison**; select the Keep and use the exit button to leave manually.
-- Camera: arrow keys / WASD pan; Q/E rotate 90 degrees; mouse wheel zoom 0.75x-1.50x.
-- ESC: local menu (does not pause the match). Surrender needs a second confirmation. X: stop the selected unit.
+## 6. 阵营选择与准备
+- 玩家独立选择 OTTOMAN 或 BYZANTINE，允许选择同一阵营。
+- 选择合法阵营后点击 Ready。
+- 两名玩家均选定合法阵营且均已准备，房间进入 READY。
+- 改变阵营或取消准备使房间返回 WAITING。
+- 仅房主在 READY 状态下可开始比赛，开局后阵营锁定。
+- 同阵营时通过玩家标识（彩色选中圈／旗标）区分敌我，而非阵营。
 
-## 8. Resources and population
-- Resources: Wood, Stone, Food, Gold, Iron. Start: Wood 300, Stone 200, Food 300, Gold 200, Iron 200.
-- A Worker gathers up to 10 units every 5 seconds from a node next to it; nodes run out.
-- Population limit: **200 per player**; every unit (including the commander) uses 1. Each building has a training queue of at most **5** items.
-- The HUD shows population and the remaining match time (30:00 to 00:00).
+## 7. 操作方式
+- 左键选择己方单位或建筑；拖动框选己方单位；点击空地取消选择。
+- 右键空地移动；右键敌人攻击；选中 Worker 后右键资源节点采集。
+- 建造：选择建筑按钮，左键点击合法网格（绿为合法、红为非法）。
+- 训练：Keep 仅训练 Worker；Barracks 训练 Swordsman 及拜占庭 Archer；Stable 训练奥斯曼 HorseArcher；SiegeWorkshop 训练 Artillery。
+- 统帅：选中统帅后右键己方 Keep 进行驻守；选中 Keep 并使用出城按钮手动退出。
+- 镜头：方向键／WASD 平移，Q/E 旋转90度，滚轮缩放0.75—1.50倍。
+- ESC 打开本地菜单，不暂停比赛；认输须二次确认；X 停止选中单位的任务。
 
-## 9. Units (SRS V1.4 section 7.3)
-| Unit | Cost | HP | Attack | Range | Cooldown | Speed | Training | Trained at |
-|---|---|---|---|---|---|---|---|---|
-| Worker | Food 50 | 60 | - | - | - | 2 | 6 s | Keep |
-| Swordsman | Food 50 | 150 | 20 | 1 | 1 s | 2 | 8 s | Barracks |
-| Archer (Byzantine) | Wood 30, Food 60 | 90 | 15 | 5 | 1.5 s | 2 | 10 s | Barracks |
-| HorseArcher (Ottoman) | Wood 30, Food 65, Gold 20 | 120 | 15 | 5 | 1.5 s | 3 | 10 s | Stable |
-| Artillery | Wood 100, Iron 60, Gold 40 | 180 | 60 | 8 | 4 s | 1 | 18 s | SiegeWorkshop |
-| Sultan / Emperor | free, **not trainable** | 300 | 30 | 1 | 1 s | 2 | - | created at match start |
+## 8. 资源与人口
+- 资源：Wood 木材、Stone 石材、Food 食物、Gold 黄金、Iron 铁矿。初始数量分别为300、200、300、200、200。
+- Worker 在节点相邻格每5秒最多采集10点；节点库存有限。
+- 每玩家人口上限200，每单位含统帅占1人口，每座训练建筑队列最多5项。
+- HUD 显示人口、预约与剩余时间（30:00—00:00）。
 
-Commander rules: one per player, created at the start (also in same-faction matches), **cannot be trained or revived**, its death does
-not lose the match. It can garrison in your Keep (then it is invisible and passive). When an enemy comes within **6 cells** of the Keep
-it leaves the Keep and fights.
+## 9. 单位（SRS V1.4 第7.3节）
+| 单位 | 费用 | HP | 攻击 | 射程 | 冷却 | 移速 | 训练时间 | 训练来源 |
+|---|---|---:|---:|---:|---|---:|---|---|
+| Worker | Food 50 | 60 | — | — | — | 2 | 6秒 | Keep |
+| Swordsman | Food 50 | 150 | 20 | 1 | 1秒 | 2 | 8秒 | Barracks |
+| Archer（拜占庭） | Wood 30、Food 60 | 90 | 15 | 5 | 1.5秒 | 2 | 10秒 | Barracks |
+| HorseArcher（奥斯曼） | Wood 30、Food 65、Gold 20 | 120 | 15 | 5 | 1.5秒 | 3 | 10秒 | Stable |
+| Artillery | Wood 100、Iron 60、Gold 40 | 180 | 60 | 8 | 4秒 | 1 | 18秒 | SiegeWorkshop |
+| Sultan／Emperor | 免费，不可训练 | 300 | 30 | 1 | 1秒 | 2 | — | 开局生成 |
 
-## 10. Buildings
-| Building | Cost | HP | Size | Build time | Notes |
-|---|---|---|---|---|---|
-| Keep | free | 2000 | 3x3 | - | 1 per player, cannot be rebuilt; destroyed = defeat; trains Worker only |
-| Barracks | Wood 150, Stone 100 | 800 | 2x2 | 10 s | max 2 |
-| Wall | Wood 20, Stone 10 | 500 | 1x1 | 3 s | |
-| Tower | Wood 100, Stone 100 | 700 | 1x1 | 8 s | max 4; attack 25, range 6, cooldown 1.5 s |
-| Stable | Wood 100, Stone 60 | 700 | 2x2 | 8 s | max 2; Ottoman HorseArcher |
-| SiegeWorkshop | Wood 140, Stone 80, Iron 40 | 900 | 2x2 | 12 s | max 2; Artillery |
-| Mosque / Church | Wood 80, Stone 80 | 700 | 2x2 | 8 s | P1, themed building, no bonus |
-| Blacksmith | Wood 60, Stone 40, Iron 20 | 600 | 2x2 | 8 s | P1, no upgrades in this version |
-| Marketplace | Wood 80, Stone 40 | 600 | 2x2 | 8 s | P1, no trading in this version |
-| ResidentialHouse | Wood 40, Stone 20 | 400 | 1x1 | 5 s | P1, population limit stays 200 |
-| Gate | Wood 40, Stone 20 | 600 | 1x1 | 6 s | P2 |
+每玩家唯一统帅，开局免费生成（同阵营亦然），禁止训练或复活；死亡不单独判负。可在己方 Keep 驻守，驻守时不可见且不作战。敌人进入距 Keep 6格警戒范围时出城迎敌。
 
-## 11. Victory and defeat
-- Win by destroying the enemy Keep; lose by losing your Keep, surrendering, or being disconnected for more than 30 seconds.
-- Commander death does **not** lose the match.
-- Draws: both Keeps destroyed in the same tick, both players timing out or surrendering in the same tick, a surrender and a
-  disconnect timeout in the same tick (`DRAW_MIXED_FORFEIT`), or the **30-minute / 36,000-tick** limit.
+## 10. 建筑
+| 建筑 | 费用 | HP | 占地 | 建造时间 | 备注 |
+|---|---|---:|---|---|---|
+| Keep | 免费 | 2000 | 3×3 | — | 每方1座、不可重建；毁灭触发胜负；仅训练 Worker |
+| Barracks | Wood 150、Stone 100 | 800 | 2×2 | 10秒 | 最多2座 |
+| Wall | Wood 20、Stone 10 | 500 | 1×1 | 3秒 | |
+| Tower | Wood 100、Stone 100 | 700 | 1×1 | 8秒 | 最多4座；攻击25，射程6，冷却1.5秒 |
+| Stable | Wood 100、Stone 60 | 700 | 2×2 | 8秒 | 最多2座；奥斯曼 HorseArcher |
+| SiegeWorkshop | Wood 140、Stone 80、Iron 40 | 900 | 2×2 | 12秒 | 最多2座；Artillery |
+| Mosque／Church | Wood 80、Stone 80 | 700 | 2×2 | 8秒 | P1；主题建筑，无额外加成 |
+| Blacksmith | Wood 60、Stone 40、Iron 20 | 600 | 2×2 | 8秒 | P1；本版本无升级 |
+| Marketplace | Wood 80、Stone 40 | 600 | 2×2 | 8秒 | P1；本版本无交易 |
+| ResidentialHouse | Wood 40、Stone 20 | 400 | 1×1 | 5秒 | P1；人口上限仍为200 |
+| Gate | Wood 40、Stone 20 | 600 | 1×1 | 6秒 | P2 |
 
-## 12. Disconnect and reconnect
-- After an unexpected disconnect your slot is kept for **30 seconds** and the match continues. Reconnect with the session token (valid only in the running client; it is never saved to disk).
-- An active surrender loses immediately.
+## 11. 胜负
+- 摧毁对方 Keep 获胜；己方 Keep 被摧毁、认输或断线超时30秒判负。
+- 统帅死亡不单独导致失败。
+- 平局：同 Tick 双主城毁灭、双认输、双超时、一方认输与另一方30秒断线超时同时发生（DRAW_MIXED_FORFEIT），或达到30分钟／36000 Tick 上限。
 
-## 13. Local settings
-The client stores its settings in `%USERPROFILE%\.twinfront\settings.json` (created on first start):
+## 12. 断线与重连
+- 意外断线后保留槽位30秒，比赛继续。使用会话令牌重连；令牌仅存在运行中的客户端内存，不写入磁盘。
+- 主动认输按服务端 Tick 的胜负判定规则处理（原文所述立即判负须与同 Tick 平局规则一并理解）。
 
-| Field | Meaning |
+## 13. 本地设置
+首次启动客户端生成 `%USERPROFILE%\.twinfront\settings.json`。
+
+| 字段 | 含义 |
 |---|---|
-| `playerId` | UUID created on first start; identifies you, it is not a password |
-| `displayName` | name shown to the other player (1-20 characters) |
-| `serverHost`, `serverPort` | game server address and TCP port |
-| `masterVolume` | 0-100 |
-| `soundEnabled` | true / false |
-| `windowMode` | `windowed`, `fullscreen` or `borderless` |
+| playerId | 首次生成的 UUID，用于标识玩家，不是密码 |
+| displayName | 向对方显示的名称（1—20字符） |
+| serverHost、serverPort | 游戏服务器地址及 TCP 端口 |
+| masterVolume | 0—100 |
+| soundEnabled | true／false |
+| windowMode | windowed、fullscreen 或 borderless |
 
-Deleting the file creates a new one with a **new** Player ID. A corrupted file is kept as `settings.json.corrupt` and replaced; illegal values fall back to defaults.
+删除文件后会生成含新玩家 ID 的设置文件。损坏文件保留为 settings.json.corrupt 并重建；非法值恢复默认值。
 
-## 14. Configuration files
-`shared/src/main/resources/config/game-config.json` (version 1.4), `maps/default.json` (version 2.1) and `maps/default.sha256`.
+## 14. 配置文件
+`shared/src/main/resources/config/game-config.json`（版本1.4）、`maps/default.json`（版本2.1）及 `maps/default.sha256`。
 
-## 15. Troubleshooting
-- Connection failed: check `serverHost` / `serverPort` in the settings and the firewall / security group.
-- Room not found: the Room ID has exactly 6 digits and does not start with 0.
-- `ROOM_FULL`: the room already has 2 players.
-- Cannot Ready: choose a faction first.
-- Version mismatch: client and server must use the same config version (1.4) and map version (2.1).
+## 15. 常见问题
+- 连接失败：检查设置中的 serverHost／serverPort、 防火墙与安全组。
+- 找不到房间：核对6位数字房间号，首位不能为0。
+- ROOM_FULL：房间已有两名玩家。
+- 无法准备：先选择阵营。
+- 版本不一致：客户端与服务端必须使用相同配置版本1.4及地图版本2.1。

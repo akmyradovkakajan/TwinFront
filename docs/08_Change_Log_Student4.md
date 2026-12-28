@@ -1,21 +1,23 @@
-# Student 4 - change log for the review (SRS V1.4 baseline)
+# Student 4 评审修改记录（SRS V1.4 基线）
 
-| Review item | What was done | Where |
+| 评审项目 | 已完成修改（按原记录） | 对应文件 |
 |---|---|---|
-| 1. V1.4 data configuration | `version` 1.4; `victory.maxMatchMinutes` 30 (36,000 ticks); HorseArcher Wood 30/Food 65/Gold 20, 10 s; Artillery Wood 100/Iron 60/Gold 40, 18 s; Stable, SiegeWorkshop, Mosque/Church, Blacksmith, Marketplace, ResidentialHouse costs; every other unit/building number compared with SRS 7.3 (unchanged); candidate (`provisional`) flags cleared | `game-config.json`, `BalanceBaselineV14Test` |
-| 2. Commanders | Sultan/Emperor: free at start, `trainable=false`, no training building, time or cost; Keep trains only Worker; no building may train a commander; old Keep-training logic and tests removed; garrison and 6-cell auto-exit settings kept | `game-config.json`, `UnitConfig.trainable`, `ConfigLoader`, tests |
-| 3. Shared interfaces | agreement draft with conventions, missing models, RESUME_BUILD and DRAW_MIXED_FORFEIT; questions for Students 2 and 3 | `docs/07_Shared_Interface_Agreement.md` |
-| 4. Local settings / Player ID | JSON settings (7 fields), UUID on first start, persistence across restarts, regeneration after deletion, safe handling of missing/corrupt/illegal content, reconnect token memory-only, `SettingsRepository` interface for Student 1 | `client/.../settings`, `LocalSettingsStoreTest` (26 tests) |
-| 5. Config and map validation | all checks listed in the review; "at least 20 resource nodes" removed; map version 2.1 and canonical SHA-256 digest | `ConfigLoader`, `ConfigNegativeTest` (68), `MapValidationTest` (57), `MapDigestTest` (9) |
-| 6. Documents | README, Project Plan, Test Report, User Manual rewritten for V1.4 (no 64x64, 45 min, forced different factions, Keep-trained commander, old costs or coordinates) | `README.md`, `docs/04`-`06` |
-| 7. Delivery | source package without `.git`, `target`, IDE files; real `mvn clean install` result still to be attached | see Test Report section 2.1 |
+| 1. V1.4 数据配置 | version 为1.4；victory.maxMatchMinutes 为30（36000 Tick）；HorseArcher 费用 Wood 30／Food 65／Gold 20、10秒；Artillery 费用 Wood 100／Iron 60／Gold 40、18秒；调整 Stable、SiegeWorkshop、Mosque/Church、Blacksmith、Marketplace、ResidentialHouse 费用；其他单位及建筑数值与 SRS 7.3 核对无变化；清除 provisional 候选标记 | game-config.json、BalanceBaselineV14Test |
+| 2. 统帅 | Sultan/Emperor 开局免费生成，trainable=false，无训练建筑、时间及费用；Keep 仅训练 Worker，任何建筑均不得训练统帅；移除旧 Keep 训练统帅逻辑及测试；保留驻守与6格自动出城配置 | game-config.json、UnitConfig.trainable、ConfigLoader、测试 |
+| 3. 公共接口 | 编写接口草案：约定、待定义模型、RESUME_BUILD、DRAW_MIXED_FORFEIT，以及交给 Student 2、3 的问题 | docs/07_Shared_Interface_Agreement.md |
+| 4. 本地设置及玩家 ID | JSON 设置7个字段；首次生成 UUID、重启保留、删除后重建；安全处理缺失、损坏及非法内容；重连令牌仅保存在内存；为 Student 1 提供 SettingsRepository 接口 | client/.../settings、LocalSettingsStoreTest（26项） |
+| 5. 配置与地图校验 | 实现评审列出的各项检查；去掉「至少20个资源节点」限制；地图2.1及规范化 SHA-256 摘要 | ConfigLoader、ConfigNegativeTest（68项）、MapValidationTest（57项）、MapDigestTest（9项） |
+| 6. 文档 | README、项目计划、测试报告及用户手册按 V1.4 重写；不再采用64×64、45分钟、强制不同阵营、Keep 训练统帅、旧费用或坐标 | README.md、docs/04—06 |
+| 7. 交付 | 源码包不含 .git、target 或 IDE 文件；原记录要求附上真实 mvn clean install 结果 | 测试报告2.1节 |
 
-## Still open (not decided by Student 4)
-- Student 2: commander start cells (proposal slot 1 (19,19), slot 2 (140,140)); entity ID type; surrender/timeout tie-break order.
-- Students 2 and 3: owner of `GameCommand`, `GameSnapshot`, `GameEvent`, `Outcome`.
-- Student 1: JavaFX code migration and run configuration, window mode names.
+## 当时尚未确定的事项（Student 4 未单独决定）
+- Student 2：统帅出生格（建议槽位1 (19,19)、槽位2 (140,140)）、实体 ID 类型、认输与断线超时的顺序。
+- Student 2 与 Student 3：GameCommand、GameSnapshot、GameEvent、Outcome 的负责人。
+- Student 1：JavaFX 代码迁移及运行配置、窗口模式名称。
 
-## Public-model changes other students must know
-- `UnitConfig.trainable` (new, default `true`).
-- `MapConfig.initialCommanders` (new, required: one per slot) and map `version` 2.1.
-- `ConfigLoader` is stricter: config version must be `1.4`; a few old values (population 50, 45 minutes, V1.2 costs) are now errors.
+## 其他成员需了解的公共模型变更
+- UnitConfig.trainable：新增，默认 true。
+- MapConfig.initialCommanders：新增且必填，每槽位一名；地图 version 为2.1。
+- ConfigLoader 更严格：配置版本必须为1.4；旧数值（例如人口50、45分钟、V1.2费用）将被判为非法。
+
+以上待确认事项为历史状态；最新 Student 2 实现与验证以 09、10 号文档为准。

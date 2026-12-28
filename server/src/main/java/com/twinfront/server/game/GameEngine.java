@@ -50,7 +50,7 @@ public final class GameEngine {
     private static final class B extends Entity {
         final BuildingType type; final BuildingConfig cfg;
         int progress, cooldown; Long builder; boolean open;
-        final Deque<T> queue=new ArrayDeque<>();
+        final Deque<TrainingReservation> queue=new ArrayDeque<>();
         B(long id,PlayerData owner,GridCell p,BuildingType t,BuildingConfig cfg) {
             super(id,owner,p,cfg.hp);type=t;this.cfg=cfg;
         }
@@ -67,9 +67,14 @@ public final class GameEngine {
             return dx+dy;
         }
     }
-    private static final class T {
-        final UnitType type; int remaining;
-        T(UnitType type,int remaining){this.type=type;this.remaining=remaining;}
+    /** 已扣费但尚未出生的预约；队首倒计时归零后仍需等待合法出口。 */
+    private static final class TrainingReservation {
+        final UnitType type;
+        final int populationCost;
+        int remaining;
+        TrainingReservation(UnitType type,int remaining,int populationCost){
+            this.type=type;this.remaining=remaining;this.populationCost=populationCost;
+        }
     }
     private static final class R {
         final long id; final ResourceType type; final GridCell pos; final int initial;
@@ -177,6 +182,12 @@ public final class GameEngine {
         for(var u:cfg.units.values()){
             if(u==null)throw new IllegalArgumentException("Invalid unit configuration");
             validateCost(u.cost,keys);
+            // 每个单位占一人口；训练时间必须能够安全转换为正整数 Tick。
+            if(u.populationCost!=1 || u.hp<=0 || u.moveSpeed<0 || u.attack<0
+                    || u.attackRange<0 || u.attackCooldownMs<0
+                    || (u.trainable && (u.trainingTimeSeconds<=0
+                    || (long)u.trainingTimeSeconds*cfg.tickRate>Integer.MAX_VALUE)))
+                throw new IllegalArgumentException("Invalid unit attributes or training duration");
         }
         for(var b:cfg.buildings.values()){
             if(b==null)throw new IllegalArgumentException("Invalid building configuration");
@@ -217,8 +228,8 @@ public final class GameEngine {
     private void charge(PlayerData p,Map<String,Integer> cost) {
         for(var e:cost.entrySet())p.resources.compute(ResourceType.valueOf(e.getKey().toUpperCase(Locale.ROOT)),(k,v)->v-e.getValue());
     }
-    private int population(PlayerData p){return (int)units.values().stream().filter(u->u.owner==p).count();}
-    private int reserved(PlayerData p){return buildings.values().stream().filter(b->b.owner==p).mapToInt(b->b.queue.size()).sum();}
+    private int population(PlayerData p){return units.values().stream().filter(u->u.owner==p).mapToInt(u->u.cfg.populationCost).sum();}
+    private int reserved(PlayerData p){return buildings.values().stream().filter(b->b.owner==p).flatMap(b->b.queue.stream()).mapToInt(t->t.populationCost).sum();}
     private static boolean isCommander(UnitType t){return t==UnitType.SULTAN||t==UnitType.EMPEROR;}
     private int keepCount(PlayerData p){return (int)buildings.values().stream().filter(b->b.owner==p&&b.type==BuildingType.KEEP).count();}
     private boolean correctFaction(String faction,PlayerData p){return faction==null||faction.equals("BOTH")||faction.equals(p.spec.faction().name());}
@@ -338,14 +349,19 @@ public final class GameEngine {
         if(type!=null&&isCommander(type))return reject(COMMANDER_NOT_TRAINABLE,"Commander cannot be trained");
         if(type==null||uc(type)==null)return reject(BAD_REQUEST,"Unknown unit type");
         var cfg=uc(type);
+        if(!cfg.trainable)return reject(BAD_REQUEST,"Unit cannot be trained");
         if(!correctFaction(cfg.faction,b.owner)||!config.factions.get(b.owner.spec.faction().name()).units.contains(key(type)))
             return reject(INVALID_FACTION,"Unit not available to faction");
         if(!key(b.type).equals(cfg.trainingBuilding)||b.cfg.trains==null||!b.cfg.trains.contains(key(type)))
             return reject(BAD_REQUEST,"Wrong training building");
         if(b.queue.size()>=config.maxTrainingQueue)return reject(QUEUE_FULL,"Training queue full");
-        if(population(b.owner)+reserved(b.owner)>=config.maxPopulation)return reject(POPULATION_LIMIT,"Population cap reached");
+        if(population(b.owner)+reserved(b.owner)+cfg.populationCost>config.maxPopulation)return reject(POPULATION_LIMIT,"Population cap reached");
         String missing=shortage(b.owner,cfg.cost);if(!missing.isEmpty())return reject(INSUFFICIENT_RESOURCE,"Missing "+missing);
-        charge(b.owner,cfg.cost);b.queue.add(new T(type,cfg.trainingTimeSeconds*config.tickRate));return CommandResult.ok();
+        // 所有校验成功后一次扣费并入队；execute 同步保证并发命令不会超额预约。
+        var reservation=new TrainingReservation(type,Math.multiplyExact(cfg.trainingTimeSeconds,config.tickRate),cfg.populationCost);
+        charge(b.owner,cfg.cost);
+        b.queue.addLast(reservation);
+        return CommandResult.ok();
     }
     private CommandResult gate(B b,boolean open){
         if(b.type!=BuildingType.GATE)return reject(BAD_REQUEST,"Not a gate");
@@ -419,14 +435,19 @@ public final class GameEngine {
     }
     private void trainingTick(B b){
         if(!complete(b)||b.queue.isEmpty())return;
-        T t=b.queue.peek();
+        TrainingReservation t=b.queue.peekFirst();
         if(t.remaining>0)t.remaining--;
         if(t.remaining>0)return;
         // 按确定性顺序在建筑周边相邻格生成单位；若出口全部堵塞，则保留训练预约。
         Set<GridCell> perimeter=new TreeSet<>(Comparator.comparingInt(GridCell::y).thenComparingInt(GridCell::x));
         for(GridCell c:b.cells())for(GridCell n:Pathfinder.neighbors(c))if(b.distance(n)==1)perimeter.add(n);
-        GridCell pos=perimeter.stream().filter(p->passable(p,null)).findFirst().orElse(null);
-        if(pos!=null){U u=spawn(b.owner,t.type,pos);b.queue.remove();emit(GameEvent.Type.UNIT_TRAINED,u.id,b.owner.spec.playerId(),t.type.name());}
+        GridCell pos=perimeter.stream().filter(p->passable(p,null)&&!buildingAt.containsKey(p)).findFirst().orElse(null);
+        if(pos!=null){
+            // 预约只转换一次，禁止在开放城门等仍被建筑占用的格子出生。
+            U u=spawn(b.owner,t.type,pos);
+            b.queue.removeFirst();
+            emit(GameEvent.Type.UNIT_TRAINED,u.id,b.owner.spec.playerId(),t.type.name());
+        }
     }
     private void combatTick(){
         Map<Entity,Integer> damage=new LinkedHashMap<>();
@@ -451,6 +472,8 @@ public final class GameEngine {
             idle(u);units.remove(u.id);unitAt.remove(u.pos);emit(GameEvent.Type.UNIT_DIED,u.id,u.owner.spec.playerId(),u.type.name());
         }
         for(B b:new ArrayList<>(buildings.values()))if(b.hp==0){
+            // 建筑毁灭使所有未出生的预约失效，不返还训练费用。
+            b.queue.clear();
             buildings.remove(b.id);for(GridCell c:b.cells())buildingAt.remove(c,b);
             emit(GameEvent.Type.BUILDING_DESTROYED,b.id,b.owner.spec.playerId(),b.type.name());
         }
@@ -460,7 +483,7 @@ public final class GameEngine {
     private void finish(Set<String> losers,EndReason reason){
         String winner=losers.size()==1?players.keySet().stream().filter(id->!losers.contains(id)).findFirst().orElse(null):null;
         outcome=new Outcome(winner,reason,tick);
-        for(B b:buildings.values())b.queue.clear(); // release reservations, no refund
+        for(B b:buildings.values())b.queue.clear(); // 比赛结束释放预约，不退款。
         emit(GameEvent.Type.GAME_OVER,0,winner,reason.name());
     }
     private void victoryTick(){
@@ -495,7 +518,7 @@ public final class GameEngine {
                 (int)units.values().stream().filter(u->u.owner==p&&isCommander(u.type)).count(),
                 (int)buildings.values().stream().filter(b->b.owner==p).flatMap(b->b.queue.stream()).filter(t->isCommander(t.type)).count())).toList();
         List<Unit> us=units.values().stream().map(u->new Unit(u.id,u.owner.spec.playerId(),u.owner.spec.faction(),u.type,u.pos,u.hp,u.maxHp,u.cfg.attack,u.cfg.attackRange,u.cfg.moveSpeed,cooldown(u.cfg.attackCooldownMs),u.cooldown,u.state,u.facing,u.target,u.destination)).toList();
-        List<Building> bs=buildings.values().stream().map(b->new Building(b.id,b.owner.spec.playerId(),b.owner.spec.faction(),b.type,b.pos,b.topLeft(),b.cfg.footprintW,b.cfg.footprintH,b.hp,b.maxHp,b.progress,duration(b),complete(b),b.open,b.queue.stream().map(t->new Training(t.type,t.remaining,1)).toList())).toList();
+        List<Building> bs=buildings.values().stream().map(b->new Building(b.id,b.owner.spec.playerId(),b.owner.spec.faction(),b.type,b.pos,b.topLeft(),b.cfg.footprintW,b.cfg.footprintH,b.hp,b.maxHp,b.progress,duration(b),complete(b),b.open,b.queue.stream().map(t->new Training(t.type,t.remaining,t.populationCost)).toList())).toList();
         List<ResourceNode> rs=nodes.values().stream().map(r->new ResourceNode(r.id,r.type,r.pos,r.remaining,r.initial)).toList();
         return new GameSnapshot(gameId,mapId,mapVersion,mapHash,config.version,tick,outcome==null?Status.IN_GAME:Status.FINISHED,world.width(),world.height(),ps,us,bs,rs,outcome);
     }
