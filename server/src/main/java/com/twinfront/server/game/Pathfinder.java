@@ -4,31 +4,69 @@ import com.twinfront.shared.game.GridCell;
 import java.util.*;
 import java.util.function.Predicate;
 
-/** 四邻接确定性广度优先搜索，求等权最短路径，等效于等权 A*。 */
+/** 八邻接加权最短路径；攻击、采集及建筑相邻距离仍使用原有规则。 */
 public final class Pathfinder {
     private Pathfinder() {}
-    public static List<GridCell> neighbors(GridCell p) {
+    public static final double DIAGONAL_COST=Math.sqrt(2.0);
+    private static final int[] DX={0,1,0,-1,1,1,-1,-1}, DY={-1,0,1,0,-1,1,1,-1};
+    /** 四邻接仅用于建筑周边、资源相邻及既有地图合法性检查。 */
+    public static List<GridCell> neighbors(GridCell p){
         return List.of(new GridCell(p.x(),p.y()-1),new GridCell(p.x()+1,p.y()),
-                       new GridCell(p.x(),p.y()+1),new GridCell(p.x()-1,p.y()));
+                new GridCell(p.x(),p.y()+1),new GridCell(p.x()-1,p.y()));
     }
-    /** 路径不含起点但包含终点；已到达时返回空路径，不可达时返回 null。 */
-    public static List<GridCell> find(WorldMap map, GridCell start, Predicate<GridCell> goal,
-                                      Predicate<GridCell> passable) {
-        return search(map,start,goal,passable,null,null);
+    /** 八个候选移动邻格；是否合法须经过 canStep 检查。 */
+    public static List<GridCell> movementNeighbors(GridCell p){
+        var result=new ArrayList<GridCell>(8);
+        for(int i=0;i<8;i++)result.add(new GridCell(p.x()+DX[i],p.y()+DY[i]));
+        return result;
     }
-    /** 选择最近的合法可达群体目标格，距离相同时依次按 y、x 排序。 */
+    public static double stepCost(GridCell a,GridCell b){
+        return a.x()!=b.x()&&a.y()!=b.y()?DIAGONAL_COST:1.0;
+    }
+    public static double octile(GridCell a,GridCell b){
+        int dx=Math.abs(a.x()-b.x()),dy=Math.abs(a.y()-b.y());
+        return Math.max(dx,dy)+(DIAGONAL_COST-1)*Math.min(dx,dy);
+    }
+    /** 对角线必须同时满足两侧正交格可通行；规划与实际移动共用该条件。 */
+    public static boolean canStep(WorldMap map,GridCell a,GridCell b,Predicate<GridCell> passable){
+        if(!map.contains(a)||!map.walkable(b)||!passable.test(b))return false;
+        int dx=b.x()-a.x(),dy=b.y()-a.y();
+        if(Math.abs(dx)>1||Math.abs(dy)>1||(dx==0&&dy==0))return false;
+        if(dx!=0&&dy!=0){
+            GridCell x=map.coordinate(a.y()*map.width()+b.x());
+            GridCell y=map.coordinate(b.y()*map.width()+a.x());
+            return map.walkable(x)&&map.walkable(y)&&passable.test(x)&&passable.test(y);
+        }
+        return true;
+    }
+    private record Node(int index,double g,double f,long deviation){}
+    private static long deviation(GridCell start,GridCell end,GridCell p){
+        return Math.abs((long)(end.x()-start.x())*(p.y()-start.y())-(long)(end.y()-start.y())*(p.x()-start.x()));
+    }
+    /** 点目标采用八方向A*；多目标使用同一加权搜索的零启发式（Dijkstra）。 */
+    public static List<GridCell> to(WorldMap map,GridCell start,GridCell target,Predicate<GridCell> passable){
+        if(!map.contains(start)||!map.walkable(target))return null;
+        if(start.equals(target))return List.of();
+        if(!passable.test(target))return null;
+        return search(map,start,target::equals,passable,target,null,null,0);
+    }
+    public static List<GridCell> find(WorldMap map,GridCell start,Predicate<GridCell> goal,Predicate<GridCell> passable){
+        return search(map,start,goal,passable,null,null,null,0);
+    }
+    /** 按锚点曼哈顿半径、格索引分配目标；移动路径本身采用八方向加权距离。 */
     public static List<GridCell> closest(WorldMap map,GridCell start,GridCell target,
                                          Predicate<GridCell> passable,Predicate<GridCell> eligible){
-        if(!map.contains(target)||!map.contains(start))return null;
-        // 优先选择几何距离最近的合法可通行格，通常该格可达；
-        // 采用有界最短路径搜索，避免为每个群体成员遍历整张地图。
-        // 若最近候选格位于不连通区域，则回退至完整的广度优先搜索。
-        GridCell best=null;
+        return closest(map,start,target,passable,eligible,map.width()+map.height()-2);
+    }
+    /** 有界目标区；不能退化到远处原地或另一个区域并误报成功。 */
+    public static List<GridCell> closest(WorldMap map,GridCell start,GridCell target,
+                                         Predicate<GridCell> passable,Predicate<GridCell> eligible,int maxRadius){
+        if(!map.contains(target)||!map.contains(start)||maxRadius<0)return null;
         int w=map.width(),h=map.height();
-        for(int radius=0;radius<w+h-1&&best==null;radius++){
-            for(int y=Math.max(0,target.y()-radius);y<=Math.min(h-1,target.y()+radius)&&best==null;y++){
-                int dx=radius-Math.abs(y-target.y());
-                int left=target.x()-dx,right=target.x()+dx;
+        GridCell best=null;
+        for(int r=0;r<=Math.min(maxRadius,w+h-2)&&best==null;r++){
+            for(int y=Math.max(0,target.y()-r);y<=Math.min(h-1,target.y()+r)&&best==null;y++){
+                int dx=r-Math.abs(y-target.y()),left=target.x()-dx,right=target.x()+dx;
                 if(left>=0&&left<w){
                     GridCell p=map.coordinate(y*w+left);
                     if(map.walkable(p)&&passable.test(p)&&eligible.test(p))best=p;
@@ -39,46 +77,48 @@ public final class Pathfinder {
                 }
             }
         }
-        if(best!=null){
-            List<GridCell> direct=find(map,start,best::equals,passable);
-            if(direct!=null)return direct;
-        }
-        return search(map,start,null,passable,target,eligible);
+        if(best==null)return null;
+        var direct=to(map,start,best,passable);
+        if(direct!=null)return direct;
+        return search(map,start,null,passable,null,target,eligible,maxRadius);
     }
     private static List<GridCell> search(WorldMap map,GridCell start,Predicate<GridCell> goal,
-                                         Predicate<GridCell> passable,GridCell target,Predicate<GridCell> eligible){
+            Predicate<GridCell> passable,GridCell heuristicTarget,GridCell groupTarget,
+            Predicate<GridCell> eligible,int maxRadius){
         if(!map.contains(start))return null;
         int w=map.width(),h=map.height(),s=start.y()*w+start.x();
-        int[] prev=new int[w*h];Arrays.fill(prev,-1);prev[s]=s;
-        int[] q=new int[w*h];int head=0,tail=0;q[tail++]=s;
-        int best=-1,bestDist=Integer.MAX_VALUE;
-        while(head<tail){
-            int i=q[head++];GridCell p=map.coordinate(i);
-            if(goal!=null){
-                if(goal.test(p)){best=i;break;}
-            }else if(eligible.test(p)){
-                int d=p.distance(target);
-                if(d<bestDist||(d==bestDist&&i<best)){best=i;bestDist=d;}
-                if(d==0)break;
+        int[] prev=new int[w*h];double[] dist=new double[w*h];Arrays.fill(dist,Double.POSITIVE_INFINITY);
+        dist[s]=0;prev[s]=s;
+        var queue=new PriorityQueue<Node>(Comparator.comparingDouble(Node::f)
+                .thenComparing(Comparator.comparingDouble(Node::g).reversed())
+                .thenComparingLong(Node::deviation).thenComparingInt(Node::index));
+        queue.add(new Node(s,0,heuristicTarget==null?0:octile(start,heuristicTarget),0));
+        int best=-1,bestRadius=Integer.MAX_VALUE;
+        while(!queue.isEmpty()){
+            Node node=queue.remove();int i=node.index();
+            if(node.g()!=dist[i])continue;
+            GridCell p=map.coordinate(i);
+            if(goal!=null&&goal.test(p)){best=i;break;}
+            if(groupTarget!=null&&eligible.test(p)&&map.walkable(p)&&passable.test(p)){
+                int r=p.distance(groupTarget);
+                if(r<=maxRadius&&(r<bestRadius||r==bestRadius&&i<best)){best=i;bestRadius=r;}
+                if(r==0)break;
             }
-            int x=p.x(),y=p.y();
-            // 按北、东、南、西顺序搜索，复用不可变地图坐标，避免逐边分配对象。
-            for(int d=0;d<4;d++){
-                int j=switch(d){
-                    case 0 -> y>0?i-w:-1;
-                    case 1 -> x<w-1?i+1:-1;
-                    case 2 -> y<h-1?i+w:-1;
-                    default -> x>0?i-1:-1;
-                };
-                if(j<0||prev[j]!=-1)continue;
-                GridCell n=map.coordinate(j);
-                if(!map.walkable(n)||!passable.test(n))continue;
-                prev[j]=i;q[tail++]=j;
+            for(int d=0;d<8;d++){
+                int x=p.x()+DX[d],y=p.y()+DY[d];
+                if(x<0||x>=w||y<0||y>=h)continue;
+                int j=y*w+x;GridCell next=map.coordinate(j);
+                double g=node.g()+(d<4?1:DIAGONAL_COST);
+                if(g+1e-10>=dist[j]||!canStep(map,p,next,passable))continue;
+                dist[j]=g;prev[j]=i;
+                queue.add(new Node(j,g,g+(heuristicTarget==null?0:octile(next,heuristicTarget)),
+                        heuristicTarget==null?0:deviation(start,heuristicTarget,next)));
             }
         }
         if(best<0)return null;
-        List<GridCell> path=new ArrayList<>();
+        var path=new ArrayList<GridCell>();
         for(int i=best;i!=s;i=prev[i])path.add(map.coordinate(i));
-        Collections.reverse(path);return path;
+        Collections.reverse(path);
+        return path;
     }
 }

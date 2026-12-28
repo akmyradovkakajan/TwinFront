@@ -39,10 +39,11 @@ public final class GameEngine {
     private static final class U extends Entity {
         final UnitType type; final UnitConfig cfg;
         UnitState state=UnitState.IDLE; Facing facing=Facing.SOUTH;
-        Long target; GridCell destination;
+        Long target; GridCell destination, groupAnchor;
         final Deque<GridCell> path=new ArrayDeque<>();
-        int moveCredit, gatherTicks, cooldown;
-        long retryPathAt;
+        double moveCredit;
+        int gatherTicks, cooldown, groupRadius;
+        long retryPathAt, blockedSince;
         U(long id,PlayerData owner,GridCell p,UnitType t,UnitConfig cfg) {
             super(id,owner,p,cfg.hp);type=t;this.cfg=cfg;
         }
@@ -189,8 +190,13 @@ public final class GameEngine {
                     || (long)u.trainingTimeSeconds*cfg.tickRate>Integer.MAX_VALUE)))
                 throw new IllegalArgumentException("Invalid unit attributes or training duration");
         }
-        for(var b:cfg.buildings.values()){
-            if(b==null)throw new IllegalArgumentException("Invalid building configuration");
+        for(var entry:cfg.buildings.entrySet()){
+            var b=entry.getValue();
+            if(b==null||b.hp<=0||b.footprintW<=0||b.footprintW>160||b.footprintH<=0||b.footprintH>160
+                    ||b.maxPerPlayer< -1||b.buildTimeSeconds<0
+                    ||(!"keep".equals(entry.getKey())&&b.buildTimeSeconds==0)
+                    ||(long)b.buildTimeSeconds*cfg.tickRate>Integer.MAX_VALUE)
+                throw new IllegalArgumentException("Invalid building attributes or construction duration");
             validateCost(b.cost,keys);
         }
     }
@@ -217,6 +223,23 @@ public final class GameEngine {
         B b=buildingAt.get(p); if(b!=null && !(b.type==BuildingType.GATE&&b.open&&complete(b)))return false;
         U u=unitAt.get(p);return u==null||u==self;
     }
+    private boolean canStep(U u,GridCell next){
+        return Pathfinder.canStep(world,u.pos,next,p->passable(p,u));
+    }
+    /** 四方向资源映射：比较位移绝对值，45度时X轴优先；面对同格时保留原方向。 */
+    private void face(U u,GridCell p){
+        int dx=p.x()-u.pos.x(),dy=p.y()-u.pos.y();
+        if(dx==0&&dy==0)return;
+        u.facing=Math.abs(dx)>=Math.abs(dy)?(dx>0?Facing.EAST:Facing.WEST):(dy>0?Facing.SOUTH:Facing.NORTH);
+    }
+    private void faceTarget(U u,Entity e){
+        if(e instanceof B b){
+            // 面向建筑占地范围中离自身最近的点，而非固定左上角。
+            var p=b.topLeft();
+            face(u,new GridCell(Math.clamp(u.pos.x(),p.x(),p.x()+b.cfg.footprintW-1),
+                    Math.clamp(u.pos.y(),p.y(),p.y()+b.cfg.footprintH-1)));
+        }else face(u,e.pos);
+    }
     private String shortage(PlayerData p,Map<String,Integer> cost) {
         List<String> missing=new ArrayList<>();
         for(ResourceType r:ResourceType.values()){
@@ -239,7 +262,7 @@ public final class GameEngine {
         if(u.state==UnitState.BUILDING && u.target!=null){
             B b=buildings.get(u.target);if(b!=null&&Objects.equals(b.builder,u.id))b.builder=null;
         }
-        u.state=UnitState.IDLE;u.path.clear();u.target=null;u.destination=null;u.moveCredit=0;u.gatherTicks=0;u.retryPathAt=0;
+        u.state=UnitState.IDLE;u.path.clear();u.target=null;u.destination=null;u.groupAnchor=null;u.groupRadius=0;u.blockedSince=0;u.moveCredit=0;u.gatherTicks=0;u.retryPathAt=0;
     }
     private void order(U u,UnitState state,Long target,GridCell goal,List<GridCell> path){
         idle(u);u.state=state;u.target=target;u.destination=goal;u.path.addAll(path);
@@ -279,27 +302,55 @@ public final class GameEngine {
     private CommandResult move(U u,GridCell p){
         if(!world.contains(p))return reject(INVALID_POSITION,"Destination outside map");
         if(!passable(p,u))return reject(INVALID_POSITION,"Destination blocked");
-        List<GridCell> path=find(u,p::equals);if(path==null)return reject(NO_PATH,"No path to destination");
+        // 单体移动也遵守群体目标预留，避免两个任务争用同一目的格。
+        if(destinationReserved(p,u))return reject(INVALID_POSITION,"Destination reserved");
+        List<GridCell> path=Pathfinder.to(world,u.pos,p,c->passable(c,u));
+        if(path==null)return reject(NO_PATH,"No path to destination");
         order(u,UnitState.MOVING,null,p,path);if(path.isEmpty())idle(u);return CommandResult.ok();
+    }
+    private boolean destinationReserved(GridCell p,U self){
+        return units.values().stream().anyMatch(other->other!=self&&other.state==UnitState.MOVING&&p.equals(other.destination));
     }
     /** 群体移动按稳定 ID 顺序独立处理，为单位分配不同的最近可达空闲目标格。 */
     public synchronized Map<Long,CommandResult> moveGroup(String playerId,Collection<Long> ids,GridCell target){
         Map<Long,CommandResult> results=new LinkedHashMap<>();
         if(ids==null)return Collections.emptyMap();
-        for(Long id:ids.stream().filter(Objects::nonNull).distinct().sorted().toList()){
+        var sorted=ids.stream().filter(Objects::nonNull).distinct().sorted().toList();
+        // 网络层校验请求格式；引擎同时防止超出 SRS 单条命令的 200 个不同 ID。
+        if(sorted.size()>200){
+            for(Long id:sorted)results.put(id,reject(BAD_REQUEST,"Group exceeds 200 units"));
+            return Collections.unmodifiableMap(results);
+        }
+        // 规划阶段允许经过同一批合法成员当前所在格（这些单位将移动）。
+        // 实际每一步仍必须通过 passable 检查，不能穿过任何占位。
+        Set<U> selected=new HashSet<>();
+        for(Long id:sorted){U member=units.get(id);if(member!=null&&member.owner==players.get(playerId))selected.add(member);}
+        // 目标区域随有效成员数扩大，区域外可达格不作为命令成功的依据。
+        int targetRadius=Math.max(4,(int)Math.ceil(Math.sqrt(selected.size()))+2);
+        for(Long id:sorted){
             U u=units.get(id);
             CommandResult err=outcome!=null?reject(MATCH_ENDED,"Match finished"):ownerError(u,players.get(playerId));
             if(err!=null){results.put(id,err);continue;}
             if(!world.contains(target)){results.put(id,reject(INVALID_POSITION,"Destination outside map"));continue;}
             Set<GridCell> reservedGoals=new HashSet<>();
             for(U other:units.values())if(other!=u&&other.state==UnitState.MOVING&&other.destination!=null)reservedGoals.add(other.destination);
-            List<GridCell> path=Pathfinder.closest(world,u.pos,target,p->passable(p,u),p->!reservedGoals.contains(p));
-            if(path==null){results.put(id,reject(NO_PATH,"No reachable group destination"));continue;}
+            List<GridCell> path=Pathfinder.closest(world,u.pos,target,p->{
+                if(passable(p,u))return true;
+                B b=buildingAt.get(p);
+                return world.walkable(p)&&(b==null||b.type==BuildingType.GATE&&b.open&&complete(b))
+                        &&selected.contains(unitAt.get(p));
+            },p->passable(p,u)&&!reservedGoals.contains(p)
+                    &&(!p.equals(u.pos)||p.equals(target)),targetRadius);
+            if(path==null||path.isEmpty()&&!u.pos.equals(target)){results.put(id,reject(NO_PATH,"No reachable group destination"));continue;}
             GridCell goal=path.isEmpty()?u.pos:path.getLast();
             order(u,UnitState.MOVING,null,goal,path);
-            if(path.isEmpty())idle(u);
+            if(path.isEmpty())idle(u);else u.groupAnchor=target;
             results.put(id,CommandResult.ok());
         }
+        int radius=0;
+        for(U member:selected)if(results.get(member.id)!=null&&results.get(member.id).accepted())
+            radius=Math.max(radius,(member.destination==null?member.pos:member.destination).distance(target));
+        for(U member:selected)if(results.get(member.id)!=null&&results.get(member.id).accepted()&&target!=null&&target.equals(member.groupAnchor))member.groupRadius=radius+2;
         return Collections.unmodifiableMap(results);
     }
     private CommandResult gather(U u,long node){
@@ -321,6 +372,9 @@ public final class GameEngine {
         var cfg=bc(type);if(!correctFaction(cfg.faction,u.owner))return reject(INVALID_FACTION,"Building belongs to other faction");
         long count=buildings.values().stream().filter(b->b.owner==u.owner&&b.type==type).count();
         if(cfg.maxPerPlayer>=0&&count>=cfg.maxPerPlayer)return reject(INVALID_STATE,"Building limit reached");
+        // 在创建占地列表前确认完整矩形位于地图内，避免错误配置或坐标溢出。
+        if(p.x()>world.width()-cfg.footprintW||p.y()>world.height()-cfg.footprintH)
+            return reject(INVALID_POSITION,"Footprint outside map");
         B b=new B(lastId+1,u.owner,p,type,cfg);Set<GridCell> footprint=new HashSet<>(b.cells());
         for(GridCell cell:footprint){
             if(!world.contains(cell))return reject(INVALID_POSITION,"Footprint outside map");
@@ -374,7 +428,7 @@ public final class GameEngine {
         Entity e=entity(id);if(e==null||e.owner==u.owner)return reject(BAD_REQUEST,"Target must be a living enemy");
         List<GridCell> path=find(u,p->distance(p,e)<=u.cfg.attackRange);
         if(path==null)return reject(NO_PATH,"No route into range");
-        order(u,UnitState.ATTACKING,id,null,path);return CommandResult.ok();
+        order(u,UnitState.ATTACKING,id,null,path);faceTarget(u,e);return CommandResult.ok();
     }
 
     private Predicate<GridCell> goal(U u){
@@ -390,21 +444,48 @@ public final class GameEngine {
         if(u.state==UnitState.IDLE)return;
         Predicate<GridCell> goal=goal(u);if(goal==null){idle(u);return;}
         if(goal.test(u.pos)){u.path.clear();u.moveCredit=0;if(u.state==UnitState.MOVING)idle(u);return;}
-        if(u.path.isEmpty()||!passable(u.path.peek(),u)||!goal.test(u.path.peekLast())){
+        if(u.path.isEmpty()||!canStep(u,u.path.peek())||!goal.test(u.path.peekLast())){
             u.path.clear();
             if(tick<u.retryPathAt)return;
-            List<GridCell> path=find(u,goal);
-            if(path==null){u.moveCredit=0;u.retryPathAt=tick+10;return;} // no teleport; retry if a dynamic blocker clears
-            u.path.addAll(path);
+            List<GridCell> path=u.state==UnitState.MOVING
+                    ?Pathfinder.to(world,u.pos,u.destination,p->passable(p,u)):find(u,goal);
+            if(path==null){
+                // 群体目标在密集队形中可能被已到位成员完全围住。
+                // 先等待临时阻挡；持续5秒不可达时，重新选择靠近原群体锚点的独立可达格。
+                if(u.blockedSince==0)u.blockedSince=tick;
+                if(u.groupAnchor!=null&&tick-u.blockedSince>=100){
+                    var alternative=Pathfinder.closest(world,u.pos,u.groupAnchor,p->passable(p,u),
+                            p->!destinationReserved(p,u)&&!p.equals(u.pos),u.groupRadius);
+                    if(alternative!=null&&!alternative.isEmpty()
+                            &&alternative.getLast().distance(u.groupAnchor)<u.pos.distance(u.groupAnchor)){
+                        u.destination=alternative.isEmpty()?u.pos:alternative.getLast();
+                        u.blockedSince=0;u.retryPathAt=0;u.path.addAll(alternative);
+                        if(alternative.isEmpty())idle(u);
+                        return;
+                    }
+                }
+                if(u.groupAnchor!=null&&tick-u.blockedSince>=100&&alternativeStopAllowed(u)){
+                    idle(u);return;
+                }
+                u.moveCredit=0;u.retryPathAt=tick+10;return;
+            }
+            u.blockedSince=0;u.path.addAll(path);
         }
         u.moveCredit+=u.cfg.moveSpeed;
-        while(u.moveCredit>=config.tickRate&&!u.path.isEmpty()){
-            GridCell n=u.path.peek();if(!passable(n,u)){u.moveCredit=0;return;}
-            u.path.remove();u.moveCredit-=config.tickRate;
-            u.facing=n.x()>u.pos.x()?Facing.EAST:n.x()<u.pos.x()?Facing.WEST:n.y()>u.pos.y()?Facing.SOUTH:Facing.NORTH;
+        while(!u.path.isEmpty()){
+            GridCell n=u.path.peek();if(!canStep(u,n)){u.moveCredit=0;return;}
+            // 按实际世界距离消耗移动额度，斜向一步需√2倍额度，保留小数余量。
+            double cost=config.tickRate*Pathfinder.stepCost(u.pos,n);
+            if(u.moveCredit+1e-9<cost)break;
+            u.path.remove();u.moveCredit-=cost;
+            face(u,n);
             unitAt.remove(u.pos);u.pos=n;unitAt.put(n,u);
             if(goal.test(n)){u.path.clear();u.moveCredit=0;if(u.state==UnitState.MOVING)idle(u);break;}
         }
+    }
+    private boolean alternativeStopAllowed(U u){
+        // 只允许在已进入目标队形附近时就地结束等待，避免被初始密集队形困住的成员提前停止。
+        return u.pos.distance(u.groupAnchor)<=u.groupRadius;
     }
     private void workTick(U u){
         if(u.state==UnitState.GATHERING){
@@ -456,6 +537,7 @@ public final class GameEngine {
             if(u.state!=UnitState.ATTACKING)continue;
             Entity target=entity(u.target);
             if(target==null||target.owner==u.owner){idle(u);continue;}
+            faceTarget(u,target);
             if(u.cooldown==0&&u.cfg.attack>0&&distance(u.pos,target)<=u.cfg.attackRange){
                 damage.merge(target,u.cfg.attack,Integer::sum);u.cooldown=cooldown(u.cfg.attackCooldownMs);
             }
