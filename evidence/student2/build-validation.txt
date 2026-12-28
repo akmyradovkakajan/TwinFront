@@ -1,0 +1,7 @@
+openjdk version "21.0.13.1" 2026-11-17
+OpenJDK Runtime Environment (build 21.0.13.1+2-1-deb13u1-Debian)
+OpenJDK 64-Bit Server VM (build 21.0.13.1+2-1-deb13u1-Debian, mixed mode, sharing)
+Fresh compilation: Java 21 compiler module, -source 21 -target 21; shared/server production sources and standalone checks; exit 0
+Standalone checks use same assertion methods as JUnit wrappers.
+Task03 14/14; regression 25/25; demo exit 0.
+Maven/Surefire not executed: Maven executable unavailable.

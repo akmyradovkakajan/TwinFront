@@ -1,22 +1,13 @@
-
-# IntelliJ IDEA
-.idea/
-*.iml
-*.ipr
-*.iws
-
-# Maven
 target/
-
-# Java
-*.class
-
-# Environment
-.env
-
-# Operating System
+*.iml
+.idea/
+.vscode/
 .DS_Store
-Thumbs.db
-
-# Logs
 *.log
+out/
+.settings/
+.classpath
+.project
+*.corrupt
+*.tmp
+nbproject/

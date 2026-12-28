@@ -1,0 +1,502 @@
+package com.twinfront.server.game;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.twinfront.shared.game.*;
+import com.twinfront.shared.game.GameSnapshot.*;
+import com.twinfront.shared.model.*;
+import java.io.IOException;
+import java.util.*;
+import java.util.function.Predicate;
+import static com.twinfront.shared.game.CommandResult.Code.*;
+
+/**
+ * 每场比赛对应一个权威模拟实例，所有公开操作均在该实例上同步。
+ * 房间服务负责验证玩家身份、对网络请求 ID 去重，并按顺序处理命令，
+ * 在 advanceTick() 前执行命令，每 50 毫秒推进一次逻辑帧。客户端不得提供生命值或资源余额。
+ */
+public final class GameEngine {
+    public record PlayerSpec(String playerId, int slot, FactionType faction) {
+        public PlayerSpec {
+            if(playerId==null || playerId.isBlank() || (slot!=1 && slot!=2) || faction==null)
+                throw new IllegalArgumentException("Invalid player");
+        }
+    }
+    public record TickUpdate(long tick, List<GameEvent> events, GameSnapshot snapshot) {
+        public TickUpdate { events=List.copyOf(events); }
+    }
+    private static final class PlayerData {
+        final PlayerSpec spec;
+        final EnumMap<ResourceType,Integer> resources=new EnumMap<>(ResourceType.class);
+        PlayerData(PlayerSpec s, Map<String,Integer> start) {
+            spec=s; for(var r:ResourceType.values()) resources.put(r,start.get(r.name().toLowerCase(Locale.ROOT)));
+        }
+    }
+    private abstract static class Entity {
+        final long id; final PlayerData owner;
+        GridCell pos; int hp; final int maxHp;
+        Entity(long id,PlayerData owner,GridCell p,int hp) { this.id=id;this.owner=owner;pos=p;this.hp=maxHp=hp; }
+    }
+    private static final class U extends Entity {
+        final UnitType type; final UnitConfig cfg;
+        UnitState state=UnitState.IDLE; Facing facing=Facing.SOUTH;
+        Long target; GridCell destination;
+        final Deque<GridCell> path=new ArrayDeque<>();
+        int moveCredit, gatherTicks, cooldown;
+        long retryPathAt;
+        U(long id,PlayerData owner,GridCell p,UnitType t,UnitConfig cfg) {
+            super(id,owner,p,cfg.hp);type=t;this.cfg=cfg;
+        }
+    }
+    private static final class B extends Entity {
+        final BuildingType type; final BuildingConfig cfg;
+        int progress, cooldown; Long builder; boolean open;
+        final Deque<T> queue=new ArrayDeque<>();
+        B(long id,PlayerData owner,GridCell p,BuildingType t,BuildingConfig cfg) {
+            super(id,owner,p,cfg.hp);type=t;this.cfg=cfg;
+        }
+        GridCell topLeft() { return pos; }
+        List<GridCell> cells() {
+            GridCell a=topLeft(); List<GridCell> l=new ArrayList<>();
+            for(int y=0;y<cfg.footprintH;y++)for(int x=0;x<cfg.footprintW;x++)l.add(new GridCell(a.x()+x,a.y()+y));
+            return l;
+        }
+        int distance(GridCell p) {
+            GridCell a=topLeft();
+            int dx=Math.max(0,Math.max(a.x()-p.x(),p.x()-(a.x()+cfg.footprintW-1)));
+            int dy=Math.max(0,Math.max(a.y()-p.y(),p.y()-(a.y()+cfg.footprintH-1)));
+            return dx+dy;
+        }
+    }
+    private static final class T {
+        final UnitType type; int remaining;
+        T(UnitType type,int remaining){this.type=type;this.remaining=remaining;}
+    }
+    private static final class R {
+        final long id; final ResourceType type; final GridCell pos; final int initial;
+        int remaining;
+        R(long id,MapConfig.ResourceNode r){this.id=id;type=ResourceType.valueOf(r.type.toUpperCase(Locale.ROOT));pos=new GridCell(r.x,r.y);initial=remaining=r.amount;}
+    }
+    private final GameConfig config;
+    private final WorldMap world;
+    private final String gameId,mapId,mapVersion,mapHash;
+    private final Map<String,PlayerData> players=new LinkedHashMap<>();
+    private final Map<Long,U> units=new LinkedHashMap<>();
+    private final Map<Long,B> buildings=new LinkedHashMap<>();
+    private final Map<Long,R> nodes=new LinkedHashMap<>();
+    private final Map<GridCell,U> unitAt=new HashMap<>();
+    private final Map<GridCell,B> buildingAt=new HashMap<>();
+    private final Set<String> surrender=new HashSet<>(), timeout=new HashSet<>();
+    private final List<GameEvent> events=new ArrayList<>();
+    private long lastId,lastEventId,tick;
+    private Outcome outcome;
+
+    public static GameEngine createDefault(String gameId,PlayerSpec first,PlayerSpec second) throws IOException {
+        byte[] data;
+        try(var in=GameEngine.class.getClassLoader().getResourceAsStream("maps/default.json")) {
+            if(in==null)throw new IOException("Map not found");
+            data=in.readAllBytes();
+        }
+        String hash;
+        try(var in=GameEngine.class.getClassLoader().getResourceAsStream("maps/default.sha256")){
+            if(in==null)throw new IOException("Map digest not found");
+            hash=new String(in.readAllBytes(),java.nio.charset.StandardCharsets.UTF_8).trim().split("\\s+")[0];
+        }
+        return createValidated(gameId,ConfigLoader.loadGameConfigFromResource("config/game-config.json"),data,hash,first,second);
+    }
+
+    /** 正式比赛：使用成员4的规范化摘要与配置验证，摘要必须与实际地图内容一致。 */
+    public static GameEngine createValidated(String gameId,GameConfig cfg,byte[] mapJson,String expectedHash,
+                                             PlayerSpec first,PlayerSpec second) throws IOException {
+        if(cfg==null || mapJson==null || expectedHash==null || !expectedHash.matches("[0-9a-fA-F]{64}"))
+            throw new IllegalArgumentException("Missing configuration, map or invalid SHA-256");
+        byte[] bytes=mapJson.clone();
+        String actual=ConfigLoader.mapContentSha256(new java.io.ByteArrayInputStream(bytes));
+        if(!actual.equalsIgnoreCase(expectedHash))throw new IllegalArgumentException("Map SHA-256 mismatch");
+        MapConfig map;
+        GameConfig copy=new ObjectMapper().convertValue(cfg,GameConfig.class);
+        try {
+            map=ConfigLoader.loadMap(new java.io.ByteArrayInputStream(bytes));
+            ConfigLoader.validateAll(copy,map);
+        } catch(NullPointerException e){throw new IllegalArgumentException("Incomplete map or configuration",e);}
+        GameEngine engine=new GameEngine(gameId,copy,map,actual,first,second);
+        engine.world.validateCompetitive(map,engine.config);
+        return engine;
+    }
+
+    /** 包内测试入口：仅用于可控的非正式比赛场景，不对网络层公开。 */
+    GameEngine(String gameId,GameConfig cfg,MapConfig map,String mapHash,PlayerSpec a,PlayerSpec b) {
+        if(gameId==null || gameId.isBlank() || a==null || b==null || a.slot()==b.slot()
+                || a.playerId().equals(b.playerId()))
+            throw new IllegalArgumentException("Two different players and slots required");
+        if(cfg==null||map==null)throw new IllegalArgumentException("Missing configuration or map");
+        this.gameId=gameId; this.mapId=map.id; this.mapVersion=map.version; this.mapHash=Objects.requireNonNull(mapHash);
+        config=new ObjectMapper().convertValue(cfg,GameConfig.class);
+        validateEconomy(config);
+        if(config.tickRate!=20 || config.tickMs!=50 || config.maxPopulation!=200 || config.maxTrainingQueue!=5 || config.maxMatchTicks!=36000 || config.snapshotEveryTicks!=2)
+            throw new IllegalArgumentException("Invalid SRS core limits");
+        world=new WorldMap(map);
+        if(map.initialBuildings==null||map.initialUnits==null||map.initialCommanders==null)
+            throw new IllegalArgumentException("Missing starting entities");
+        for(PlayerSpec p:List.of(a,b).stream().sorted(Comparator.comparingInt(PlayerSpec::slot)).toList())
+            players.put(p.playerId(),new PlayerData(p,config.startingResources));
+        for(var n:map.resources){R r=new R(++lastId,n);nodes.put(r.id,r);}
+        for(var x:map.initialBuildings){
+            PlayerData owner=slot(x.ownerSlot);
+            B build=new B(++lastId,owner,new GridCell(x.x,x.y),buildingType(x.type),config.buildings.get(x.type));
+            for(GridCell p:build.cells())if(!world.buildable(p)||buildingAt.containsKey(p))throw new IllegalArgumentException("Invalid initial building");
+            build.progress=duration(build);add(build);
+        }
+        for(var x:map.initialUnits) {
+            GridCell p=new GridCell(x.x,x.y);
+            if(!passable(p,null))throw new IllegalArgumentException("Invalid initial unit");
+            PlayerData owner=slot(x.ownerSlot);
+            UnitType type=unitType(x.type);
+            if(!correctFaction(uc(type).faction,owner))throw new IllegalArgumentException("Invalid initial faction");
+            spawn(owner,type,p);
+        }
+        // 正式地图单独保存统帅出生格，类型取决于玩家锁定的阵营。
+        for(var x:map.initialCommanders){
+            GridCell p=new GridCell(x.x,x.y);
+            if(!passable(p,null))throw new IllegalArgumentException("Invalid commander position");
+            PlayerData owner=slot(x.ownerSlot);
+            spawn(owner,unitType(config.factions.get(owner.spec.faction().name()).commander),p);
+        }
+        for(PlayerData p:players.values())if(keepCount(p)!=1 || units.values().stream().filter(u->u.owner==p&&u.type==UnitType.WORKER).count()!=2
+                || population(p)!=3 || units.values().stream().filter(u->u.owner==p&&isCommander(u.type)).count()!=1)throw new IllegalArgumentException("Expected one Keep, two Workers and one Commander per player");
+    }
+    /** 先校验全部资源键和值，避免扣费途中才发现非法配置造成半完成事务。 */
+    private static void validateEconomy(GameConfig cfg) {
+        Set<String> keys=new HashSet<>();
+        for(ResourceType r:ResourceType.values())keys.add(r.name().toLowerCase(Locale.ROOT));
+        if(cfg.startingResources==null||!cfg.startingResources.keySet().equals(keys)
+                || cfg.startingResources.values().stream().anyMatch(v->v==null||v<0)
+                || cfg.workerGatherIntervalSeconds<=0||cfg.workerGatherAmount<=0
+                || (long)cfg.workerGatherIntervalSeconds*cfg.tickRate>Integer.MAX_VALUE
+                || cfg.units==null||cfg.buildings==null)
+            throw new IllegalArgumentException("Invalid economy configuration");
+        for(var u:cfg.units.values()){
+            if(u==null)throw new IllegalArgumentException("Invalid unit configuration");
+            validateCost(u.cost,keys);
+        }
+        for(var b:cfg.buildings.values()){
+            if(b==null)throw new IllegalArgumentException("Invalid building configuration");
+            validateCost(b.cost,keys);
+        }
+    }
+    private static void validateCost(Map<String,Integer> cost,Set<String> keys) {
+        if(cost==null||!keys.containsAll(cost.keySet())||cost.values().stream().anyMatch(v->v==null||v<0))
+            throw new IllegalArgumentException("Invalid resource cost");
+    }
+    private PlayerData slot(int slot){return players.values().stream().filter(p->p.spec.slot()==slot).findFirst().orElseThrow(()->new IllegalArgumentException("Invalid player slot"));}
+    private static String key(Enum<?> t) {
+        String[] parts=t.name().toLowerCase(Locale.ROOT).split("_");
+        StringBuilder s=new StringBuilder(parts[0]);for(int i=1;i<parts.length;i++)s.append(Character.toUpperCase(parts[i].charAt(0))).append(parts[i].substring(1));return s.toString();
+    }
+    private static UnitType unitType(String s){return Arrays.stream(UnitType.values()).filter(t->key(t).equals(s)).findFirst().orElseThrow();}
+    private static BuildingType buildingType(String s){return Arrays.stream(BuildingType.values()).filter(t->key(t).equals(s)).findFirst().orElseThrow();}
+    private UnitConfig uc(UnitType t){return config.units.get(key(t));}
+    private BuildingConfig bc(BuildingType t){return config.buildings.get(key(t));}
+    private int duration(B b){return b.cfg.buildTimeSeconds*config.tickRate;}
+    private boolean complete(B b){return b.progress>=duration(b);}
+    private int cooldown(int ms){return (ms+config.tickMs-1)/config.tickMs;}
+    private void add(B b){buildings.put(b.id,b);for(GridCell p:b.cells())buildingAt.put(p,b);}
+    private U spawn(PlayerData p,UnitType t,GridCell pos){U u=new U(++lastId,p,pos,t,uc(t));units.put(u.id,u);unitAt.put(pos,u);return u;}
+    private boolean passable(GridCell p,U self){
+        if(!world.walkable(p))return false;
+        B b=buildingAt.get(p); if(b!=null && !(b.type==BuildingType.GATE&&b.open&&complete(b)))return false;
+        U u=unitAt.get(p);return u==null||u==self;
+    }
+    private String shortage(PlayerData p,Map<String,Integer> cost) {
+        List<String> missing=new ArrayList<>();
+        for(ResourceType r:ResourceType.values()){
+            int need=cost.getOrDefault(r.name().toLowerCase(Locale.ROOT),0)-p.resources.get(r);
+            if(need>0)missing.add(r.name()+": "+need);
+        }
+        return String.join(", ",missing);
+    }
+    private void charge(PlayerData p,Map<String,Integer> cost) {
+        for(var e:cost.entrySet())p.resources.compute(ResourceType.valueOf(e.getKey().toUpperCase(Locale.ROOT)),(k,v)->v-e.getValue());
+    }
+    private int population(PlayerData p){return (int)units.values().stream().filter(u->u.owner==p).count();}
+    private int reserved(PlayerData p){return buildings.values().stream().filter(b->b.owner==p).mapToInt(b->b.queue.size()).sum();}
+    private static boolean isCommander(UnitType t){return t==UnitType.SULTAN||t==UnitType.EMPEROR;}
+    private int keepCount(PlayerData p){return (int)buildings.values().stream().filter(b->b.owner==p&&b.type==BuildingType.KEEP).count();}
+    private boolean correctFaction(String faction,PlayerData p){return faction==null||faction.equals("BOTH")||faction.equals(p.spec.faction().name());}
+    private CommandResult reject(CommandResult.Code c,String m){return CommandResult.reject(c,m);}
+    private void emit(GameEvent.Type t,long entity,String player,String detail){events.add(new GameEvent(++lastEventId,tick,t,entity,player,detail));}
+    private void idle(U u){
+        if(u.state==UnitState.BUILDING && u.target!=null){
+            B b=buildings.get(u.target);if(b!=null&&Objects.equals(b.builder,u.id))b.builder=null;
+        }
+        u.state=UnitState.IDLE;u.path.clear();u.target=null;u.destination=null;u.moveCredit=0;u.gatherTicks=0;u.retryPathAt=0;
+    }
+    private void order(U u,UnitState state,Long target,GridCell goal,List<GridCell> path){
+        idle(u);u.state=state;u.target=target;u.destination=goal;u.path.addAll(path);
+    }
+    private List<GridCell> find(U u,Predicate<GridCell> goal){return Pathfinder.find(world,u.pos,goal,p->passable(p,u));}
+    private Entity entity(long id){Entity e=units.get(id);return e!=null?e:buildings.get(id);}
+    private int distance(GridCell p,Entity e){return e instanceof B b?b.distance(p):p.distance(e.pos);}
+    private CommandResult ownerError(Entity e,PlayerData p){return p==null?reject(BAD_REQUEST,"Invalid player"):e==null?reject(BAD_REQUEST,"Entity no longer exists"):e.owner!=p?reject(NOT_OWNER,"Entity belongs to another player"):null;}
+
+    /** 由可信的房间命令分发器在下一逻辑帧之前调用。 */
+    public synchronized CommandResult execute(String playerId,GameCommand c){
+        if(outcome!=null)return reject(MATCH_ENDED,"Match finished");
+        PlayerData p=players.get(playerId);
+        if(p==null || c==null || c.type()==null)return reject(BAD_REQUEST,"Invalid player or command");
+        if(c.type()==GameCommand.Type.SURRENDER){surrender.add(playerId);return CommandResult.ok();}
+        if(c.type()==GameCommand.Type.TRAIN || c.type()==GameCommand.Type.SET_GATE){
+            B b=buildings.get(c.actorId());CommandResult err=ownerError(b,p);if(err!=null)return err;
+            return c.type()==GameCommand.Type.TRAIN?train(b,c.unitType()):gate(b,c.open());
+        }
+        U u=units.get(c.actorId());CommandResult err=ownerError(u,p);if(err!=null)return err;
+        return switch(c.type()){
+            case MOVE_UNIT -> move(u,c.position());
+            case GATHER -> gather(u,c.targetId());
+            case BUILD -> build(u,c.buildingType(),c.position(),false);
+            case RESUME_BUILD -> resume(u,c.targetId());
+            case ATTACK -> attack(u,c.targetId());
+            case STOP -> {idle(u);yield CommandResult.ok();}
+            default -> reject(BAD_REQUEST,"Unsupported command");
+        };
+    }
+    /** 仅在 30 秒重连窗口到期时由可信网络层调用。 */
+    public synchronized CommandResult disconnectTimeout(String playerId){
+        if(outcome!=null)return reject(MATCH_ENDED,"Match finished");
+        if(!players.containsKey(playerId))return reject(BAD_REQUEST,"Invalid player");
+        timeout.add(playerId);return CommandResult.ok();
+    }
+    private CommandResult move(U u,GridCell p){
+        if(!world.contains(p))return reject(INVALID_POSITION,"Destination outside map");
+        if(!passable(p,u))return reject(INVALID_POSITION,"Destination blocked");
+        List<GridCell> path=find(u,p::equals);if(path==null)return reject(NO_PATH,"No path to destination");
+        order(u,UnitState.MOVING,null,p,path);if(path.isEmpty())idle(u);return CommandResult.ok();
+    }
+    /** 群体移动按稳定 ID 顺序独立处理，为单位分配不同的最近可达空闲目标格。 */
+    public synchronized Map<Long,CommandResult> moveGroup(String playerId,Collection<Long> ids,GridCell target){
+        Map<Long,CommandResult> results=new LinkedHashMap<>();
+        if(ids==null)return Collections.emptyMap();
+        for(Long id:ids.stream().filter(Objects::nonNull).distinct().sorted().toList()){
+            U u=units.get(id);
+            CommandResult err=outcome!=null?reject(MATCH_ENDED,"Match finished"):ownerError(u,players.get(playerId));
+            if(err!=null){results.put(id,err);continue;}
+            if(!world.contains(target)){results.put(id,reject(INVALID_POSITION,"Destination outside map"));continue;}
+            Set<GridCell> reservedGoals=new HashSet<>();
+            for(U other:units.values())if(other!=u&&other.state==UnitState.MOVING&&other.destination!=null)reservedGoals.add(other.destination);
+            List<GridCell> path=Pathfinder.closest(world,u.pos,target,p->passable(p,u),p->!reservedGoals.contains(p));
+            if(path==null){results.put(id,reject(NO_PATH,"No reachable group destination"));continue;}
+            GridCell goal=path.isEmpty()?u.pos:path.getLast();
+            order(u,UnitState.MOVING,null,goal,path);
+            if(path.isEmpty())idle(u);
+            results.put(id,CommandResult.ok());
+        }
+        return Collections.unmodifiableMap(results);
+    }
+    private CommandResult gather(U u,long node){
+        if(u.type!=UnitType.WORKER)return reject(BAD_REQUEST,"Only workers gather");
+        R r=nodes.get(node);if(r==null)return reject(BAD_REQUEST,"Resource not found");
+        if(r.remaining<=0)return reject(INVALID_STATE,"Resource depleted");
+        List<GridCell> path=find(u,p->p.distance(r.pos)==1);if(path==null)return reject(NO_PATH,"No route to resource");
+        order(u,UnitState.GATHERING,r.id,null,path);return CommandResult.ok();
+    }
+    public synchronized CommandResult previewBuild(String playerId,long worker,BuildingType type,GridCell p){
+        if(outcome!=null)return reject(MATCH_ENDED,"Match finished");
+        U u=units.get(worker);CommandResult err=ownerError(u,players.get(playerId));return err!=null?err:build(u,type,p,true);
+    }
+    private CommandResult build(U u,BuildingType type,GridCell p,boolean preview){
+        if(u.type!=UnitType.WORKER)return reject(BAD_REQUEST,"Only workers build");
+        if(u.state!=UnitState.IDLE)return reject(INVALID_STATE,"Worker must be idle");
+        if(type==null||type==BuildingType.KEEP||bc(type)==null)return reject(BAD_REQUEST,"Keep cannot be rebuilt");
+        if(!world.contains(p))return reject(INVALID_POSITION,"Anchor outside map");
+        var cfg=bc(type);if(!correctFaction(cfg.faction,u.owner))return reject(INVALID_FACTION,"Building belongs to other faction");
+        long count=buildings.values().stream().filter(b->b.owner==u.owner&&b.type==type).count();
+        if(cfg.maxPerPlayer>=0&&count>=cfg.maxPerPlayer)return reject(INVALID_STATE,"Building limit reached");
+        B b=new B(lastId+1,u.owner,p,type,cfg);Set<GridCell> footprint=new HashSet<>(b.cells());
+        for(GridCell cell:footprint){
+            if(!world.contains(cell))return reject(INVALID_POSITION,"Footprint outside map");
+            if(!world.buildable(cell)||buildingAt.containsKey(cell)||unitAt.containsKey(cell))return reject(INVALID_POSITION,"Footprint blocked");
+        }
+        String missing=shortage(u.owner,cfg.cost);if(!missing.isEmpty())return reject(INSUFFICIENT_RESOURCE,"Missing "+missing);
+        List<GridCell> route=Pathfinder.find(world,u.pos,c->b.distance(c)==1,c->!footprint.contains(c)&&passable(c,u));
+        if(route==null)return reject(NO_PATH,"No route to construction site");
+        if(preview)return CommandResult.ok();
+        charge(u.owner,cfg.cost);lastId++;add(b);
+        order(u,UnitState.BUILDING,b.id,null,route);b.builder=u.id;
+        emit(GameEvent.Type.BUILD_STARTED,b.id,u.owner.spec.playerId(),type.name());return CommandResult.ok(b.id);
+    }
+    /** 恢复施工仅分配建造者，不重置进度、不扣除资源；先完成所有校验。 */
+    private CommandResult resume(U u,long id){
+        if(u.type!=UnitType.WORKER)return reject(BAD_REQUEST,"Only workers build");
+        if(u.state!=UnitState.IDLE)return reject(INVALID_STATE,"Worker must be idle");
+        B b=buildings.get(id);CommandResult err=ownerError(b,u.owner);if(err!=null)return err;
+        if(complete(b))return reject(INVALID_STATE,"Building complete");
+        if(b.builder!=null)return reject(INVALID_STATE,"Another worker assigned");
+        List<GridCell> path=find(u,p->b.distance(p)==1);if(path==null)return reject(NO_PATH,"No route to construction site");
+        order(u,UnitState.BUILDING,id,null,path);b.builder=u.id;return CommandResult.ok(id);
+    }
+    private CommandResult train(B b,UnitType type){
+        if(!complete(b))return reject(INVALID_STATE,"Building not complete");
+        if(type!=null&&isCommander(type))return reject(COMMANDER_NOT_TRAINABLE,"Commander cannot be trained");
+        if(type==null||uc(type)==null)return reject(BAD_REQUEST,"Unknown unit type");
+        var cfg=uc(type);
+        if(!correctFaction(cfg.faction,b.owner)||!config.factions.get(b.owner.spec.faction().name()).units.contains(key(type)))
+            return reject(INVALID_FACTION,"Unit not available to faction");
+        if(!key(b.type).equals(cfg.trainingBuilding)||b.cfg.trains==null||!b.cfg.trains.contains(key(type)))
+            return reject(BAD_REQUEST,"Wrong training building");
+        if(b.queue.size()>=config.maxTrainingQueue)return reject(QUEUE_FULL,"Training queue full");
+        if(population(b.owner)+reserved(b.owner)>=config.maxPopulation)return reject(POPULATION_LIMIT,"Population cap reached");
+        String missing=shortage(b.owner,cfg.cost);if(!missing.isEmpty())return reject(INSUFFICIENT_RESOURCE,"Missing "+missing);
+        charge(b.owner,cfg.cost);b.queue.add(new T(type,cfg.trainingTimeSeconds*config.tickRate));return CommandResult.ok();
+    }
+    private CommandResult gate(B b,boolean open){
+        if(b.type!=BuildingType.GATE)return reject(BAD_REQUEST,"Not a gate");
+        if(!complete(b))return reject(INVALID_STATE,"Gate not complete");
+        if(!open&&b.cells().stream().anyMatch(unitAt::containsKey))return reject(INVALID_POSITION,"Gate occupied");
+        b.open=open;return CommandResult.ok();
+    }
+    private CommandResult attack(U u,long id){
+        if(u.cfg.attack<=0)return reject(BAD_REQUEST,"Unit cannot attack");
+        Entity e=entity(id);if(e==null||e.owner==u.owner)return reject(BAD_REQUEST,"Target must be a living enemy");
+        List<GridCell> path=find(u,p->distance(p,e)<=u.cfg.attackRange);
+        if(path==null)return reject(NO_PATH,"No route into range");
+        order(u,UnitState.ATTACKING,id,null,path);return CommandResult.ok();
+    }
+
+    private Predicate<GridCell> goal(U u){
+        return switch(u.state){
+            case MOVING -> u.destination::equals;
+            case GATHERING -> {R r=nodes.get(u.target);yield r==null||r.remaining==0?null:p->p.distance(r.pos)==1;}
+            case BUILDING -> {B b=buildings.get(u.target);yield b==null||complete(b)?null:p->b.distance(p)==1;}
+            case ATTACKING -> {Entity e=entity(u.target);yield e==null?null:p->distance(p,e)<=u.cfg.attackRange;}
+            case IDLE -> null;
+        };
+    }
+    private void moveTick(U u){
+        if(u.state==UnitState.IDLE)return;
+        Predicate<GridCell> goal=goal(u);if(goal==null){idle(u);return;}
+        if(goal.test(u.pos)){u.path.clear();u.moveCredit=0;if(u.state==UnitState.MOVING)idle(u);return;}
+        if(u.path.isEmpty()||!passable(u.path.peek(),u)||!goal.test(u.path.peekLast())){
+            u.path.clear();
+            if(tick<u.retryPathAt)return;
+            List<GridCell> path=find(u,goal);
+            if(path==null){u.moveCredit=0;u.retryPathAt=tick+10;return;} // no teleport; retry if a dynamic blocker clears
+            u.path.addAll(path);
+        }
+        u.moveCredit+=u.cfg.moveSpeed;
+        while(u.moveCredit>=config.tickRate&&!u.path.isEmpty()){
+            GridCell n=u.path.peek();if(!passable(n,u)){u.moveCredit=0;return;}
+            u.path.remove();u.moveCredit-=config.tickRate;
+            u.facing=n.x()>u.pos.x()?Facing.EAST:n.x()<u.pos.x()?Facing.WEST:n.y()>u.pos.y()?Facing.SOUTH:Facing.NORTH;
+            unitAt.remove(u.pos);u.pos=n;unitAt.put(n,u);
+            if(goal.test(n)){u.path.clear();u.moveCredit=0;if(u.state==UnitState.MOVING)idle(u);break;}
+        }
+    }
+    private void workTick(U u){
+        if(u.state==UnitState.GATHERING){
+            R r=nodes.get(u.target);
+            if(r==null||r.remaining<=0){idle(u);return;}
+            if(u.pos.distance(r.pos)!=1){u.gatherTicks=0;return;}
+            if(++u.gatherTicks>=config.workerGatherIntervalSeconds*config.tickRate){
+                u.gatherTicks=0;
+                // 余额为非负整数；先确定可转移数量，再同一逻辑帧修改两端，防止整数溢出。
+                int balance=u.owner.resources.get(r.type);
+                int n=Math.min(Math.min(config.workerGatherAmount,r.remaining),Integer.MAX_VALUE-balance);
+                if(n==0){idle(u);return;}
+                r.remaining-=n;
+                u.owner.resources.put(r.type,balance+n);
+                emit(GameEvent.Type.RESOURCE_GATHERED,r.id,u.owner.spec.playerId(),r.type.name()+":"+n);
+                if(r.remaining==0){
+                    emit(GameEvent.Type.RESOURCE_DEPLETED,r.id,u.owner.spec.playerId(),r.type.name());
+                    for(U other:units.values())if(other.state==UnitState.GATHERING&&Objects.equals(other.target,r.id))idle(other);
+                }
+            }
+        }else if(u.state==UnitState.BUILDING){
+            B b=buildings.get(u.target);
+            if(b==null||complete(b)||!Objects.equals(b.builder,u.id)){idle(u);return;}
+            if(b.distance(u.pos)==1&&++b.progress>=duration(b)){
+                emit(GameEvent.Type.BUILD_COMPLETED,b.id,b.owner.spec.playerId(),b.type.name());idle(u);
+            }
+        }
+    }
+    private void trainingTick(B b){
+        if(!complete(b)||b.queue.isEmpty())return;
+        T t=b.queue.peek();
+        if(t.remaining>0)t.remaining--;
+        if(t.remaining>0)return;
+        // 按确定性顺序在建筑周边相邻格生成单位；若出口全部堵塞，则保留训练预约。
+        Set<GridCell> perimeter=new TreeSet<>(Comparator.comparingInt(GridCell::y).thenComparingInt(GridCell::x));
+        for(GridCell c:b.cells())for(GridCell n:Pathfinder.neighbors(c))if(b.distance(n)==1)perimeter.add(n);
+        GridCell pos=perimeter.stream().filter(p->passable(p,null)).findFirst().orElse(null);
+        if(pos!=null){U u=spawn(b.owner,t.type,pos);b.queue.remove();emit(GameEvent.Type.UNIT_TRAINED,u.id,b.owner.spec.playerId(),t.type.name());}
+    }
+    private void combatTick(){
+        Map<Entity,Integer> damage=new LinkedHashMap<>();
+        for(U u:units.values()){
+            if(u.cooldown>0)u.cooldown--;
+            if(u.state!=UnitState.ATTACKING)continue;
+            Entity target=entity(u.target);
+            if(target==null||target.owner==u.owner){idle(u);continue;}
+            if(u.cooldown==0&&u.cfg.attack>0&&distance(u.pos,target)<=u.cfg.attackRange){
+                damage.merge(target,u.cfg.attack,Integer::sum);u.cooldown=cooldown(u.cfg.attackCooldownMs);
+            }
+        }
+        for(B b:buildings.values()){
+            if(b.cooldown>0)b.cooldown--;
+            if(b.type!=BuildingType.TOWER||!complete(b)||b.cooldown!=0)continue;
+            U target=units.values().stream().filter(u->u.owner!=b.owner&&b.distance(u.pos)<=b.cfg.attackRange)
+                    .min(Comparator.comparingInt((U u)->b.distance(u.pos)).thenComparingLong(u->u.id)).orElse(null);
+            if(target!=null){damage.merge(target,b.cfg.attack,Integer::sum);b.cooldown=cooldown(b.cfg.attackCooldownMs);}
+        }
+        damage.forEach((e,d)->e.hp=Math.max(0,e.hp-d));
+        for(U u:new ArrayList<>(units.values()))if(u.hp==0){
+            idle(u);units.remove(u.id);unitAt.remove(u.pos);emit(GameEvent.Type.UNIT_DIED,u.id,u.owner.spec.playerId(),u.type.name());
+        }
+        for(B b:new ArrayList<>(buildings.values()))if(b.hp==0){
+            buildings.remove(b.id);for(GridCell c:b.cells())buildingAt.remove(c,b);
+            emit(GameEvent.Type.BUILDING_DESTROYED,b.id,b.owner.spec.playerId(),b.type.name());
+        }
+        for(U u:units.values())if((u.state==UnitState.ATTACKING&&entity(u.target)==null)
+                ||(u.state==UnitState.BUILDING&&!buildings.containsKey(u.target)))idle(u);
+    }
+    private void finish(Set<String> losers,EndReason reason){
+        String winner=losers.size()==1?players.keySet().stream().filter(id->!losers.contains(id)).findFirst().orElse(null):null;
+        outcome=new Outcome(winner,reason,tick);
+        for(B b:buildings.values())b.queue.clear(); // release reservations, no refund
+        emit(GameEvent.Type.GAME_OVER,0,winner,reason.name());
+    }
+    private void victoryTick(){
+        Set<String> lost=new HashSet<>();for(PlayerData p:players.values())if(keepCount(p)==0)lost.add(p.spec.playerId());
+        if(!lost.isEmpty()){finish(lost,lost.size()==2?EndReason.DRAW_BOTH_KEEP:EndReason.KEEP_DESTROYED);return;}
+        lost.addAll(surrender);lost.addAll(timeout);
+        if(!lost.isEmpty()){
+            EndReason reason;
+            if(lost.size()==1)reason=surrender.isEmpty()?EndReason.DISCONNECT_TIMEOUT:EndReason.SURRENDER;
+            else if(surrender.size()==2)reason=EndReason.DRAW_BOTH_SURRENDER;
+            else if(timeout.size()==2)reason=EndReason.DRAW_BOTH_TIMEOUT;
+            else reason=EndReason.DRAW_MIXED_FORFEIT; // 组长确认：同Tick一方认输、另一方断线超时，判平局。
+            finish(lost,reason);return;
+        }
+        if(tick>=config.maxMatchTicks)finish(players.keySet(),EndReason.DRAW_TIME_LIMIT);
+    }
+    /** 每次推进恰好 50 毫秒的模拟时间；以 10 Hz 生成快照，结束帧立即生成快照。 */
+    public synchronized TickUpdate advanceTick(){
+        if(outcome!=null)return new TickUpdate(tick,List.of(),null);
+        tick++;
+        for(U u:units.values())moveTick(u);
+        for(U u:units.values())workTick(u);
+        for(B b:buildings.values())trainingTick(b);
+        combatTick();victoryTick();
+        List<GameEvent> emitted=new ArrayList<>();
+        for(GameEvent e:events)emitted.add(new GameEvent(e.eventId(),tick,e.type(),e.entityId(),e.playerId(),e.detail()));
+        events.clear();
+        return new TickUpdate(tick,emitted,(outcome!=null||tick%config.snapshotEveryTicks==0)?snapshot():null);
+    }
+    public synchronized GameSnapshot snapshot(){
+        List<Player> ps=players.values().stream().map(p->new Player(p.spec.playerId(),p.spec.slot(),p.spec.faction(),p.resources,population(p),reserved(p),
+                (int)units.values().stream().filter(u->u.owner==p&&isCommander(u.type)).count(),
+                (int)buildings.values().stream().filter(b->b.owner==p).flatMap(b->b.queue.stream()).filter(t->isCommander(t.type)).count())).toList();
+        List<Unit> us=units.values().stream().map(u->new Unit(u.id,u.owner.spec.playerId(),u.owner.spec.faction(),u.type,u.pos,u.hp,u.maxHp,u.cfg.attack,u.cfg.attackRange,u.cfg.moveSpeed,cooldown(u.cfg.attackCooldownMs),u.cooldown,u.state,u.facing,u.target,u.destination)).toList();
+        List<Building> bs=buildings.values().stream().map(b->new Building(b.id,b.owner.spec.playerId(),b.owner.spec.faction(),b.type,b.pos,b.topLeft(),b.cfg.footprintW,b.cfg.footprintH,b.hp,b.maxHp,b.progress,duration(b),complete(b),b.open,b.queue.stream().map(t->new Training(t.type,t.remaining,1)).toList())).toList();
+        List<ResourceNode> rs=nodes.values().stream().map(r->new ResourceNode(r.id,r.type,r.pos,r.remaining,r.initial)).toList();
+        return new GameSnapshot(gameId,mapId,mapVersion,mapHash,config.version,tick,outcome==null?Status.IN_GAME:Status.FINISHED,world.width(),world.height(),ps,us,bs,rs,outcome);
+    }
+}

@@ -1,0 +1,20 @@
+package com.twinfront.shared.game;
+
+import com.twinfront.shared.model.BuildingType;
+import com.twinfront.shared.model.UnitType;
+
+/** 请求负载不包含所有者或资源余额，由服务器提供已验证的 playerId。 */
+public record GameCommand(Type type, long actorId, long targetId, GridCell position,
+                          BuildingType buildingType, UnitType unitType, boolean open) {
+    public enum Type { MOVE_UNIT, GATHER, BUILD, RESUME_BUILD, TRAIN, ATTACK, STOP, SURRENDER, SET_GATE }
+    public static GameCommand move(long unit, GridCell p) { return new GameCommand(Type.MOVE_UNIT,unit,0,p,null,null,false); }
+    public static GameCommand gather(long unit,long node) { return new GameCommand(Type.GATHER,unit,node,null,null,null,false); }
+    public static GameCommand build(long worker,BuildingType type,GridCell p) { return new GameCommand(Type.BUILD,worker,0,p,type,null,false); }
+    /** 公共 RESUME_BUILD 命令：actorId 为 workerId，targetId 为 buildingId。 */
+    public static GameCommand resume(long workerId,long buildingId) { return new GameCommand(Type.RESUME_BUILD,workerId,buildingId,null,null,null,false); }
+    public static GameCommand train(long building,UnitType type) { return new GameCommand(Type.TRAIN,building,0,null,null,type,false); }
+    public static GameCommand attack(long unit,long target) { return new GameCommand(Type.ATTACK,unit,target,null,null,null,false); }
+    public static GameCommand stop(long unit) { return new GameCommand(Type.STOP,unit,0,null,null,null,false); }
+    public static GameCommand surrender() { return new GameCommand(Type.SURRENDER,0,0,null,null,null,false); }
+    public static GameCommand gate(long building,boolean open) { return new GameCommand(Type.SET_GATE,building,0,null,null,null,open); }
+}

@@ -1,0 +1,280 @@
+{
+  "id": "default",
+  "version": "2.1",
+  "name": "Lords Of Kings Fixed Map",
+  "width": 160,
+  "height": 160,
+  "tileSize": 64,
+  "tileHeight": 32,
+  "symmetry": "180",
+  "coordinateRule": "top-left",
+  "spawnPoints": [
+    {
+      "slot": 1,
+      "x": 16,
+      "y": 16
+    },
+    {
+      "slot": 2,
+      "x": 141,
+      "y": 141
+    }
+  ],
+  "initialUnits": [
+    {
+      "type": "worker",
+      "ownerSlot": 1,
+      "x": 19,
+      "y": 16
+    },
+    {
+      "type": "worker",
+      "ownerSlot": 1,
+      "x": 16,
+      "y": 19
+    },
+    {
+      "type": "worker",
+      "ownerSlot": 2,
+      "x": 140,
+      "y": 143
+    },
+    {
+      "type": "worker",
+      "ownerSlot": 2,
+      "x": 143,
+      "y": 140
+    }
+  ],
+  "initialBuildings": [
+    {
+      "type": "keep",
+      "ownerSlot": 1,
+      "x": 16,
+      "y": 16
+    },
+    {
+      "type": "keep",
+      "ownerSlot": 2,
+      "x": 141,
+      "y": 141
+    }
+  ],
+  "initialCommanders": [
+    {
+      "ownerSlot": 1,
+      "x": 19,
+      "y": 19
+    },
+    {
+      "ownerSlot": 2,
+      "x": 140,
+      "y": 140
+    }
+  ],
+  "terrain": [
+    {
+      "type": "grass",
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 160,
+      "walkable": true,
+      "buildable": true
+    },
+    {
+      "type": "forest",
+      "x": 60,
+      "y": 60,
+      "w": 8,
+      "h": 8,
+      "walkable": false,
+      "buildable": false
+    },
+    {
+      "type": "forest",
+      "x": 92,
+      "y": 92,
+      "w": 8,
+      "h": 8,
+      "walkable": false,
+      "buildable": false
+    },
+    {
+      "type": "rock",
+      "x": 50,
+      "y": 50,
+      "w": 4,
+      "h": 4,
+      "walkable": false,
+      "buildable": false
+    },
+    {
+      "type": "rock",
+      "x": 106,
+      "y": 106,
+      "w": 4,
+      "h": 4,
+      "walkable": false,
+      "buildable": false
+    },
+    {
+      "type": "water",
+      "x": 76,
+      "y": 76,
+      "w": 8,
+      "h": 8,
+      "walkable": false,
+      "buildable": false
+    },
+    {
+      "type": "bridge",
+      "x": 78,
+      "y": 76,
+      "w": 4,
+      "h": 8,
+      "walkable": true,
+      "buildable": false
+    },
+    {
+      "type": "farm",
+      "x": 30,
+      "y": 30,
+      "w": 6,
+      "h": 6,
+      "walkable": true,
+      "buildable": true
+    },
+    {
+      "type": "farm",
+      "x": 124,
+      "y": 124,
+      "w": 6,
+      "h": 6,
+      "walkable": true,
+      "buildable": true
+    }
+  ],
+  "resources": [
+    {
+      "type": "wood",
+      "x": 24,
+      "y": 12,
+      "amount": 600
+    },
+    {
+      "type": "wood",
+      "x": 135,
+      "y": 147,
+      "amount": 600
+    },
+    {
+      "type": "wood",
+      "x": 12,
+      "y": 24,
+      "amount": 600
+    },
+    {
+      "type": "wood",
+      "x": 147,
+      "y": 135,
+      "amount": 600
+    },
+    {
+      "type": "stone",
+      "x": 12,
+      "y": 20,
+      "amount": 400
+    },
+    {
+      "type": "stone",
+      "x": 147,
+      "y": 139,
+      "amount": 400
+    },
+    {
+      "type": "stone",
+      "x": 20,
+      "y": 12,
+      "amount": 400
+    },
+    {
+      "type": "stone",
+      "x": 139,
+      "y": 147,
+      "amount": 400
+    },
+    {
+      "type": "food",
+      "x": 28,
+      "y": 28,
+      "amount": 600
+    },
+    {
+      "type": "food",
+      "x": 131,
+      "y": 131,
+      "amount": 600
+    },
+    {
+      "type": "food",
+      "x": 24,
+      "y": 36,
+      "amount": 600
+    },
+    {
+      "type": "food",
+      "x": 135,
+      "y": 123,
+      "amount": 600
+    },
+    {
+      "type": "gold",
+      "x": 20,
+      "y": 36,
+      "amount": 400
+    },
+    {
+      "type": "gold",
+      "x": 139,
+      "y": 123,
+      "amount": 400
+    },
+    {
+      "type": "gold",
+      "x": 36,
+      "y": 20,
+      "amount": 400
+    },
+    {
+      "type": "gold",
+      "x": 123,
+      "y": 139,
+      "amount": 400
+    },
+    {
+      "type": "iron",
+      "x": 36,
+      "y": 16,
+      "amount": 400
+    },
+    {
+      "type": "iron",
+      "x": 123,
+      "y": 143,
+      "amount": 400
+    },
+    {
+      "type": "iron",
+      "x": 16,
+      "y": 36,
+      "amount": 400
+    },
+    {
+      "type": "iron",
+      "x": 143,
+      "y": 123,
+      "amount": 400
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+LORDS OF KINGS V1.4 — Student 2 game-logic demonstration
+Map default 160x160, 20Hz simulation
+Player[playerId=ottoman-demo, slot=1, factionId=OTTOMAN, resources={IRON=200, GOLD=200, FOOD=300, WOOD=300, STONE=200}, activePopulation=3, reservedPopulation=0, activeCommanders=1, reservedCommanders=0]
+Player[playerId=byzantine-demo, slot=2, factionId=BYZANTINE, resources={IRON=200, GOLD=200, FOOD=300, WOOD=300, STONE=200}, activePopulation=3, reservedPopulation=0, activeCommanders=1, reservedCommanders=0]
+tick 179  | RESOURCE_GATHERED    | WOOD:10
+tick 279  | RESOURCE_GATHERED    | WOOD:10
+tick 379  | RESOURCE_GATHERED    | WOOD:10
+tick 479  | RESOURCE_GATHERED    | WOOD:10
+tick 579  | RESOURCE_GATHERED    | WOOD:10
+tick 601  | BUILD_STARTED        | BARRACKS
+tick 859  | BUILD_COMPLETED      | BARRACKS
+tick 1260 | UNIT_TRAINED         | SWORDSMAN
+Created: Unit[unitId=30, ownerPlayerId=ottoman-demo, factionId=OTTOMAN, type=SWORDSMAN, position=GridCell[x=21, y=17], hp=150, maxHp=150, attack=20, range=1, moveSpeed=2, attackCooldownTicks=20, cooldownRemainingTicks=0, state=IDLE, facing=SOUTH, targetId=null, destination=null]
+Enemy control rejected: NOT_OWNER
+Soldier position: GridCell[x=24, y=22]
+tick 1461 | GAME_OVER            | SURRENDER
+Result: Outcome[winnerPlayerId=ottoman-demo, resultReason=SURRENDER, endTick=1461]
+Demo finished. The full JavaFX UI and TCP server are separate student modules.
