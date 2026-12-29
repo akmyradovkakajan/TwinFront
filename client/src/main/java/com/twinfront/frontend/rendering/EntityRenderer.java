@@ -9,6 +9,7 @@ import javafx.geometry.Point2D;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
+import javafx.scene.image.Image;
 
 public final class EntityRenderer {
     private final AssetManager assets;
@@ -16,7 +17,14 @@ public final class EntityRenderer {
 
     public record Pose(PreviewMap.MapObject object,double gridX,double gridY,boolean selected,
                        int maxHp,int buildTicks,int requiredBuildTicks,boolean complete,String facing,boolean moving,long timeNanos,
-                       AnimationDirector.Visual visual,double deathProgress) {
+                       AnimationDirector.Visual visual,double deathProgress,String identity,
+                       AnimationDirector.Visual previousVisual,double poseMix) {
+        public Pose(PreviewMap.MapObject object,double gridX,double gridY,boolean selected,
+                    int maxHp,int buildTicks,int requiredBuildTicks,boolean complete,String facing,boolean moving,long timeNanos,
+                    AnimationDirector.Visual visual,double deathProgress){
+            this(object,gridX,gridY,selected,maxHp,buildTicks,requiredBuildTicks,complete,facing,moving,timeNanos,
+                    visual,deathProgress,object.type()+":"+object.x()+":"+object.y(),null,1);
+        }
         public Pose(PreviewMap.MapObject object,double gridX,double gridY,boolean selected,
                     int maxHp,int buildTicks,int requiredBuildTicks,boolean complete,String facing,boolean moving,long timeNanos){
             this(object,gridX,gridY,selected,maxHp,buildTicks,requiredBuildTicks,complete,facing,moving,timeNanos,null,-1);
@@ -89,7 +97,6 @@ public final class EntityRenderer {
         for (DrawItem item : items) {
 
             gc.save();
-            if(item.pose().deathProgress()>=0)gc.setGlobalAlpha(1-item.pose().deathProgress());
 
             gc.translate(item.x(), item.y());
             gc.scale(zoom, zoom);
@@ -102,9 +109,9 @@ public final class EntityRenderer {
                 view=assets.resolveUnitAngle(path,SpriteDirection.angleForUnit(facing,camera.getDirection()));
             }
             if(item.pose().deathProgress()<0)drawGroundMarker(gc,item.pose());
-            drawObject(gc,item.object(),view,item.pose());
-            if(item.pose().deathProgress()<0)drawIndicators(gc,item.pose());
+            drawObject(gc,item.object(),view,camera.getDirection(),item.pose());
             drawEffects(gc,item.pose(),view);
+            if(item.pose().deathProgress()<0)drawIndicators(gc,item.pose());
 
             gc.restore();
         }
@@ -148,89 +155,144 @@ public final class EntityRenderer {
         }
     }
 
-    private void drawObject(
-            GraphicsContext gc,
-            PreviewMap.MapObject object, int direction, Pose pose) {
-
-        String path = object.category() + "/" +
-                (object.faction().isBlank() ? "" : object.faction() + "/") + object.type() + ".png";
-        var exact = assets.getExactAngleImage(path, direction);
-        var sprite = exact != null ? exact : assets.getImage(path);
-        var baseSprite=sprite;
-        boolean isUnit="units".equals(object.category());
-        var deathFrame=isUnit&&pose.deathProgress()>=0?assets.deathFrame(path,direction,pose.deathProgress()):null;
-        var frame=deathFrame!=null?deathFrame:isUnit?assets.animationFrame(path,direction,pose.visual()):null;
-        boolean animated=frame!=null&&baseSprite!=null;
-        boolean authored=animated&&frame.directional();
-        boolean liveAnimation=animated&&deathFrame==null&&pose.visual()!=null
-                &&pose.visual().clip()!=AnimationDirector.Clip.IDLE;
-        if (sprite != null) {
-            boolean building="buildings".equals(object.category()), unit="units".equals(object.category());
-            double w,h;
-            double naturalRatio=baseSprite.getWidth()/baseSprite.getHeight();
-            if(building){
-                w=(object.width()+object.height())*32.0;
-                h=w/naturalRatio;
-            }else if(unit){
-                double maxH=switch(object.type()){
-                    case "sultan","emperor" -> 64;
-                    case "horseArcher" -> 65;
-                    case "artillery" -> 54;
-                    default -> 49;
-                };
-                double maxW="artillery".equals(object.type())?82:72;
-                h=Math.min(maxH,maxW/naturalRatio);w=h*naturalRatio;
-            }else{
-                boolean tree="tree".equals(object.type())||"wood".equals(object.type());
-                double maxW=tree?82:56,maxH=tree?112:48;
-                h=Math.min(maxH,maxW/naturalRatio);w=h*naturalRatio;
-            }
-            double foot=building?(object.width()+object.height())*8.0:0;
-            double shadowFoot=foot;
-            // Draw a cell from the atlas at the original scale; all poses share one baseline.
-            if(animated){
-                // Directional sprites have one transparent square cell, not a tight crop.
-                // Use the desired rendered height (or cannon width) for their shared reference.
-                double reference=authored?switch(object.type()){
-                    case "artillery" -> 82;
-                    case "horseArcher" -> 65;
-                    case "sultan","emperor" -> 64;
-                    default -> 49;
-                }:("artillery".equals(object.type())?w:h);
-                double scale=reference/frame.reference();
-                w=frame.size()*scale;h=frame.size()*scale;
-                foot+=frame.padding()*scale;
-            }
-            // Ground shadow does not move with the small visual walk bob.
-            double sw=building?w*0.83:unit?Math.min(w,"horseArcher".equals(object.type())?46:"artillery".equals(object.type())?58:28):w*0.82;
-            double sh=building?Math.max(14,w*0.16):unit?9:Math.max(8,w*0.18);
-            gc.setFill(Color.web("#142318",0.26));gc.fillOval(-sw/2,shadowFoot-sh*0.68,sw,sh);
-            double gait=liveAnimation&&pose.visual().clip()==AnimationDirector.Clip.WALK?pose.visual().actionProgress():0;
-            // Gentle continuous bob follows the same gait phase, avoiding an independent jitter.
-            double bob=unit&&pose.moving()&&liveAnimation&&(!authored||frame.size()==512)?("horseArcher".equals(object.type())?1.15:0.45)
-                    *Math.abs(Math.sin(gait*2*Math.PI)):0;
+    private record SpritePart(Image image,AssetManager.AnimationFrame frame,double w,double h,double foot,boolean mirror){}
+    /** Retains the exact authored dimensions and anchor for every source cell, including the high-res idle. */
+    private SpritePart part(String path,PreviewMap.MapObject object,int direction,AnimationDirector.Visual visual){
+        var exact=assets.getExactAngleImage(path,direction);
+        var sprite=exact!=null?exact:assets.getImage(path);
+        if(sprite==null)return null;
+        boolean building="buildings".equals(object.category()),unit="units".equals(object.category());
+        var frame=unit?assets.animationFrame(path,direction,visual):null;
+        double ratio=sprite.getWidth()/sprite.getHeight(),w,h;
+        if(building){
+            w=(object.width()+object.height())*32.0;h=w/ratio;
+        }else if(unit){
+            double maxH=switch(object.type()){
+                case "sultan","emperor"->64;case "horseArcher"->65;case "artillery"->54;default->49;
+            };
+            double maxW="artillery".equals(object.type())?82:72;
+            h=Math.min(maxH,maxW/ratio);w=h*ratio;
+        }else{
+            boolean tree="tree".equals(object.type())||"wood".equals(object.type());
+            h=Math.min(tree?112:48,(tree?82:56)/ratio);w=h*ratio;
+        }
+        double foot=building?(object.width()+object.height())*8.0:0;
+        if(frame!=null){
+            double reference=frame.directional()?switch(object.type()){
+                case "artillery"->82;case "horseArcher"->65;case "sultan","emperor"->64;default->49;
+            }:("artillery".equals(object.type())?w:h);
+            double scale=reference/frame.reference();
+            w=frame.size()*scale;h=w;foot+=frame.padding()*scale;
+        }
+        boolean mirror=unit&&!(frame!=null?frame.directional():exact!=null)&&SpriteDirection.mirrorNeutralAngle(direction);
+        return new SpritePart(sprite,frame,w,h,foot,mirror);
+    }
+    private static void paintPart(GraphicsContext gc,SpritePart p,double alpha){
+        if(p==null||alpha<=0.002)return;
+        gc.save();gc.setGlobalAlpha(gc.getGlobalAlpha()*AnimationQuality.clamp(alpha));
+        if(p.mirror())gc.scale(-1,1);
+        if(p.frame()!=null){
+            var f=p.frame();
+            gc.drawImage(f.image(),f.x(),f.y(),f.size(),f.size(),-p.w()/2,p.foot()-p.h(),p.w(),p.h());
+        }else gc.drawImage(p.image(),-p.w()/2,p.foot()-p.h(),p.w(),p.h());
+        gc.restore();
+    }
+    private static void paintBlend(GraphicsContext gc,SpritePart from,SpritePart to,double mix){
+        if(to==null||mix<=0.002||from.equals(to)){paintPart(gc,from,1);return;}
+        if(mix>=0.998){paintPart(gc,to,1);return;}
+        var alpha=AnimationQuality.overlapWeights(mix);
+        paintPart(gc,from,alpha.from());paintPart(gc,to,alpha.to());
+    }
+    private static void paintBuildingCollapse(GraphicsContext gc,SpritePart sprite,Pose pose){
+        double t=pose.deathProgress(),w=sprite.w(),h=sprite.h();
+        // Use the original artwork intact at the first instant. Every fragment samples
+        // a contiguous region of that same directional texture at native resolution.
+        if(t<.04){paintPart(gc,sprite,1);return;}
+        var image=sprite.image();
+        for(var f:BuildingCollapse.fragments(pose.identity(),t,w,h)){
+            if(f.opacity()<=.002)continue;
+            double fw=f.width()*w,fh=f.height()*h;
+            double cx=-w/2+(f.left()+f.width()/2)*w+f.dx();
+            double cy=sprite.foot()-h+(f.top()+f.height()/2)*h+f.dy();
             gc.save();
-            if(pose.deathProgress()>=0){
-                double t=pose.deathProgress();
-                if(unit&&deathFrame==null){gc.rotate((SpriteDirection.mirrorNeutralAngle(direction)?-1:1)*t*80);gc.scale(1,1-0.35*t);}
-                if(building){gc.translate(0,Math.min(h*0.25,30)*t);gc.scale(1,1-0.40*t);}
+            gc.setGlobalAlpha(f.opacity());
+            gc.translate(cx,cy);gc.rotate(f.angle());gc.scale(1,f.scaleY());
+            gc.drawImage(image,f.left()*image.getWidth(),f.top()*image.getHeight(),
+                    f.width()*image.getWidth(),f.height()*image.getHeight(),-fw/2,-fh/2,fw,fh);
+            gc.restore();
+        }
+    }
+    private void drawObject(GraphicsContext gc,PreviewMap.MapObject object,int direction,int cameraDirection,Pose pose){
+        String path=object.category()+"/"+(object.faction().isBlank()?"":object.faction()+"/")+object.type()+".png";
+        boolean building="buildings".equals(object.category()),unit="units".equals(object.category());
+        SpritePart sprite=part(path,object,direction,pose.visual());
+        if(sprite!=null){
+            double w=sprite.w(),h=sprite.h(),shadowFoot=building?(object.width()+object.height())*8.0:0;
+            double sw=building?w*.83:unit?Math.min(w,"horseArcher".equals(object.type())?46:"artillery".equals(object.type())?58:28):w*.82;
+            double sh=building?Math.max(14,w*.16):unit?9:Math.max(8,w*.18);
+            double side=SpriteDirection.screenX(direction),vertical=SpriteDirection.screenY(direction);
+            boolean dying=pose.deathProgress()>=0;
+            var collapse=dying?AnimationQuality.collapse(object.type(),building,pose.deathProgress(),side,h,sw/2):null;
+
+            gc.save();
+            if(dying)gc.setGlobalAlpha(collapse.opacity());
+            CombatFxRenderer.shadow(gc,-sw/2,shadowFoot-sh*.68,sw,sh);
+            gc.restore();
+
+            if(dying&&building){
+                paintBuildingCollapse(gc,sprite,pose);
+                return; // particles are drawn separately over the fractured structure
+            }
+            gc.save();
+            if(dying){
+                gc.setGlobalAlpha(collapse.opacity());
+                gc.translate(collapse.offsetX(),shadowFoot+collapse.offsetY());
+                gc.rotate(collapse.tilt());gc.scale(collapse.scaleX(),collapse.scaleY());gc.translate(0,-shadowFoot);
+            }else if(unit){
+                var motion=AnimationQuality.unitMotion(object.type(),pose.visual(),pose.identity(),pose.timeNanos(),side,vertical);
+                // Smooth the small body offsets at clip/direction changes as well as the sprite image.
+                if(pose.previousVisual()!=null&&pose.poseMix()<1){
+                    int priorAngle=assets.resolveUnitAngle(path,SpriteDirection.angleForUnit(pose.previousVisual().facing(),cameraDirection));
+                    var before=AnimationQuality.unitMotion(object.type(),pose.previousVisual(),pose.identity(),pose.timeNanos(),
+                            SpriteDirection.screenX(priorAngle),SpriteDirection.screenY(priorAngle));
+                    double m=pose.poseMix();
+                    motion=new AnimationQuality.Motion(lerp(before.x(),motion.x(),m),lerp(before.y(),motion.y(),m),
+                            lerp(before.scaleX(),motion.scaleX(),m),lerp(before.scaleY(),motion.scaleY(),m),lerp(before.tilt(),motion.tilt(),m));
+                }
+                gc.translate(motion.x(),motion.y());gc.rotate(motion.tilt());gc.scale(motion.scaleX(),motion.scaleY());
             }
             if(building&&!pose.complete()){
-                double progress=pose.requiredBuildTicks()>0?Math.max(0,Math.min(1,pose.buildTicks()/(double)pose.requiredBuildTicks())):0;
-                gc.setGlobalAlpha(0.4+0.6*progress);
+                double progress=pose.requiredBuildTicks()>0?AnimationQuality.clamp(pose.buildTicks()/(double)pose.requiredBuildTicks()):0;
+                gc.setGlobalAlpha(.4+.6*progress);
             }
-            // Neutral images face screen-right. Mirror only as a temporary left/right fallback.
-            // True four-direction PNGs, when present, are always drawn exactly as authored.
-            if(unit&&!(animated?frame.directional():exact!=null)&&SpriteDirection.mirrorNeutralAngle(direction)) gc.scale(-1,1);
-            double recoil=0;
-            if(pose.visual()!=null&&pose.visual().clip()==AnimationDirector.Clip.ATTACK&&"artillery".equals(object.type()))
-                recoil=pose.visual().actionProgress()>=AnimationDirector.RELEASE
-                        ?4*Math.exp(-9*(pose.visual().actionProgress()-AnimationDirector.RELEASE)):0;
-            double recoilX=recoil*SpriteDirection.screenX(direction),recoilY=recoil*SpriteDirection.screenY(direction)*0.5;
-            if(animated)gc.drawImage(frame.image(),frame.x(),frame.y(),frame.size(),frame.size(),-w/2-recoilX,foot-h-bob-recoilY,w,h);
-            else gc.drawImage(sprite,-w/2-recoilX,foot-h-bob-recoilY,w,h);
+            if(building&&!dying&&pose.timeNanos()!=0){
+                var tint=CombatFxRenderer.tint(AnimationQuality.damageOpacity(object.hp(),pose.maxHp(),pose.complete()));
+                if(tint!=null)gc.setEffect(tint);
+            }
+            if(dying||!unit||pose.visual()==null){
+                paintPart(gc,sprite,1);
+            }else if(pose.previousVisual()!=null&&pose.poseMix()<1){
+                int priorAngle=assets.resolveUnitAngle(path,SpriteDirection.angleForUnit(pose.previousVisual().facing(),cameraDirection));
+                var before=part(path,object,priorAngle,pose.previousVisual());
+                if(before==null)paintPart(gc,sprite,1);else paintBlend(gc,before,sprite,pose.poseMix());
+            }else{
+                var blend=AnimationQuality.frames(pose.visual());
+                if(blend.mix()>0){
+                    var after=part(path,object,direction,blend.to());
+                    paintBlend(gc,sprite,after,blend.mix());
+                }else paintPart(gc,sprite,1);
+            }
             gc.restore();
-        } else switch (object.type()) {
+            gc.setEffect(null);
+            if(building&&!dying&&pose.timeNanos()!=0){
+                var damage=AnimationQuality.damage(object.hp(),pose.maxHp(),pose.complete());
+                if(damage.ordinal()>=AnimationQuality.Damage.DAMAGED.ordinal())
+                    CombatFxRenderer.particles(gc,CombatParticles.building(pose.identity(),object.type(),damage,pose.timeNanos(),w,h,shadowFoot));
+            }
+        } else {
+            gc.save();
+            if(pose.deathProgress()>=0)gc.setGlobalAlpha(1-AnimationQuality.smooth(pose.deathProgress()));
+            switch (object.type()) {
 
             case "tree", "wood" -> drawTree(gc);
 
@@ -269,6 +331,8 @@ public final class EntityRenderer {
                 }
             }
         }
+            gc.restore();
+        }
 
         if (object.amount() > 0) {
 
@@ -285,47 +349,30 @@ public final class EntityRenderer {
         }
     }
 
+    private static double lerp(double a,double b,double t){return a+(b-a)*AnimationQuality.clamp(t);}
     private void drawEffects(GraphicsContext gc,Pose p,int direction){
+        var o=p.object();
         if(p.deathProgress()>=0){
-            dust(gc,p.deathProgress(),"buildings".equals(p.object().category())?38:15);
+            boolean building="buildings".equals(o.category());
+            double radius=building?Math.max(18,(o.width()+o.height())*10.0):"horseArcher".equals(o.type())?22:15;
+            gc.save();gc.translate(0,building?(o.width()+o.height())*7.0:0);
+            CombatFxRenderer.particles(gc,CombatParticles.collapse(p.identity(),building,p.deathProgress(),radius));
+            gc.restore();
             return;
         }
-        var v=p.visual();
-        if(v==null)return;
+        var v=p.visual();if(v==null)return;
         double side=SpriteDirection.screenX(direction),vertical=SpriteDirection.screenY(direction);
         if(v.clip()==AnimationDirector.Clip.WORK&&v.actionProgress()>=0.5){
-            double t=(v.actionProgress()-0.5)*2;
-            gc.save();gc.translate(side*12,vertical*6);dust(gc,t,10);gc.restore();
-        }
-        if(v.clip()==AnimationDirector.Clip.ATTACK&&v.actionProgress()>=AnimationDirector.RELEASE&&"artillery".equals(p.object().type())){
-            double t=Math.max(0,(v.actionProgress()-AnimationDirector.RELEASE)/(1-AnimationDirector.RELEASE));
-            var o=p.object();
-            String path=o.category()+"/"+o.faction()+"/"+o.type()+".png";
-            boolean authored=assets.getExactAngleImage(path,direction)!=null;
-            gc.save();gc.translate(side*(authored?31:27),-24+vertical*18);
-            gc.setFill(Color.web("#F9CC72",Math.max(0,0.85-t*3)));
-            gc.fillOval(-5,-5,10,10);
-            gc.setFill(Color.web("#B8B4A6",Math.max(0,0.52*(1-t))));
-            gc.fillOval(side*7-9-8*t,-8-8*t,18+16*t,16+12*t);
-            gc.restore();
+            double t=(v.actionProgress()-.5)*2;
+            gc.save();gc.translate(side*12,vertical*6);
+            CombatFxRenderer.particles(gc,CombatParticles.work(p.identity(),t));gc.restore();
         }
         if(v.hitProgress()<1){
+            // A small non-bloody hit glint only for a real server HP decrease.
             double t=v.hitProgress();
-            gc.setStroke(Color.web("#F5D7A1",0.7*(1-t)));gc.setLineWidth(1.5);
-            for(int i=0;i<4;i++){
-                double a=i*Math.PI/2+0.4,r=6+11*t;
-                gc.strokeLine(Math.cos(a)*r,-23+Math.sin(a)*r,
-                        Math.cos(a)*(r+5),-23+Math.sin(a)*(r+5));
-            }
-        }
-    }
-    private static void dust(GraphicsContext gc,double t,double radius){
-        double alpha=Math.max(0,0.32*(1-t));
-        gc.setFill(Color.web("#C2B39A",alpha));
-        for(int i=0;i<5;i++){
-            double x=(i-2)*radius*0.34*(0.4+t);
-            double r=2+radius*0.16*t;
-            gc.fillOval(x-r,-(i%2)*2-8*t-r,r*2,r*1.3);
+            gc.save();gc.translate(0,"buildings".equals(o.category())?-30:-23);
+            CombatFxRenderer.particles(gc,CombatParticles.impact(AnimationDirector.ImpactKind.MELEE,p.identity(),t));
+            gc.restore();
         }
     }
 

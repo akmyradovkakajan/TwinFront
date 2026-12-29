@@ -79,23 +79,48 @@ public final class GameRenderer {
             for(var e:snapshot.entities()){
                 var o=e.sprite();
                 var pos=motion==null?new SnapshotMotion.Position(o.x(),o.y()):motion.position(e,now);
+                var sample=animations==null?null:animations.presentation(e,motion,now);
                 poses.add(new EntityRenderer.Pose(o,pos.x(),pos.y(),selected.contains(e.id()),e.maxHp(),
                         e.buildTicks(),e.requiredBuildTicks(),e.complete(),
                         e.unit()?(motion==null?e.facing():motion.facing(e,now)):null,
                         motion!=null&&motion.moving(e,now),now,
-                        animations==null?null:animations.visual(e,motion,now),-1));
+                        sample==null?null:sample.current(),-1,e.id(),sample==null?null:sample.previous(),sample==null?1:sample.mix()));
             }
             if(animations!=null)for(var g:animations.ghosts(now)){
                 var e=g.entity();
                 poses.add(new EntityRenderer.Pose(e.sprite(),g.x(),g.y(),false,0,0,0,true,
-                        g.facing(),false,now,null,g.progress()));
+                        g.facing(),false,now,g.lastPose(),g.progress(),e.id(),null,1));
             }
             entityRenderer.renderPosed(gc,camera,poses,width,height);
-            if(animations!=null)drawProjectiles(gc,camera,width,height,animations,now);
+            if(animations!=null){
+                drawMuzzles(gc,camera,width,height,animations,now);
+                drawProjectiles(gc,camera,width,height,animations,now);
+                drawImpacts(gc,camera,width,height,animations,now);
+            }
         }
     }
 
-    // Display-only flight from the last confirmed attack; the server has already resolved HP.
+    private static boolean visible(double x,double y,double width,double height,double margin){
+        return x>=-margin&&x<=width+margin&&y>=-margin&&y<=height+margin;
+    }
+    private static int shotAngle(double ax,double ay,double bx,double by,Camera camera){
+        return SpriteDirection.angleForUnit(SpriteDirection.fromVector(bx-ax,by-ay,"SOUTH"),camera.getDirection());
+    }
+    private void drawMuzzles(GraphicsContext gc,Camera camera,double width,double height,
+                             AnimationDirector animations,long now){
+        var origin=camera.getOrigin(width,height);double zoom=camera.getZoom();
+        for(var shot:animations.muzzles(now)){
+            var a=IsometricProjection.gridToScreen(shot.fromX(),shot.fromY(),camera.getDirection(),origin.getX(),origin.getY(),zoom);
+            int angle=shotAngle(shot.fromX(),shot.fromY(),shot.toX(),shot.toY(),camera);
+            double side=SpriteDirection.screenX(angle),vertical=SpriteDirection.screenY(angle);
+            double x=a.getX()+31*side*zoom,y=a.getY()+(-24+vertical*18)*zoom;
+            if(!visible(x,y,width,height,90*zoom))continue;
+            gc.save();gc.translate(x,y);gc.scale(zoom,zoom);
+            CombatFxRenderer.particles(gc,CombatParticles.muzzle(shot.seed(),shot.progress(),side,vertical));
+            gc.restore();
+        }
+    }
+    // Display-only flight: the server owns HP, impact timing and collision.
     private void drawProjectiles(GraphicsContext gc,Camera camera,double width,double height,
                                  AnimationDirector animations,long now){
         var origin=camera.getOrigin(width,height);
@@ -103,27 +128,40 @@ public final class GameRenderer {
         for(var shot:animations.projectiles(now)){
             var a=IsometricProjection.gridToScreen(shot.fromX(),shot.fromY(),camera.getDirection(),origin.getX(),origin.getY(),zoom);
             var b=IsometricProjection.gridToScreen(shot.toX(),shot.toY(),camera.getDirection(),origin.getX(),origin.getY(),zoom);
-            double t=shot.progress();
             boolean cannon="artillery".equals(shot.type());
-            double launch=("horseArcher".equals(shot.type())?43:cannon?32:34)*zoom;
-            double dx=b.getX()-a.getX(),dy=b.getY()-a.getY()+launch-18*zoom;
-            double arc=4*Math.sin(Math.PI*t)*(cannon?13:22)*zoom;
-            double x=a.getX()+dx*t,y=a.getY()-launch+dy*t-arc;
-            if(x<-30||x>width+30||y<-30||y>height+30)continue;
+            int angle=shotAngle(shot.fromX(),shot.fromY(),shot.toX(),shot.toY(),camera);
+            double side=SpriteDirection.screenX(angle),vertical=SpriteDirection.screenY(angle);
+            double sx=a.getX()+(cannon?31:12)*side*zoom;
+            double sy=a.getY()+(cannon?-24+vertical*18:("horseArcher".equals(shot.type())?-43:-34)+vertical*8)*zoom;
+            var f=CombatParticles.flight(sx,sy,b.getX(),b.getY()-18*zoom,(cannon?18:22)*zoom,shot.progress());
+            double x=f.x(),y=f.y();
+            if(!visible(x,y,width,height,30*zoom))continue;
             gc.save();
             if(cannon){
-                gc.setFill(Color.web("#41372D",0.8));gc.fillOval(x-3*zoom,y-3*zoom,6*zoom,6*zoom);
-                gc.setFill(Color.web("#E6D6B7",0.45));gc.fillOval(x-1.5*zoom,y-2*zoom,2*zoom,2*zoom);
+                var len=Math.hypot(f.vx(),f.vy());
+                if(len>0){gc.setStroke(Color.web("#57534A",.27));gc.setLineWidth(2*zoom);
+                    gc.strokeLine(x-f.vx()/len*12*zoom,y-f.vy()/len*12*zoom,x,y);}
+                gc.setFill(Color.web("#3B332C"));gc.fillOval(x-3*zoom,y-3*zoom,6*zoom,6*zoom);
+                gc.setFill(Color.web("#E6D6B7",.55));gc.fillOval(x-1.6*zoom,y-2*zoom,2*zoom,2*zoom);
             }else{
-                double vx=dx,vy=dy-4*Math.PI*Math.cos(Math.PI*t)*22*zoom;
-                double l=Math.hypot(vx,vy);
+                double l=Math.hypot(f.vx(),f.vy());
                 if(l>0){
-                    gc.setStroke(Color.web("#634922"));gc.setLineWidth(Math.max(1,1.4*zoom));
-                    gc.strokeLine(x-vx/l*15*zoom,y-vy/l*15*zoom,x,y);
+                    gc.setStroke(Color.web("#634922"));gc.setLineWidth(Math.max(0.8,1.4*zoom));
+                    gc.strokeLine(x-f.vx()/l*15*zoom,y-f.vy()/l*15*zoom,x,y);
                     gc.setFill(Color.web("#D2D0BA"));gc.fillOval(x-1.5*zoom,y-1.5*zoom,3*zoom,3*zoom);
                 }
             }
             gc.restore();
+        }
+    }
+    private void drawImpacts(GraphicsContext gc,Camera camera,double width,double height,
+                             AnimationDirector animations,long now){
+        var origin=camera.getOrigin(width,height);double zoom=camera.getZoom();
+        for(var hit:animations.impacts(now)){
+            var b=IsometricProjection.gridToScreen(hit.x(),hit.y(),camera.getDirection(),origin.getX(),origin.getY(),zoom);
+            if(!visible(b.getX(),b.getY(),width,height,100*zoom))continue;
+            gc.save();gc.translate(b.getX(),b.getY()-18*zoom);gc.scale(zoom,zoom);
+            CombatFxRenderer.particles(gc,CombatParticles.impact(hit.kind(),hit.seed(),hit.progress()));gc.restore();
         }
     }
 

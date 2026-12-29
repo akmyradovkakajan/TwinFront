@@ -1,0 +1,20 @@
+Lords Of Kings — Student 1 — Stage11D — verification (2026-12-29)
+Baseline: Stage11C integrated client, existing Student 2/3 server and Student 4 Shared classes.
+Platform: Linux Java 21.0.13.1; JUnit Jupiter 5.10.2; existing compiled dependencies. No JavaFX native desktop runtime in this environment.
+
+PASS: Java compilation of AnimationDirector, AnimationQuality, CombatParticles, both new test classes and the previous animation tests.
+PASS: 17 newly added JUnit cases (10 animation/particle quality, 7 combat timeline).
+PASS: 35 focused animation tests total (including earlier animation/timeline tests), zero failures/aborts/skips.
+PASS: 66 focused frontend regression tests total including eight-direction movement, garrison presentation, interactions and safe exit, zero failures/aborts/skips.
+PASS: 427 integrated available JUnit regression tests, zero failures/aborts/skips. Includes the new animation tests, earlier frontend reliability, audio, settings, movement, garrison/safe-exit, Shared validation and server/network test classes. Counts overlap; do not add them.
+PASS: Java compiler parsed all 7 production Java sources in this update without syntax errors. This is syntax verification, not a complete JavaFX compilation.
+PASS: Existing 80 directional unit atlases observed in Stage10C resources; the update contains no asset replacements, backend files or resource changes.
+
+Still to execute on student's Windows machine:
+- Full Maven clean install (with JavaFX dependencies), actual two-window multiplayer rendering.
+- Visual inspection of 8-direction movement, idle/work/attack transitions, cannon recoil/muzzle alignment, arrow flight, building damage and death; performance compared to baseline.
+- Desktop NFR-001 400-active-unit / 10-minute FPS benchmark, not claimed.
+- Full actual end-to-end combat/garrison with latest Student 2/3 features. The client cannot invent a confirmed attack/death when the server does not send it.
+- Existing development manifest remains DEVELOPMENT, not OFFICIAL.
+
+Limitations: the new effects are presentation-only. Server HP/cooldown event timing is authoritative; the cosmetic projectile arrival does not delay server damage. Procedural collapse uses existing sprite silhouettes, not newly authored death atlases. No claim of live Windows visual verification.

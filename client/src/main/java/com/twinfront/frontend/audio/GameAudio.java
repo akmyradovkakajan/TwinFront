@@ -5,6 +5,7 @@ import java.io.*;
 import java.util.EnumMap;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.locks.LockSupport;
 
 /**
  * Java Sound output runs on one daemon thread, never on JavaFX rendering/network threads.
@@ -15,7 +16,8 @@ public final class GameAudio implements AutoCloseable {
     private static final AudioFormat FORMAT=new AudioFormat(44100,16,2,true,false);
     private static final int CHUNK=441*4; // 10 ms, stereo PCM
     private record State(boolean enabled,int volume,boolean menu,long generation) {}
-    private record Request(AudioCue cue,int previewVolume,long generation) {}
+    private record Request(AudioCue cue,int previewVolume,long generation,long createdAt) {}
+    private static final long STALE_NS=250_000_000L;
     private volatile State state=new State(true,80,false,0);
     private final ArrayBlockingQueue<Request> pending=new ArrayBlockingQueue<>(32);
     private final EnumMap<AudioCue,Long> last=new EnumMap<>(AudioCue.class);
@@ -48,7 +50,7 @@ public final class GameAudio implements AutoCloseable {
         long now=System.nanoTime();
         Long previous=last.get(cue);
         if(previous!=null&&now-previous<cue.minIntervalNanos)return;
-        if(pending.offer(new Request(cue,-1,s.generation())))last.put(cue,now);
+        if(pending.offer(new Request(cue,-1,s.generation(),now)))last.put(cue,now);
         start();
     }
 
@@ -56,7 +58,7 @@ public final class GameAudio implements AutoCloseable {
     public synchronized void preview(boolean enabled,int volume) {
         if(closed||!enabled||volume<=0)return;
         State s=state;
-        pending.offer(new Request(AudioCue.CONFIRM,Math.min(100,volume),s.generation()));
+        pending.offer(new Request(AudioCue.CONFIRM,Math.min(100,volume),s.generation(),System.nanoTime()));
         start();
     }
 
@@ -74,15 +76,25 @@ public final class GameAudio implements AutoCloseable {
         try {
             short[] music=load("/audio/menu.wav");
             EnumMap<AudioCue,short[]> clips=new EnumMap<>(AudioCue.class);
-            for(AudioCue cue:AudioCue.values())clips.put(cue,load("/audio/"+cue.file+".wav"));
+            for(AudioCue cue:AudioCue.values()){
+                try{clips.put(cue,AudioOnset.trim(load("/audio/"+cue.file+".wav"),44100));}
+                catch(IOException|UnsupportedAudioFileException ex){
+                    // A missing optional effect must not silence the whole game.
+                    if(cue!=AudioCue.COLLAPSE)throw ex;
+                }
+            }
             PcmMixer mixer=new PcmMixer(music);
             try(SourceDataLine line=AudioSystem.getSourceDataLine(FORMAT)) {
-                line.open(FORMAT,CHUNK*4);
+                line.open(FORMAT,CHUNK*3);
                 line.start();
                 status="Audio ready.";
                 byte[] buffer=new byte[CHUNK];
                 long generation=-1;
                 while(!closed) {
+                    // Do not fill a device's potentially much larger default buffer.
+                    // Keep the software lead to roughly two chunks (~20ms).
+                    int queued=Math.max(0,line.getBufferSize()-line.available());
+                    if(queued>CHUNK*2){LockSupport.parkNanos(2_000_000L);continue;}
                     State s=state;
                     if(generation!=s.generation()){
                         mixer.dropEffects();generation=s.generation();
@@ -95,6 +107,8 @@ public final class GameAudio implements AutoCloseable {
                         if(request==null)continue;
                         if(request.generation()>generation){pending.offer(request);break;}
                         if(request.generation()!=generation)continue;
+                        if(request.previewVolume()<0&&request.cue()!=AudioCue.RESULT&&
+                                System.nanoTime()-request.createdAt()>STALE_NS)continue;
                         if(request.previewVolume()>=0||(s.enabled()&&s.volume()>0))
                             mixer.play(clips.get(request.cue()),request.previewVolume());
                     }

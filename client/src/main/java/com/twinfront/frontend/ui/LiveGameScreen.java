@@ -35,6 +35,8 @@ public final class LiveGameScreen {
     private final GameRenderer renderer=new GameRenderer();
     private final InteractionRules rules=new InteractionRules();
     private final AnimationDirector animations=new AnimationDirector();
+    private final MatchEndCinematic endCinematic=new MatchEndCinematic();
+    private OutcomePresentation pendingOutcome;
     private final SnapshotMotion motion=new SnapshotMotion(renderer.getMap()::moveSpeed);
     private final InputController input=new InputController(canvas,camera,this::render);
     private final Label hud=new Label("Waiting for server snapshot…"), info=new Label(),
@@ -66,6 +68,13 @@ public final class LiveGameScreen {
         @Override public void handle(long ignored){
             long now=System.nanoTime();
             refreshConnectionNotice();
+            advanceEndCinematic(now);
+            if((!disconnected||ended)&&(pendingOutcome!=null||!ended)){
+                for(var cue:animations.drainSounds(now))scenes.audio().play(switch(cue){
+                    case MELEE -> AudioCue.SWORD; case ARROW -> AudioCue.ARROW;
+                    case CANNON -> AudioCue.CANNON; case COLLAPSE -> AudioCue.COLLAPSE;
+                });
+            }else animations.discardSounds();
             if(!blocked()&&!gatherOrders.isEmpty()&&now-lastGatherSend>=110_000_000L){
                 Gather order=gatherOrders.removeFirst();lastGatherSend=now;
                 var worker=snapshot.entity(order.worker());
@@ -73,9 +82,11 @@ public final class LiveGameScreen {
                 if(own(worker)&&worker.unit()&&"worker".equals(worker.sprite().type())&&node!=null)
                     send("GATHER",Frames.JSON.createObjectNode().put("unitId",worker.id()).put("resourceNodeId",node.id()));
             }
-            boolean active=motion.active(now)||animations.active(now);
+            boolean active=motion.active(now)|animations.active(now);
+            boolean ambient=!ended&&!disconnected&&animations.ambientActive();
+            long frameInterval=(active||renderDirty)?15_000_000L:32_000_000L;
             // Coalesce network snapshots and input changes onto the single JavaFX render pulse.
-            if((renderDirty||active||wasAnimating)&&now-lastFrame>=15_000_000L){
+            if((renderDirty||active||wasAnimating||ambient)&&now-lastFrame>=frameInterval){
                 renderDirty=false;drawMap(now);lastFrame=now;wasAnimating=active;
             }
         }
@@ -85,6 +96,8 @@ public final class LiveGameScreen {
     public Parent createView(){
         renderer.preloadAnimations();
         BorderPane root=new BorderPane();root.getStyleClass().add("game-root");
+        // Lock orders, camera and lobby controls during the short final presentation.
+        root.addEventFilter(javafx.scene.input.InputEvent.ANY,e->{if(endCinematic.pending())e.consume();});
         var css=LiveGameScreen.class.getResource("/css/game.css");if(css!=null)root.getStylesheets().add(css.toExternalForm());
         Button base=new Button("My base"),reset=new Button("Reset camera"),menu=new Button("Menu [Esc]");
         base.setOnAction(e->{focusBase();canvas.requestFocus();render();});
@@ -181,7 +194,7 @@ public final class LiveGameScreen {
             }else if(e.getCode()==KeyCode.X){stopSelection();render();e.consume();}
         });
         canvas.sceneProperty().addListener((o,oldScene,newScene)->{
-            if(newScene==null){animator.stop();gatherOrders.clear();animations.clear();}else animator.start();
+            if(newScene==null){animator.stop();gatherOrders.clear();animations.clear();endCinematic.clear();pendingOutcome=null;}else animator.start();
         });
         Platform.runLater(()->{canvas.requestFocus();render();});
         screenLayer=new StackPane(root);
@@ -376,6 +389,7 @@ public final class LiveGameScreen {
         if(alert.showAndWait().orElse(ButtonType.NO)==ButtonType.YES&&!blocked())send("SURRENDER",Frames.JSON.createObjectNode());
     }
     private void showMenu(){
+        if(endCinematic.pending())return;
         if(windowExit.busy()||closeScheduled)return;
         if(ended||(disconnected&&network.isClosed())){scenes.showLobbyMenu();return;}
         if(network.isRecovering()||!network.isReady()){
@@ -424,8 +438,6 @@ public final class LiveGameScreen {
                         disconnected=false;
                     }
                     long now=System.nanoTime();
-                    if(!recovered&&!ended&&!disconnected)
-                        BattleAudioCues.attacks(snapshot,next,network.playerId()).forEach(scenes.audio()::play);
                     animations.accept(next,now);motion.accept(next,now);snapshot=next;
                 }catch(RuntimeException ex){
                     network.close();disconnected=true;garrisonRequest=null;gatherOrders.clear();status.setText("Invalid live snapshot; disconnected.");handleExit(windowExit.lost());render();return;
@@ -461,9 +473,39 @@ public final class LiveGameScreen {
     private void showResult(com.fasterxml.jackson.databind.JsonNode result){
         if(ended)return;
         ended=true;cancelPlacement();gatherOrders.clear();garrisonRequest=null;
+        pressed=false;dragging=false;selectedUnits.clear();selectedBuilding=null;inspected=null;
         handleExit(windowExit.authoritativeEnd());
-        scenes.audio().play(AudioCue.RESULT);
         OutcomePresentation outcome=OutcomePresentation.from(result,network.playerId(),renderer.getMap().tickRate());
+        if(outcome.kind()!=OutcomePresentation.Kind.UNAVAILABLE&&
+                endCinematic.begin(result.path("resultReason").asText(),result.path("winnerPlayerId").asText(null),
+                        network.playerId(),System.nanoTime())){
+            pendingOutcome=outcome;
+            status.setText("Match ended • Fortress destruction");
+            renderDirty=true;
+            refreshConnectionNotice();
+            return;
+        }
+        presentOutcome(outcome);
+    }
+    private void advanceEndCinematic(long now){
+        if(pendingOutcome==null)return;
+        var step=endCinematic.advance(now,animations.ghosts(now));
+        if(step.focus()!=null){
+            var g=step.focus();var o=g.entity().sprite();
+            camera.focusOn(g.x()+(o.width()-1)/2.0,g.y()+(o.height()-1)/2.0);
+            if(camera.getZoom()<1.0&&canvas.getWidth()>0&&canvas.getHeight()>0)
+                camera.zoomAt(1.0-camera.getZoom(),canvas.getWidth()/2,canvas.getHeight()/2,canvas.getWidth(),canvas.getHeight());
+            renderDirty=true;
+        }
+        if(step.showResult()){
+            var outcome=pendingOutcome;pendingOutcome=null;
+            presentOutcome(outcome);
+            render();
+        }
+    }
+    private void presentOutcome(OutcomePresentation outcome){
+        animations.discardSounds();
+        scenes.audio().play(AudioCue.RESULT);
         status.setText(outcome.kind().label+" | "+outcome.reason());
         status.getStyleClass().add("game-result");
         refreshConnectionNotice();
@@ -487,7 +529,7 @@ public final class LiveGameScreen {
     }
     public void networkStatus(String message){
         boolean lost=!network.isReady();
-        if(lost&&!disconnected){
+        if(lost&&!disconnected&&!ended){
             cancelPlacement();gatherOrders.clear();animations.clear();motion.clear();
             pressed=false;dragging=false;
             garrisonRequest=null;showCommanderNotice("");
@@ -587,7 +629,7 @@ public final class LiveGameScreen {
                 for(var t:b.queue())q.append("\n").append(InteractionRules.label(t.type())).append(" · ").append(String.format(Locale.ROOT,"%.1fs",t.remainingTicks()/(double)renderer.getMap().tickRate()));
                 queueLabel.setText(q.toString());
             }else queueLabel.setText("");
-            stop.setDisable(blocked()||selectedUnits.isEmpty());surrender.setDisable(blocked());back.setDisable(closeScheduled||windowExit.busy()||(!ended&&!(disconnected&&network.isClosed())));
+            stop.setDisable(blocked()||selectedUnits.isEmpty());surrender.setDisable(blocked());back.setDisable(endCinematic.pending()||closeScheduled||windowExit.busy()||(!ended&&!(disconnected&&network.isClosed())));
         }finally{updating=false;}
     }
     private void render(){
