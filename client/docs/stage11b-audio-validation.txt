@@ -1,0 +1,8 @@
+menu.wav              60.00s peak= -2.86 dBFS rms=-22.74 dBFS bytes=10584078
+confirm.wav            0.65s peak= -4.67 dBFS rms=-30.34 dBFS bytes=114738
+sword.wav              1.05s peak= -2.40 dBFS rms=-28.67 dBFS bytes=185298
+arrow.wav              1.00s peak= -3.30 dBFS rms=-28.57 dBFS bytes=176478
+cannon.wav             1.70s peak= -1.72 dBFS rms=-24.17 dBFS bytes=299958
+construction.wav       1.00s peak= -3.60 dBFS rms=-28.86 dBFS bytes=176478
+gather.wav             1.17s peak= -4.51 dBFS rms=-31.09 dBFS bytes=206466
+result.wav             3.00s peak= -3.10 dBFS rms=-20.51 dBFS bytes=529278

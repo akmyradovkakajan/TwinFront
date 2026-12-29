@@ -2,7 +2,7 @@ package com.twinfront.frontend.ui;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.twinfront.client.settings.LocalSettingsStore;
+import com.twinfront.frontend.audio.AudioCue;
 import com.twinfront.frontend.network.NetworkClient;
 import com.twinfront.shared.protocol.Frames;
 import javafx.application.Platform;
@@ -56,6 +56,8 @@ public final class LobbyMenu {
     public LobbyMenu(SceneManager scenes,Entry entry){this.scenes=scenes;this.entry=entry;}
 
     public Parent createView(){
+        var preferences=scenes.settings();
+        host.setText(preferences.serverHost);port.setText(Integer.toString(preferences.serverPort));
         host.setPromptText("Server address");host.setPrefColumnCount(15);host.setMaxWidth(Double.MAX_VALUE);
         port.setPromptText("Port");port.setPrefColumnCount(5);port.setMaxWidth(94);
         code.setPromptText("6-digit room code");code.setPrefColumnCount(10);code.setMaxWidth(Double.MAX_VALUE);
@@ -166,7 +168,7 @@ public final class LobbyMenu {
         String address=host.getText().trim();
         if(address.isEmpty()){status.setText("Enter a server address.");return;}
         String id=guest.isSelected()?UUID.randomUUID().toString():
-                new LocalSettingsStore(LocalSettingsStore.defaultPath()).load().playerId;
+                scenes.settings().playerId;
         int session=++generation;
         network=new NetworkClient(id,f->Platform.runLater(()->{if(session==generation)received(f);}),
                 message->Platform.runLater(()->{if(session==generation){
@@ -250,7 +252,9 @@ public final class LobbyMenu {
             boolean isReady=p.path("ready").asBoolean();
             String connected=p.path("connected").isBoolean()&&!p.path("connected").asBoolean()?" · Disconnected":"";
             Label label=labels[slot-1];
-            label.setText("Player "+slot+" · "+role+(player.equals(network.playerId())?" (you)":"")+"\n"
+            String ownName=player.equals(network.playerId())?
+                    (guest.isSelected()?"Local test guest":scenes.settings().displayName):"Player "+slot;
+            label.setText(ownName+" · "+role+(player.equals(network.playerId())?" (you)":"")+"\n"
                     +faction+"\n"+(isReady?"Ready":"Not ready")+connected);
             label.pseudoClassStateChanged(CHOSEN,isReady);
         }
@@ -283,8 +287,9 @@ public final class LobbyMenu {
         }
         if(match!=null){match.received(f);return;}
         switch(type){
-            case "ROOM_CREATED" -> {code.setText(f.path("roomId").asText());status.setText("Room created. Share the code.");}
+            case "ROOM_CREATED" -> {scenes.audio().play(AudioCue.CONFIRM);code.setText(f.path("roomId").asText());status.setText("Room created. Share the code.");}
             case "JOIN_RESULT","ROOM_ACTION_RESULT","ERROR" -> {
+                if(!"ERROR".equals(type)&&payload.path("accepted").asBoolean(false))scenes.audio().play(AudioCue.CONFIRM);
                 String message=payload.path("code").asText(type)+" "+payload.path("message").asText("");
                 status.setText(message);
                 if(type.equals("ERROR")&&payload.has("loadingId")){

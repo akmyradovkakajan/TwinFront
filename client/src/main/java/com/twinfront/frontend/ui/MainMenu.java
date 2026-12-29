@@ -23,14 +23,9 @@ public final class MainMenu {
         Button join=MenuTheme.button("Join room","front-primary");
         Button settings=MenuTheme.button("Settings","front-secondary");
         Button exit=MenuTheme.button("Exit game","front-secondary");
-        create.setOnAction(e->scenes.showLobbyMenu(LobbyMenu.Entry.CREATE));
-        join.setOnAction(e->scenes.showLobbyMenu(LobbyMenu.Entry.JOIN));
-        settings.setOnAction(e->{
-            Alert alert=new Alert(Alert.AlertType.INFORMATION,"Settings will be available in the next update.");
-            alert.setTitle("Settings");alert.setHeaderText(null);
-            if(settings.getScene()!=null)alert.initOwner(settings.getScene().getWindow());
-            alert.showAndWait();
-        });
+        create.setOnAction(e->{scenes.audio().play(com.twinfront.frontend.audio.AudioCue.CONFIRM);scenes.showLobbyMenu(LobbyMenu.Entry.CREATE);});
+        join.setOnAction(e->{scenes.audio().play(com.twinfront.frontend.audio.AudioCue.CONFIRM);scenes.showLobbyMenu(LobbyMenu.Entry.JOIN);});
+        settings.setOnAction(e->scenes.showSettingsMenu());
         exit.setOnAction(e->{
             Alert alert=new Alert(Alert.AlertType.CONFIRMATION,"Exit Lords Of Kings?",ButtonType.YES,ButtonType.NO);
             alert.setTitle("Exit game");alert.setHeaderText(null);

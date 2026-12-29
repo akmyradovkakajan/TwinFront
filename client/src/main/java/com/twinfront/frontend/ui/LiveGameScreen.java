@@ -2,6 +2,8 @@ package com.twinfront.frontend.ui;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.twinfront.frontend.input.InputController;
+import com.twinfront.frontend.audio.AudioCue;
+import com.twinfront.frontend.audio.BattleAudioCues;
 import com.twinfront.frontend.network.NetworkClient;
 import com.twinfront.frontend.network.OpponentConnection;
 import com.twinfront.frontend.rendering.*;
@@ -292,11 +294,13 @@ public final class LiveGameScreen {
             status.setText("Reconnecting automatically. The server match is not paused.");
             return;
         }
-        ButtonType resume=new ButtonType("Resume"),forfeit=new ButtonType("Surrender");
+        ButtonType resume=new ButtonType("Resume"),audioSettings=new ButtonType("Audio settings"),forfeit=new ButtonType("Surrender");
         var alert=new Alert(Alert.AlertType.INFORMATION,
-                "The match is not paused.\nLeft click: select • Shift: add • Drag: group select\nRight click: move / attack / gather / resume build\nQ/E: rotate • WASD: camera • Scroll: zoom • X: stop",resume,forfeit);
+                "The match is not paused.\nLeft click: select • Shift: add • Drag: group select\nRight click: move / attack / gather / resume build\nQ/E: rotate • WASD: camera • Scroll: zoom • X: stop",resume,audioSettings,forfeit);
         alert.setTitle("Game menu");alert.setHeaderText("Lords Of Kings");
-        if(alert.showAndWait().orElse(resume)==forfeit)confirmSurrender();
+        ButtonType choice=alert.showAndWait().orElse(resume);
+        if(choice==forfeit)confirmSurrender();
+        else if(choice==audioSettings&&!ended)SettingsMenu.showMatchAudio(scenes,canvas.getScene()==null?null:canvas.getScene().getWindow());
         canvas.requestFocus();
     }
     private void focusBase(){
@@ -324,6 +328,8 @@ public final class LiveGameScreen {
                         disconnected=false;
                     }
                     long now=System.nanoTime();
+                    if(!recovered&&!ended&&!disconnected)
+                        BattleAudioCues.attacks(snapshot,next,network.playerId()).forEach(scenes.audio()::play);
                     animations.accept(next,now);motion.accept(next,now);snapshot=next;
                 }catch(RuntimeException ex){
                     network.close();disconnected=true;gatherOrders.clear();status.setText("Invalid live snapshot; disconnected.");render();return;
@@ -338,8 +344,19 @@ public final class LiveGameScreen {
             case "ROOM_UPDATE" -> {
                 if(opponent.update(p.path("players"),network.playerId()))updateOpponentNotice();
             }
-            case "GAME_EVENT" -> animations.event(p.path("eventType").asText(),p.path("entityId").asText(),motion,System.nanoTime());
-            case "COMMAND_RESULT","ERROR" -> {if(!ended)status.setText(GroupCommandFeedback.describe(p,f.path("type").asText()));}
+            case "GAME_EVENT" -> {
+                String eventType=p.path("eventType").asText();
+                animations.event(eventType,p.path("entityId").asText(),motion,System.nanoTime());
+                if(!ended&&!disconnected&&!network.isRecovering())
+                    BattleAudioCues.event(eventType,p.path("playerId").asText(),network.playerId()).ifPresent(scenes.audio()::play);
+            }
+            case "COMMAND_RESULT","ERROR" -> {
+                if(!ended){
+                    if("COMMAND_RESULT".equals(f.path("type").asText())&&p.path("accepted").asBoolean(false)&&!disconnected)
+                        scenes.audio().play(AudioCue.CONFIRM);
+                    status.setText(GroupCommandFeedback.describe(p,f.path("type").asText()));
+                }
+            }
             case "GAME_OVER" -> showResult(p);
         }
         render();
@@ -347,6 +364,7 @@ public final class LiveGameScreen {
     private void showResult(com.fasterxml.jackson.databind.JsonNode result){
         if(ended)return;
         ended=true;cancelPlacement();gatherOrders.clear();
+        scenes.audio().play(AudioCue.RESULT);
         OutcomePresentation outcome=OutcomePresentation.from(result,network.playerId(),renderer.getMap().tickRate());
         status.setText(outcome.kind().label+" | "+outcome.reason());
         status.getStyleClass().add("game-result");

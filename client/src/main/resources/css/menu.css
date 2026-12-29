@@ -114,3 +114,22 @@
 .front-shell .result-defeat { -fx-text-fill: #e49c83; }
 .front-shell .result-draw { -fx-text-fill: #d9d9cf; }
 .front-shell .result-unavailable { -fx-text-fill: #f1bf76; }
+
+/* Stage11B: settings controls reuse the same palette as the existing front-end. */
+.front-shell .combo-box {
+    -fx-background-color: #111814;
+    -fx-background-radius: 4;
+    -fx-border-color: #716347;
+    -fx-border-radius: 4;
+}
+.front-shell .combo-box .list-cell { -fx-text-fill: #f0e6d2; -fx-background-color: #182019; }
+.front-shell .combo-box .list-cell:hover, .front-shell .combo-box .list-cell:selected { -fx-background-color: #3a4234; }
+.front-shell .combo-box .arrow { -fx-background-color: #d9b978; }
+.front-shell .slider .track {
+    -fx-background-color: #1b231c, #665a43;
+    -fx-background-insets: 0, 1;
+    -fx-padding: 4;
+}
+.front-shell .slider .thumb { -fx-background-color: #d9b978; -fx-padding: 8; }
+.front-shell .slider .axis { -fx-tick-label-fill: #c8c2ae; }
+.front-shell .slider:disabled { -fx-opacity: 0.45; }
