@@ -40,9 +40,15 @@ public final class LiveGameScreen {
     private final Label hud=new Label("Waiting for server snapshot…"), info=new Label(),
             status=new Label("Connected"), details=new Label("Select a unit or building"), queueLabel=new Label(),
             buildHint=new Label(), trainHint=new Label(),
-            connectionNotice=new Label(), opponentNotice=new Label("Opponent: connection status unavailable");
+            connectionNotice=new Label(), commanderNotice=new Label(), garrisonTitle=new Label("COMMANDER GARRISON"),
+            garrisonInfo=new Label(), opponentNotice=new Label("Opponent: connection status unavailable");
     private final Button train=new Button("Train"), build=new Button("Place building"), stop=new Button("Stop [X]"),
-            surrender=new Button("Surrender"), back=new Button("Back to lobby");
+            surrender=new Button("Surrender"), back=new Button("Back to lobby"), exitKeep=new Button("Exit keep");
+    private final VBox garrisonPanel=new VBox(6,garrisonTitle,garrisonInfo,exitKeep);
+    private final WindowExitFlow windowExit=new WindowExitFlow();
+    private Runnable confirmedClose=()->{};
+    private boolean closeDialogOpen,closeScheduled;
+    private String garrisonRequest;
     private final ComboBox<InteractionRules.BuildingOption> buildingOptions=new ComboBox<>();
     private final ComboBox<InteractionRules.UnitOption> unitOptions=new ComboBox<>();
     private final LinkedHashSet<String> selectedUnits=new LinkedHashSet<>();
@@ -92,12 +98,14 @@ public final class LiveGameScreen {
         StackPane viewport=new StackPane(canvas);viewport.setMinSize(0,0);
         canvas.setManaged(false);canvas.widthProperty().bind(viewport.widthProperty());canvas.heightProperty().bind(viewport.heightProperty());
         root.setCenter(viewport);
-        for(Label l:List.of(info,status,details,queueLabel,buildHint,trainHint,connectionNotice,opponentNotice)){l.setWrapText(true);l.setMaxWidth(Double.MAX_VALUE);}
+        for(Label l:List.of(info,status,details,queueLabel,buildHint,trainHint,connectionNotice,opponentNotice,commanderNotice,garrisonInfo)){l.setWrapText(true);l.setMaxWidth(Double.MAX_VALUE);}
         status.getStyleClass().add("game-status");
         connectionNotice.setStyle("-fx-text-fill: #F1B66A; -fx-font-weight: bold;");
         opponentNotice.setStyle("-fx-text-fill: #B8C5CA;");
         connectionNotice.setVisible(false);connectionNotice.setManaged(false);
-        VBox bottom=new VBox(4,info,opponentNotice,connectionNotice,status);
+        commanderNotice.setStyle("-fx-text-fill: #E6C78C;");
+        commanderNotice.setVisible(false);commanderNotice.setManaged(false);
+        VBox bottom=new VBox(4,info,opponentNotice,connectionNotice,commanderNotice,status);
         if(network.developmentAssets()){
             Label assetWarning=new Label(network.assetNotice());
             assetWarning.setStyle("-fx-text-fill: #E6C78C; -fx-font-weight: bold;");
@@ -123,7 +131,11 @@ public final class LiveGameScreen {
         });
         Label selectedTitle=new Label("SELECTION"),buildTitle=new Label("CONSTRUCTION"),trainTitle=new Label("TRAINING");
         for(Label l:List.of(selectedTitle,buildTitle,trainTitle))l.getStyleClass().add("game-section-title");
-        VBox side=new VBox(8,selectedTitle,details,new Separator(),buildTitle,buildingOptions,buildHint,build,
+        garrisonTitle.getStyleClass().add("game-section-title");
+        exitKeep.setMaxWidth(Double.MAX_VALUE);
+        exitKeep.setOnAction(e->requestExitKeep());
+        garrisonPanel.setVisible(false);garrisonPanel.setManaged(false);
+        VBox side=new VBox(8,selectedTitle,details,garrisonPanel,new Separator(),buildTitle,buildingOptions,buildHint,build,
                 new Separator(),trainTitle,unitOptions,trainHint,train,queueLabel);
         side.getStyleClass().add("game-panel");side.setPrefWidth(250);
         ScrollPane scroll=new ScrollPane(side);scroll.setFitToWidth(true);scroll.setPrefWidth(260);
@@ -181,7 +193,7 @@ public final class LiveGameScreen {
             @Override public T fromString(String ignored){return null;}
         };
     }
-    private boolean blocked(){return snapshot==null||ended||disconnected||!network.isReady();}
+    private boolean blocked(){return snapshot==null||ended||disconnected||!network.isReady()||windowExit.busy()||closeScheduled;}
     private boolean own(LiveSnapshot.Entity e){return e!=null&&network.playerId().equals(e.owner());}
     private Point2D gridAt(double x,double y){return camera.screenToGrid(x,y,canvas.getWidth(),canvas.getHeight());}
     private Point2D screenAt(double x,double y){
@@ -262,12 +274,33 @@ public final class LiveGameScreen {
             send("ATTACK",actorPayload(fighters).put("targetId",target.id()));return;
         }
         if(target!=null&&own(target)&&target.building()&&"keep".equals(target.sprite().type())&&ids.size()==1){
-            String type=snapshot.entity(ids.getFirst()).sprite().type();
-            if("sultan".equals(type)||"emperor".equals(type)){
-                status.setText("Commander garrison awaits the updated server/shared interfaces.");return;
+            var commander=snapshot.entity(ids.getFirst());
+            if(GarrisonPresentation.isCommander(commander)){
+                String reason=GarrisonPresentation.enterBlock(snapshot,network.playerId(),commander,target);
+                if(!reason.isEmpty())status.setText(reason);
+                else sendGarrison("ENTER_KEEP",commander.id(),target.id());
+                return;
             }
         }
         send("MOVE_UNIT",actorPayload(ids).put("targetX",x).put("targetY",y));
+    }
+    private void sendGarrison(String command,String commanderId,String keepId){
+        if(blocked())return;
+        if(garrisonRequest!=null){status.setText("Waiting for the previous commander command.");return;}
+        garrisonRequest=network.requestTracked(command,GarrisonPresentation.payload(commanderId,keepId));
+        status.setText(garrisonRequest==null?"Commander command not sent.":"Sent: "+command+" — waiting for server.");
+        refreshControls();
+    }
+    private void requestExitKeep(){
+        if(blocked()||garrisonRequest!=null||snapshot==null)return;
+        var keep=snapshot.entity(selectedBuilding);
+        if(!GarrisonPresentation.ownKeep(keep,network.playerId())||!keep.complete())return;
+        var occupant=snapshot.garrisons().get(keep.id());
+        if(occupant!=null)sendGarrison("EXIT_KEEP",occupant.commanderId(),occupant.keepId());
+    }
+    private void showCommanderNotice(String message){
+        commanderNotice.setText(message);
+        commanderNotice.setVisible(!message.isEmpty());commanderNotice.setManaged(!message.isEmpty());
     }
     private void stopSelection(){
         gatherOrders.clear();
@@ -283,12 +316,67 @@ public final class LiveGameScreen {
         cancelPlacement();
     }
     private void cancelPlacement(){placementType=null;}
+    boolean handlesWindowClose(){return !ended||windowExit.busy()||closeDialogOpen||closeScheduled;}
+    private Alert exitAlert(String text,ButtonType... buttons){
+        var alert=new Alert(Alert.AlertType.CONFIRMATION,text,buttons);
+        alert.setTitle("Exit Lords Of Kings");
+        if(canvas.getScene()!=null&&canvas.getScene().getWindow()!=null)alert.initOwner(canvas.getScene().getWindow());
+        return alert;
+    }
+    void requestWindowClose(Runnable close){
+        if(closeDialogOpen||windowExit.busy()||closeScheduled)return;
+        confirmedClose=close;
+        if(ended){scheduleClose();return;}
+        if(!network.isReady()){
+            handleExit(windowExit.begin(null));render();return;
+        }
+        closeDialogOpen=true;
+        boolean confirmed;
+        try{
+            confirmed=exitAlert("Surrender and exit? This sends a surrender command. The server decides the final result.",
+                    ButtonType.YES,ButtonType.NO).showAndWait().orElse(ButtonType.NO)==ButtonType.YES;
+        }finally{closeDialogOpen=false;}
+        if(!confirmed)return;
+        if(ended){scheduleClose();return;}
+        gatherOrders.clear();cancelPlacement();pressed=false;dragging=false;
+        String id=network.requestTracked("SURRENDER",Frames.JSON.createObjectNode());
+        handleExit(windowExit.begin(id));
+        if(windowExit.waiting())status.setText("Surrender sent. Waiting for server before exiting…");
+        render();
+    }
+    private void scheduleClose(){
+        if(closeScheduled)return;
+        closeScheduled=true;
+        Platform.runLater(confirmedClose);
+    }
+    private void handleExit(WindowExitFlow.Decision decision){
+        switch(decision){
+            case CLOSE -> scheduleClose();
+            case REJECTED -> {status.setText("Server rejected surrender. Window remains open.");}
+            case ASK_DISCONNECT -> Platform.runLater(this::askUnconfirmedDisconnect);
+            case NONE -> {}
+        }
+    }
+    private void askUnconfirmedDisconnect(){
+        if(!windowExit.uncertain()||closeScheduled||canvas.getScene()==null)return;
+        closeDialogOpen=true;
+        ButtonType leave=new ButtonType("Close anyway",ButtonBar.ButtonData.OK_DONE);
+        ButtonType stay=new ButtonType("Keep window open",ButtonBar.ButtonData.CANCEL_CLOSE);
+        try{
+            String message=ended?"The server has ended the match. Close the window?":
+                    "Surrender was not confirmed. Closing now disconnects you; the server decides the result. Keep the window open to reconnect or check the outcome.";
+            boolean close=exitAlert(message,leave,stay).showAndWait().orElse(stay)==leave;
+            handleExit(windowExit.chooseDisconnect(close));
+        }finally{closeDialogOpen=false;}
+        render();
+    }
     private void confirmSurrender(){
         if(blocked())return;
         var alert=new Alert(Alert.AlertType.CONFIRMATION,"Surrender this match? The server will determine the result.",ButtonType.YES,ButtonType.NO);
-        if(alert.showAndWait().orElse(ButtonType.NO)==ButtonType.YES)send("SURRENDER",Frames.JSON.createObjectNode());
+        if(alert.showAndWait().orElse(ButtonType.NO)==ButtonType.YES&&!blocked())send("SURRENDER",Frames.JSON.createObjectNode());
     }
     private void showMenu(){
+        if(windowExit.busy()||closeScheduled)return;
         if(ended||(disconnected&&network.isClosed())){scenes.showLobbyMenu();return;}
         if(network.isRecovering()||!network.isReady()){
             status.setText("Reconnecting automatically. The server match is not paused.");
@@ -313,6 +401,13 @@ public final class LiveGameScreen {
     }
     public void received(ObjectNode f){
         var p=f.path("payload");
+        String frameType=f.path("type").asText();
+        if(garrisonRequest!=null&&garrisonRequest.equals(f.path("requestId").asText())&&
+                Set.of("COMMAND_RESULT","ERROR","CLIENT_REQUEST_TIMEOUT").contains(frameType)){
+            garrisonRequest=null;
+            if("CLIENT_REQUEST_TIMEOUT".equals(frameType))status.setText("Commander command unconfirmed. Check server state.");
+        }
+        handleExit(windowExit.response(f));
         switch(f.path("type").asText()){
             case "STATE_SNAPSHOT" -> {
                 boolean first=snapshot==null;
@@ -325,6 +420,7 @@ public final class LiveGameScreen {
                         animations.clear();motion.clear();gatherOrders.clear();cancelPlacement();
                         selectedUnits.clear();selectedBuilding=null;inspected=null;pressed=false;dragging=false;
                         opponent.clear();updateOpponentNotice();
+                        garrisonRequest=null;showCommanderNotice("");
                         disconnected=false;
                     }
                     long now=System.nanoTime();
@@ -332,7 +428,7 @@ public final class LiveGameScreen {
                         BattleAudioCues.attacks(snapshot,next,network.playerId()).forEach(scenes.audio()::play);
                     animations.accept(next,now);motion.accept(next,now);snapshot=next;
                 }catch(RuntimeException ex){
-                    network.close();disconnected=true;gatherOrders.clear();status.setText("Invalid live snapshot; disconnected.");render();return;
+                    network.close();disconnected=true;garrisonRequest=null;gatherOrders.clear();status.setText("Invalid live snapshot; disconnected.");handleExit(windowExit.lost());render();return;
                 }
                 selectedUnits.removeIf(id->{var e=snapshot.entity(id);return !own(e)||!e.unit()||!e.alive();});
                 if(snapshot.entity(selectedBuilding)==null)selectedBuilding=null;
@@ -347,6 +443,7 @@ public final class LiveGameScreen {
             case "GAME_EVENT" -> {
                 String eventType=p.path("eventType").asText();
                 animations.event(eventType,p.path("entityId").asText(),motion,System.nanoTime());
+                if(!ended&&!disconnected)GarrisonPresentation.notice(p,network.playerId()).ifPresent(this::showCommanderNotice);
                 if(!ended&&!disconnected&&!network.isRecovering())
                     BattleAudioCues.event(eventType,p.path("playerId").asText(),network.playerId()).ifPresent(scenes.audio()::play);
             }
@@ -363,7 +460,8 @@ public final class LiveGameScreen {
     }
     private void showResult(com.fasterxml.jackson.databind.JsonNode result){
         if(ended)return;
-        ended=true;cancelPlacement();gatherOrders.clear();
+        ended=true;cancelPlacement();gatherOrders.clear();garrisonRequest=null;
+        handleExit(windowExit.authoritativeEnd());
         scenes.audio().play(AudioCue.RESULT);
         OutcomePresentation outcome=OutcomePresentation.from(result,network.playerId(),renderer.getMap().tickRate());
         status.setText(outcome.kind().label+" | "+outcome.reason());
@@ -392,16 +490,19 @@ public final class LiveGameScreen {
         if(lost&&!disconnected){
             cancelPlacement();gatherOrders.clear();animations.clear();motion.clear();
             pressed=false;dragging=false;
+            garrisonRequest=null;showCommanderNotice("");
             opponent.clear();updateOpponentNotice();
         }
         disconnected=lost;
+        if(lost)handleExit(windowExit.lost());
         if(!ended)status.setText(message);
         refreshConnectionNotice();render();
     }
     private void refreshConnectionNotice(){
         String text="";
         if(!ended){
-            if(network.state()==NetworkClient.State.RESYNCING)text="Connection restored • Synchronizing full server state";
+            if(windowExit.waiting())text="Waiting for surrender acknowledgement • Keep window open";
+            else if(network.state()==NetworkClient.State.RESYNCING)text="Connection restored • Synchronizing full server state";
             else if(network.isRecovering())text="Connection interrupted • Reconnecting automatically ("+
                     network.reconnectSecondsRemaining()+" s local retry budget) • Match continues on server";
             else if(network.isClosed()&&disconnected)text="Connection unavailable • Server decides the result";
@@ -458,6 +559,14 @@ public final class LiveGameScreen {
                         (!viewed.complete()?"\nBuild "+viewed.buildTicks()+"/"+viewed.requiredBuildTicks()+" ticks":"")+
                         (o.amount()>0?"\nRemaining "+o.amount():""));
             }else details.setText(selectedUnits.isEmpty()?"Select a unit or building":selectedUnits.size()+" owned units selected");
+            boolean ownKeep=GarrisonPresentation.ownKeep(b,network.playerId());
+            garrisonPanel.setVisible(ownKeep);garrisonPanel.setManaged(ownKeep);
+            var occupant=ownKeep&&snapshot!=null?snapshot.garrisons().get(b.id()):null;
+            if(ownKeep){
+                garrisonInfo.setText(occupant!=null?InteractionRules.label(occupant.type())+" · GARRISONED\nHP "+occupant.hp()+"/"+occupant.maxHp():
+                        b.complete()?"Empty · Select your commander and right-click this keep.":"Keep not completed.");
+                exitKeep.setDisable(blocked()||garrisonRequest!=null||occupant==null||!b.complete());
+            }else exitKeep.setDisable(true);
             List<InteractionRules.BuildingOption> choices=worker!=null&&snapshot!=null?rules.buildings(snapshot.ownFaction()):List.of();
             updateItems(buildingOptions,choices);
             var option=buildingOptions.getValue();
@@ -478,7 +587,7 @@ public final class LiveGameScreen {
                 for(var t:b.queue())q.append("\n").append(InteractionRules.label(t.type())).append(" · ").append(String.format(Locale.ROOT,"%.1fs",t.remainingTicks()/(double)renderer.getMap().tickRate()));
                 queueLabel.setText(q.toString());
             }else queueLabel.setText("");
-            stop.setDisable(blocked()||selectedUnits.isEmpty());surrender.setDisable(blocked());back.setDisable(!ended&&!(disconnected&&network.isClosed()));
+            stop.setDisable(blocked()||selectedUnits.isEmpty());surrender.setDisable(blocked());back.setDisable(closeScheduled||windowExit.busy()||(!ended&&!(disconnected&&network.isClosed())));
         }finally{updating=false;}
     }
     private void render(){

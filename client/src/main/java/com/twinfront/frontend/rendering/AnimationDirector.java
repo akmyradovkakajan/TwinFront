@@ -53,7 +53,11 @@ public final class AnimationDirector {
         if(snapshot.tick()<=tick)return;
         Map<String,LiveSnapshot.Entity> next=new HashMap<>();
         for(var e:snapshot.entities())next.put(e.id(),e);
-        for(var e:current.values())if(!next.containsKey(e.id()))recent.put(e.id(),new Recent(e,now));
+        for(var e:current.values())if(!next.containsKey(e.id())&&!snapshot.hiddenCommanderIds().contains(e.id()))recent.put(e.id(),new Recent(e,now));
+        // A commander entering a keep is not a death; never leave a stale body or attack pulse outside.
+        for(String id:snapshot.hiddenCommanderIds()){
+            recent.remove(id);deaths.remove(id);attacks.remove(id);hits.remove(id);gaits.remove(id);workStarts.remove(id);
+        }
         for(var e:next.values()){
             var old=current.get(e.id());
             if(old==null||!old.owner().equals(e.owner())||!old.sprite().type().equals(e.sprite().type()))continue;

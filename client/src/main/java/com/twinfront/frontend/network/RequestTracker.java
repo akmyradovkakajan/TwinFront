@@ -12,7 +12,7 @@ final class RequestTracker {
     static final int MAX_RETRIES=2;
     static final int MAX_PENDING=128;
     private record Pending(ObjectNode envelope,long sentAt,int retries) {}
-    record Notice(String type, boolean exhausted, int attempt, boolean queued) {}
+    record Notice(String type, boolean exhausted, int attempt, boolean queued,String requestId) {}
     private final Map<String,Pending> pending=new HashMap<>();
 
     synchronized boolean send(ObjectNode envelope,long now,Predicate<ObjectNode> enqueue){
@@ -35,12 +35,12 @@ final class RequestTracker {
             String type=p.envelope().path("type").asText();
             if(p.retries()>=MAX_RETRIES){
                 it.remove();
-                notices.add(new Notice(type,true,p.retries(),false));
+                notices.add(new Notice(type,true,p.retries(),false,entry.getKey()));
             }else{
                 boolean queued=enqueue.test(p.envelope().deepCopy());
                 int attempt=p.retries()+1;
                 entry.setValue(new Pending(p.envelope(),now,attempt));
-                notices.add(new Notice(type,false,attempt,queued));
+                notices.add(new Notice(type,false,attempt,queued,entry.getKey()));
             }
         }
         return notices;

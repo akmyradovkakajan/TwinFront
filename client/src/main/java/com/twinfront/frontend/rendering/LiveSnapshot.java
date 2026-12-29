@@ -5,7 +5,8 @@ import java.util.*;
 
 /** Immutable client projection of the authoritative complete snapshot. */
 public record LiveSnapshot(long tick,int ownSlot,int activePopulation,int reservedPopulation,
-                           Map<String,Integer> resources,List<Entity> entities,String status,String ownFaction) {
+                           Map<String,Integer> resources,List<Entity> entities,String status,String ownFaction,
+                           Map<String,GarrisonPresentation.Occupant> garrisons,Set<String> hiddenCommanderIds) {
     public record Training(String type,int remainingTicks,int reservedPopulation){}
     public record Entity(String id,String owner,PreviewMap.MapObject sprite,int maxHp,
                          String state,String facing,int buildTicks,int requiredBuildTicks,
@@ -27,7 +28,11 @@ public record LiveSnapshot(long tick,int ownSlot,int activePopulation,int reserv
                         Map<String,Integer> resources,List<Entity> entities,String status){
         this(tick,ownSlot,activePopulation,reservedPopulation,resources,entities,status,"");
     }
-    public LiveSnapshot {resources=Map.copyOf(resources);entities=List.copyOf(entities);}
+    public LiveSnapshot(long tick,int ownSlot,int activePopulation,int reservedPopulation,
+                        Map<String,Integer> resources,List<Entity> entities,String status,String ownFaction){
+        this(tick,ownSlot,activePopulation,reservedPopulation,resources,entities,status,ownFaction,Map.of(),Set.of());
+    }
+    public LiveSnapshot {resources=Map.copyOf(resources);entities=List.copyOf(entities);garrisons=Map.copyOf(garrisons);hiddenCommanderIds=Set.copyOf(hiddenCommanderIds);}
 
     public static LiveSnapshot from(JsonNode p,String playerId){
         Map<String,Integer> slots=new HashMap<>();
@@ -41,7 +46,7 @@ public record LiveSnapshot(long tick,int ownSlot,int activePopulation,int reserv
         for(String n:List.of("wood","stone","food","gold","iron"))resources.put(n,own.path("resources").path(n).asInt());
         List<Entity> result=new ArrayList<>();
         for(JsonNode u:p.path("units")){
-            // Current baseline has no garrison implementation. Future authoritative hidden units are not pickable.
+            // Hidden commanders remain in the server population, but not in map rendering or selection.
             if("GARRISONED".equals(u.path("state").asText())||u.path("garrisoned").asBoolean()||
                     !u.path("position").isObject()||u.path("hp").asInt()<=0)continue;
             result.add(entity(u,"unitId","position","units",1,1,slots));
@@ -57,8 +62,9 @@ public record LiveSnapshot(long tick,int ownSlot,int activePopulation,int reserv
             result.add(new Entity(r.path("nodeId").asText(),"",new PreviewMap.MapObject(r.path("type").asText(),
                     pos.path("x").asInt(),pos.path("y").asInt(),0,1,1,remaining,"resources","",0),0));
         }
+        var garrison=GarrisonPresentation.read(p,playerId);
         return new LiveSnapshot(p.path("matchTick").asLong(),own.path("slot").asInt(),own.path("activePopulation").asInt(),
-                own.path("reservedPopulation").asInt(),resources,result,p.path("status").asText(),own.path("factionId").asText());
+                own.path("reservedPopulation").asInt(),resources,result,p.path("status").asText(),own.path("factionId").asText(),garrison.ownKeeps(),garrison.hiddenIds());
     }
     private static Entity entity(JsonNode n,String id,String pos,String category,int w,int h,Map<String,Integer> slots){
         var xy=n.path(pos);String owner=n.path("ownerPlayerId").asText();

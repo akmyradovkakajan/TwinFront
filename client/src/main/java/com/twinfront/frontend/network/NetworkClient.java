@@ -150,21 +150,24 @@ public final class NetworkClient implements AutoCloseable {
         while(!closed.get()&&!c.stopped.get())receive(c,Frames.read(in));
     }
 
-    public boolean request(String type,ObjectNode payload){
+    public boolean request(String type,ObjectNode payload){return requestTracked(type,payload)!=null;}
+
+    /** Returns the queued request ID; null means nothing was queued. */
+    public String requestTracked(String type,ObjectNode payload){
         Link c=link;
-        if(!isReady()||c==null||c!=link||"RECONNECT".equals(type)||"HELLO".equals(type)||payload.has("reconnectToken"))return false;
+        if(!isReady()||c==null||c!=link||"RECONNECT".equals(type)||"HELLO".equals(type)||payload.has("reconnectToken"))return null;
         ObjectNode message=Frames.message(type);
         message.set("payload",payload.deepCopy());
         if("JOIN_ROOM".equals(type)){
             String id=payload.path("roomId").asText();
-            if(!validRoom(id))return false;
+            if(!validRoom(id))return null;
             message.put("roomId",id);message.withObject("/payload").remove("roomId");
         }else if(!"CREATE_ROOM".equals(type)){
             String id=roomId;
-            if(id==null)return false;
+            if(id==null)return null;
             message.put("roomId",id);
         }
-        return enqueue(c,message)!=null;
+        return enqueue(c,message);
     }
     public boolean request(String type){return request(type,Frames.JSON.createObjectNode());}
 
@@ -201,6 +204,10 @@ public final class NetworkClient implements AutoCloseable {
                     if(notice.exhausted()){
                         if("HELLO".equals(notice.type())&&!c.welcomed){c.fail("Handshake timed out");return;}
                         status("Request timed out: "+notice.type()+"; outcome unknown. Check server state.");
+                        // Local callback only; this envelope is never put on the wire.
+                        var local=Frames.message("CLIENT_REQUEST_TIMEOUT").put("requestId",notice.requestId());
+                        local.withObject("/payload").put("command",notice.type());
+                        if(c==link&&!closed.get()&&!c.stopped.get())onFrame.accept(local);
                     }else status("Waiting for server: "+notice.type()+
                             (notice.queued()?" — retry ":" — retry queue full ")+notice.attempt()+"/"+RequestTracker.MAX_RETRIES);
                 }

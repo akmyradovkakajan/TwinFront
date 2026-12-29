@@ -50,14 +50,20 @@ public class InteractionRulesTest {
         var units=p.putArray("units");
         var u=units.addObject().put("unitId","25").put("ownerPlayerId","p1").put("type","worker").put("factionId","OTTOMAN").put("hp",60).put("maxHp",60).put("state","IDLE").put("facing","NORTH");
         u.putObject("position").put("x",5).put("y",6);
-        units.addObject().put("unitId","26").put("ownerPlayerId","p1").put("type","sultan").put("state","GARRISONED").put("hp",300);
+        units.addObject().put("unitId","26").put("ownerPlayerId","p1").put("type","sultan").put("state","GARRISONED").put("hp",300)
+                .put("maxHp",300).putNull("position").putNull("targetId").putNull("destination").put("garrisonedInBuildingId","5");
         var b=p.putArray("buildings").addObject().put("buildingId","4").put("ownerPlayerId","p1").put("type","barracks").put("factionId","OTTOMAN")
                 .put("hp",100).put("maxHp",500).put("footprintW",2).put("footprintH",2).put("complete",false).put("buildTicks",10).put("requiredBuildTicks",200);
         b.putObject("footprintTopLeft").put("x",7).put("y",8);
         b.putArray("trainingQueue").addObject().put("unitType","swordsman").put("remainingTicks",80).put("reservedPopulation",1);
+        var keep=((com.fasterxml.jackson.databind.node.ArrayNode)p.path("buildings")).addObject().put("buildingId","5")
+                .put("ownerPlayerId","p1").put("type","keep").put("factionId","OTTOMAN")
+                .put("hp",1000).put("maxHp",1000).put("footprintW",3).put("footprintH",3)
+                .put("complete",true).put("garrisonedCommanderId","26");
+        keep.putObject("footprintTopLeft").put("x",20).put("y",20);
         p.putArray("resourceNodes");
         var s=LiveSnapshot.from(p,"p1");
-        assertEquals(2,s.entities().size());assertNull(s.entity("26"));assertEquals("NORTH",s.entity("25").facing());
+        assertEquals(3,s.entities().size());assertNull(s.entity("26"));assertEquals("26",s.garrisons().get("5").commanderId());assertEquals("NORTH",s.entity("25").facing());
         assertFalse(s.entity("4").complete());assertEquals(10,s.entity("4").buildTicks());
         assertEquals(80,s.entity("4").queue().getFirst().remainingTicks());
         assertEquals(2,s.reservedPopulation());

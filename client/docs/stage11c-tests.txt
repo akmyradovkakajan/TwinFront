@@ -1,0 +1,20 @@
+STAGE11C TEST EVIDENCE — 2026-12-29
+Baseline: Stage11B frontend verified against origin/feature/frontend source hashes; Student 4 garrison GameCommand, GameSnapshot, GameEvent, GameWireAdapter hashes match remote.
+Environment: Java 21, JUnit Jupiter 5.10.2, compiled integrated Shared/Server baseline and existing dependency JARs.
+Full regression selected set: 409 passed, 0 failed/aborted, 0 skipped.
+  Includes previous 348-test Shared/server/TCP/settings/audio set; new garrison/exit/timeout tests; existing network retry/reconnect/asset-loading and rendering/continuous motion tests.
+Focused final set: 16 passed, 0 failed/aborted, 0 skipped (includes an extra real-loopback-TCP tracked SURRENDER test, run separately after full-suite discovery and exact Shared command decoding assertions).
+Existing frontend rendering and network reliability selected set: 40 passed, 0 failed/aborted, 0 skipped (subset of regression; not additive).
+Java 21 compiler parsed all 12 Java source/test files. Non-JavaFX classes and tests compiled and executed; no full JavaFX runtime/Maven build in the preparation environment.
+New cases:
+  - Valid/invalid owner, completed keep, hidden position, bidirectional references, unchanged population and own keep panel projection.
+  - Exact canonical ID wire payload; actual Shared adapter ENTER_KEEP / EXIT_KEEP decode.
+  - Manual and auto-defense event format and owner scope; no stale death ghost when entering.
+  - Close flow: matching accepted response, unrelated or malformed response, rejection, terminal outcome, timeout/lost connection, explicit disconnect choice, duplicate and late responses.
+  - Exact request ID on the wire; duplicate acknowledgement ignored; timeout scoped to matching request ID.
+Existing regression cases remain green, including animation and movement interpolation.
+PENDING ON WINDOWS:
+  - mvn clean install / JavaFX full type-check and runtime.
+  - Native close / Alt+F4, Cancel, server acknowledgement, opposite client's result and disconnect/reconnect flow on actual UI.
+  - Real garrison/exit/auto-defense in two clients, after Student 2 and Student 3 integrate actual mechanics; server is authoritative. No actual garrison gameplay is claimed by this package.
+  - Official asset manifest approval, 400-unit performance and Huawei Cloud two-room verification remain separate acceptance work.

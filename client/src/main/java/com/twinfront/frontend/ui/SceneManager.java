@@ -8,6 +8,8 @@ import com.twinfront.frontend.settings.SettingsSession;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 import javafx.scene.input.KeyCombination;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
@@ -20,6 +22,8 @@ public class SceneManager {
     private final SettingsSession settings=new SettingsSession(new LocalSettingsStore(LocalSettingsStore.defaultPath()));
     private final GameAudio audio=new GameAudio();
     private Runnable sessionCleanup = () -> {};
+    private LiveGameScreen activeMatch;
+    private boolean closing,exitDialogOpen;
     private String appliedMode;
     private Rectangle2D windowedBounds;
 
@@ -52,7 +56,7 @@ public class SceneManager {
     private void configureStage(Stage s){
         s.setFullScreenExitKeyCombination(KeyCombination.valueOf("F11"));
         s.setFullScreenExitHint("F11 — return to windowed display");
-        s.setOnCloseRequest(event->{closeSession();audio.close();});
+        s.setOnCloseRequest(event->{event.consume();requestWindowExit();});
     }
 
     public void showMainMenu() {
@@ -84,12 +88,14 @@ public class SceneManager {
     }
 
     public void showLiveGameScreen(LiveGameScreen screen) {
+        activeMatch=screen;
         audio.menuMusic(false);
         showScene(screen.createView());
     }
 
     public void setSessionCleanup(Runnable cleanup) { sessionCleanup = cleanup; }
     private void closeSession() {
+        activeMatch=null;
         Runnable cleanup = sessionCleanup;
         sessionCleanup = () -> {};
         cleanup.run();
@@ -165,7 +171,40 @@ public class SceneManager {
         previous.close();
     }
 
+    /** Window-manager close (including Alt+F4). Never dispose a live match before its exit flow. */
+    private void requestWindowExit(){
+        if(closing||exitDialogOpen)return;
+        if(activeMatch!=null&&activeMatch.handlesWindowClose()){
+            LiveGameScreen match=activeMatch;
+            match.requestWindowClose(()->{if(activeMatch==match)finishExit();});
+            return;
+        }
+        exitDialogOpen=true;
+        try{
+            var alert=new Alert(Alert.AlertType.CONFIRMATION,"Exit Lords Of Kings?",ButtonType.YES,ButtonType.NO);
+            alert.initOwner(stage);
+            if(alert.showAndWait().orElse(ButtonType.NO)==ButtonType.YES){
+                // A match may have started while the lobby confirmation was open.
+                if(activeMatch!=null&&activeMatch.handlesWindowClose()){
+                    LiveGameScreen match=activeMatch;
+                    match.requestWindowClose(()->{if(activeMatch==match)finishExit();});
+                }else finishExit();
+            }
+        }finally{exitDialogOpen=false;}
+    }
+
+    /** MainMenu already asks for confirmation. Retain the same safe path if called in a match. */
     public void exitGame() {
-        closeSession();audio.close();stage.close();
+        if(activeMatch!=null&&activeMatch.handlesWindowClose())requestWindowExit();
+        else finishExit();
+    }
+    private void finishExit(){
+        if(closing)return;
+        closing=true;
+        try{closeSession();}
+        finally{
+            try{audio.close();}
+            finally{stage.setOnCloseRequest(null);stage.close();}
+        }
     }
 }
