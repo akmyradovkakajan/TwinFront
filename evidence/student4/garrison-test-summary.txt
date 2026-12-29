@@ -1,0 +1,7 @@
+Lords Of Kings — Student 4 Shared garrison contract
+2026-12-29
+Java 21 compilation; JUnit Jupiter 5.10.2.
+Focused suite: 19 passed, 0 failed/aborted, 0 skipped (includes 12 new shared contract tests).
+Regression suite: 333 passed, 0 failed/aborted, 0 skipped (includes focused tests, Shared, server, TCP compatibility and client settings).
+Executed in the preparation environment with compiled Java classes and JUnit, not the user's Windows Maven installation.
+No claim of implemented garrison gameplay, JavaFX manual UI verification, Huawei Cloud deployment, or full garrison multiplayer acceptance.

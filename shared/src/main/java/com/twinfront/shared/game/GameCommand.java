@@ -6,7 +6,7 @@ import com.twinfront.shared.model.UnitType;
 /** 请求负载不包含所有者或资源余额，由服务器提供已验证的 playerId。 */
 public record GameCommand(Type type, long actorId, long targetId, GridCell position,
                           BuildingType buildingType, UnitType unitType, boolean open) {
-    public enum Type { MOVE_UNIT, GATHER, BUILD, RESUME_BUILD, TRAIN, ATTACK, STOP, SURRENDER, SET_GATE }
+    public enum Type { MOVE_UNIT, GATHER, BUILD, RESUME_BUILD, TRAIN, ATTACK, STOP, SURRENDER, SET_GATE, ENTER_KEEP, EXIT_KEEP }
     public static GameCommand move(long unit, GridCell p) { return new GameCommand(Type.MOVE_UNIT,unit,0,p,null,null,false); }
     public static GameCommand gather(long unit,long node) { return new GameCommand(Type.GATHER,unit,node,null,null,null,false); }
     public static GameCommand build(long worker,BuildingType type,GridCell p) { return new GameCommand(Type.BUILD,worker,0,p,type,null,false); }
@@ -16,5 +16,12 @@ public record GameCommand(Type type, long actorId, long targetId, GridCell posit
     public static GameCommand attack(long unit,long target) { return new GameCommand(Type.ATTACK,unit,target,null,null,null,false); }
     public static GameCommand stop(long unit) { return new GameCommand(Type.STOP,unit,0,null,null,null,false); }
     public static GameCommand surrender() { return new GameCommand(Type.SURRENDER,0,0,null,null,null,false); }
+    /** commanderId = actorId; keepId = targetId. Authorization and reachability belong to GameEngine. */
+    public static GameCommand enterKeep(long commanderId,long keepId) {
+        return new GameCommand(Type.ENTER_KEEP,commanderId,keepId,null,null,null,false);
+    }
+    public static GameCommand exitKeep(long commanderId,long keepId) {
+        return new GameCommand(Type.EXIT_KEEP,commanderId,keepId,null,null,null,false);
+    }
     public static GameCommand gate(long building,boolean open) { return new GameCommand(Type.SET_GATE,building,0,null,null,null,open); }
 }

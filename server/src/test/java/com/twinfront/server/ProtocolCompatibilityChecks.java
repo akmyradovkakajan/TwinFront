@@ -82,6 +82,8 @@ public final class ProtocolCompatibilityChecks {
         eq(GameCommand.stop(23),one(a,"STOP","{\"unitId\":\"23\"}"));
         eq(GameCommand.surrender(),one(a,"SURRENDER","{}"));
         eq(GameCommand.gate(44,true),one(a,"SET_GATE","{\"buildingId\":\"44\",\"open\":true}"));
+        eq(GameCommand.enterKeep(23,21),one(a,"ENTER_KEEP","{\"commanderId\":\"23\",\"keepId\":\"21\"}"));
+        eq(GameCommand.exitKeep(23,21),one(a,"EXIT_KEEP","{\"commanderId\":\"23\",\"keepId\":\"21\"}"));
         var group=a.decode("MOVE_UNIT",obj("{\"unitIds\":[\"23\",\"24\"],\"targetX\":30,\"targetY\":30}"));
         require(group.grouped(),"group flag");eq(2,group.commands().size());eq(24L,group.commands().getLast().actorId());
     }
@@ -96,7 +98,8 @@ public final class ProtocolCompatibilityChecks {
         rejects(()->a.decode("MOVE_UNIT",obj("{\"unitId\":\"23\",\"targetX\":1.0,\"targetY\":10}")));
         rejects(()->a.decode("SET_GATE",obj("{\"buildingId\":\"23\",\"open\":\"true\"}")));
         rejects(()->a.decode("SURRENDER",obj("{\"playerId\":\"forged\"}")));
-        rejects(()->a.decode("ENTER_KEEP",obj("{\"commanderId\":\"23\",\"keepId\":\"21\"}")));
+        rejects(()->a.decode("ENTER_KEEP",obj("{\"commanderId\":\"23\",\"keepId\":21}")));
+        rejects(()->a.decode("EXIT_KEEP",obj("{\"commanderId\":\"23\"}")));
         ObjectNode tooMany=obj("{\"targetX\":10,\"targetY\":10}");
         var many=tooMany.putArray("unitIds");
         for(int i=1;i<=201;i++)many.add(Integer.toString(i));
@@ -114,7 +117,7 @@ public final class ProtocolCompatibilityChecks {
         require(u.path("unitId").isTextual()&&b.path("buildingId").isTextual()&&r.path("nodeId").isTextual(),"wire IDs must be strings");
         eq("worker",u.path("type").asText());eq("keep",b.path("type").asText());
         require(u.path("targetId").isNull(),"null target");
-        require(!u.has("garrisonedInBuildingId")&&!b.has("garrisonedCommanderId"),"Must not invent unavailable garrison state");
+        require(u.path("garrisonedInBuildingId").isNull()&&b.path("garrisonedCommanderId").isNull(),"Unoccupied links must be explicit JSON null");
         require(!wire.has("snapshotId")&&!wire.has("partCount"),"Fragment envelope belongs to future transport");
         var wrong=new GameSnapshot(s.gameId(),s.mapId(),"1.2",s.mapHash(),s.configVersion(),s.tick(),s.status(),s.width(),s.height(),
                 s.players(),s.units(),s.buildings(),s.resourceNodes(),s.outcome());

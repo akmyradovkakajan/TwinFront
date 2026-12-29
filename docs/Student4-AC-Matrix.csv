@@ -1,0 +1,32 @@
+﻿AC,项目,预期,当前结果,现有证据,仍需验证
+AC-01,构建及启动,完整Windows Maven及双客户端运行,部分,实际Java编译/JUnit；Windows Stage11A组长报告成功,Windows完整构建与界面
+AC-02,创建房间,6位数字唯一,自动回归通过,Student3NetworkTest,GUI截图
+AC-03,加入房间,合法加入、无效/满房拒绝,自动回归通过,Student3NetworkTest,GUI反馈
+AC-04,Ready/Start,同/不同阵营，Host开启,部分,Student3NetworkTest、Student3MatchTest,真实GUI两端
+AC-05,地图一致,160²、120当前节点、镜像、相同摘要,部分,Stage10CMapTest、MapValidationTest、MapDigestTest,两客户端场景
+AC-06,资源,五资源公平、扣费与收集,自动回归通过,Task03WorldResourceTest,真实界面
+AC-07,建筑,合法位置、重叠拒绝、费用,自动回归通过,Task05BuildingTest,UI放置预览
+AC-08,寻路,八邻接、斜行成本、阻挡、NO_PATH,部分,Task06MovementTest,八向动画、操作视频
+AC-09,战斗,攻击朝向、距离、冷却、死亡与防御,部分,GameEngineTest、Task06AttackFacingTest,后续战斗/防御模块与动画
+AC-10,胜负,主堡毁坏/结算一致,部分,GameEngineTest、Student3MatchTest,两端结果界面
+AC-11,权限,敌方指令与跨房拒绝,自动回归通过,Student3NetworkTest、GameEngineTest,GUI负例
+AC-12,断线,29s恢复、30s超时、通知,部分,Student3RecoveryTest、Student3MatchTest,精确时间及GUI
+AC-13,性能,400单位10min FPS、ECS双房/峰值,部分,Student4PeakBenchmark，本地60s,Windows FPS、ECS、RTT
+AC-14,稳定性,连续三场无崩溃,部分,RoomRetentionTcpTest短局3次,三场真实GUI
+AC-15,旋转/坐标,四角、中心、菱形边缘、旋转不改坐标,待执行,本次未运行JavaFX渲染,Student1 GUI
+AC-16,框选与HP,多选、排除不合法单位、HP,部分,群体命令Task06MovementTest,实际选择、驻守排除及HP
+AC-17,训练/人口,Keep只训工人、预留/活动上限,部分,Task04UnitTrainingTest、BalanceBaselineV14Test,HUD、驻守人口
+AC-18,平局与认输,同Tick双败、混合弃权、30分钟,部分,GameEngineTest、Student3MatchTest,GUI倒计时、结果
+AC-19,版本/加载,摘要不符、错误版本、失败回退,部分,MapDigestTest、Student3MatchTest,正式资产加载
+AC-20,TCP/心跳,拆粘包、幂等、心跳/分片,部分,Student3NetworkTest、Student3RecoveryTest、Student3MatchTest,UI事件/重试联测
+AC-21,并发/清理,两房隔离、限流、60秒清理,部分,RoomRetentionTcpTest、RoomRetentionTest,真实60秒/云端
+AC-22,素材动画,单位/建筑正确方向与动画,待执行,已有Stage10C开发素材,GUI与方向审查
+AC-23,UI增强,加载/音效/缩放等,待执行,Stage11A本地构建由组长报告,音效Settings、操作
+AC-24,P2可选,按确认范围验收,可选,未将P2声明为完成,团队确认
+AC-25,数据与安全,token仅内存、版本、部署文档,部分,LocalSettingsStoreTest、Student3RecoveryTest,ECS与日志审查
+AC-26,文明选择,同/不同阵营、非法拒绝、重连,部分,Student3NetworkTest、Student3MatchTest,GUI与身份
+AC-27,兵种/炮兵,专属兵种、训练、伤害,部分,Task04UnitTrainingTest、GameEngineTest,新战斗与动画
+AC-28,统帅,唯一、不可训练、驻守、6格迎敌,部分,已有初始/不可训练测试,Student2驻守与自动迎敌及UI
+AC-29,建筑与素材,方向图完整，授权审查,部分,Stage10C DEVELOPMENT 128/128资料,正式资产授权及方向审核
+AC-30,平衡,V1.4参数、交换位置比赛,部分,BalanceBaselineV14Test、MapSymmetryTest,至少三场交换位置/阵营
+AC-31,支援建筑,合法建造与摧毁，无额外系统,部分,Task05BuildingTest、配置,实际界面/战斗

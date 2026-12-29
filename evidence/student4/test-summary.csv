@@ -1,0 +1,24 @@
+testClass,passed,failed,skipped
+com.twinfront.client.settings.LocalSettingsStoreTest,31,0,0
+com.twinfront.server.RoomRetentionTcpTest,4,0,0
+com.twinfront.server.Student3MatchTest,7,0,0
+com.twinfront.server.Student3NetworkTest,11,0,0
+com.twinfront.server.Student3ProtocolCompatibilityTest,7,0,0
+com.twinfront.server.Student3RecoveryTest,7,0,0
+com.twinfront.server.game.GameEngineTest,25,0,0
+com.twinfront.server.game.Task03WorldResourceTest,14,0,0
+com.twinfront.server.game.Task04UnitTrainingTest,16,0,0
+com.twinfront.server.game.Task05BuildingTest,10,0,0
+com.twinfront.server.game.Task06AttackFacingTest,2,0,0
+com.twinfront.server.game.Task06MovementTest,16,0,0
+com.twinfront.server.lifecycle.RoomRetentionTest,14,0,0
+com.twinfront.shared.model.BalanceBaselineV14Test,5,0,0
+com.twinfront.shared.model.ConfigNegativeTest,68,0,0
+com.twinfront.shared.model.ConfigValidationTest,2,0,0
+com.twinfront.shared.model.EnumJsonTest,4,0,0
+com.twinfront.shared.model.MapDigestTest,9,0,0
+com.twinfront.shared.model.MapSymmetryTest,5,0,0
+com.twinfront.shared.model.MapValidationTest,57,0,0
+com.twinfront.shared.model.Stage10CMapTest,3,0,0
+com.twinfront.shared.model.ValidationExtraTest,4,0,0
+unique total,321,0,0

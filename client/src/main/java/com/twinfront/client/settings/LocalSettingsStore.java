@@ -20,8 +20,12 @@ public final class LocalSettingsStore implements SettingsRepository {
             "playerId", "displayName", "serverHost", "serverPort", "masterVolume", "soundEnabled", "windowMode");
 
     private final ObjectMapper mapper = new ObjectMapper()
-            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
+            .enable(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY)
+            .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
     private final Path file;
+    // Only retained while I/O is failing; a successful read/write clears the fallback.
+    private LocalSettings temporary;
 
     public LocalSettingsStore(Path file) {
         this.file = file;
@@ -51,17 +55,28 @@ public final class LocalSettingsStore implements SettingsRepository {
 
             Result r = sanitize(root);
             if (r.changed) {                      // rewrite so the file is valid again
-                try { write(r.settings); } catch (IOException ignored) { /* still return valid in-memory settings */ }
+                // If an invalid ID could not be persisted earlier, preserve that temporary identity.
+                if (temporary != null && !isValidUuid(text(root, "playerId"))) {
+                    String generated=r.settings.playerId;
+                    r.settings.playerId=temporary.playerId;
+                    if(r.settings.displayName.equals(defaultName(generated))) r.settings.displayName=defaultName(temporary.playerId);
+                }
+                try { write(r.settings); } catch (IOException ignored) {
+                    temporary=r.settings.copy(); return r.settings;
+                }
             }
+            temporary=null;
             return r.settings;
-        } catch (IOException e) {                 // unreadable file: keep running with valid in-memory settings
-            return newDefaults();
+        } catch (IOException e) {
+            if (temporary == null) temporary = newDefaults();
+            return temporary.copy();
         }
     }
 
     private LocalSettings createAndSaveDefaults() {
-        LocalSettings s = newDefaults();
-        try { write(s); } catch (IOException ignored) { /* read-only disk: settings still valid in memory */ }
+        LocalSettings s = temporary == null ? newDefaults() : temporary.copy();
+        try { write(s); temporary=null; }
+        catch (IOException ignored) { temporary=s.copy(); }
         return s;
     }
 
@@ -79,15 +94,25 @@ public final class LocalSettingsStore implements SettingsRepository {
         LocalSettings in = settings == null ? new LocalSettings() : settings;
         LocalSettings clean = sanitizeObject(in);
         write(clean);
+        temporary=null;
         return clean;
     }
 
     @Override
     public synchronized LocalSettings reset() throws IOException {
-        Files.deleteIfExists(file);
         LocalSettings s = newDefaults();
         write(s);
+        temporary=null;
         return s;
+    }
+
+    @Override
+    public synchronized LocalSettings resetPreferences() throws IOException {
+        LocalSettings previous = load();
+        LocalSettings defaults = new LocalSettings();
+        defaults.playerId = previous.playerId;
+        defaults.displayName = defaultName(previous.playerId);
+        return save(defaults);
     }
 
     // ------------------------------------------------------------------ helpers
@@ -204,12 +229,16 @@ public final class LocalSettingsStore implements SettingsRepository {
     private void write(LocalSettings s) throws IOException {
         Path dir = file.toAbsolutePath().getParent();
         if (dir != null) Files.createDirectories(dir);
-        Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
-        mapper.writerWithDefaultPrettyPrinter().writeValue(tmp.toFile(), s);
+        Path tmp = Files.createTempFile(dir, "settings-", ".tmp");
         try {
-            Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-        } catch (AtomicMoveNotSupportedException e) {
-            Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
+            mapper.writerWithDefaultPrettyPrinter().writeValue(tmp.toFile(), s);
+            try {
+                Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException e) {
+                Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } finally {
+            Files.deleteIfExists(tmp);
         }
     }
 }

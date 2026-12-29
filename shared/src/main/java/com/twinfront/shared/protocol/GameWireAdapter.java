@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.twinfront.shared.game.CommandResult;
 import com.twinfront.shared.game.GameCommand;
+import com.twinfront.shared.game.GameEvent;
 import com.twinfront.shared.game.GameSnapshot;
 import com.twinfront.shared.game.GridCell;
 import com.twinfront.shared.model.BuildingType;
@@ -80,6 +81,12 @@ public final class GameWireAdapter {
                 fields(payload);
                 commands.add(GameCommand.surrender());
             }
+            case ENTER_KEEP, EXIT_KEEP -> {
+                fields(payload, "commanderId", "keepId");
+                long commander=id(payload,"commanderId"), keep=id(payload,"keepId");
+                commands.add(commandType==GameCommand.Type.ENTER_KEEP
+                        ?GameCommand.enterKeep(commander,keep):GameCommand.exitKeep(commander,keep));
+            }
             case SET_GATE -> {
                 fields(payload, "buildingId", "open");
                 if (!payload.path("open").isBoolean()) throw invalid("open must be boolean");
@@ -123,10 +130,23 @@ public final class GameWireAdapter {
         return o;
     }
 
-    /**
-     * 现有引擎模型的待确认线上数据投影。不是完整STATE_SNAPSHOT消息。
-     * 不包含尚未实现的驻守字段，不虚构驻守状态；后续Task6负责分片、广播和安全校验。
-     */
+    /** GAME_EVENT payload; RoomService owns the outer envelope, eventId and serverTick. */
+    public ObjectNode eventData(GameEvent event) {
+        Objects.requireNonNull(event);
+        ObjectNode out=Frames.JSON.createObjectNode();
+        out.put("eventType",event.type().name()).put("playerId",event.playerId()).put("detail",event.detail());
+        if(event.entityId()>0)out.put("entityId",entityId(event.entityId()));
+        if(event.data()!=null){
+            var d=event.data();
+            ObjectNode data=out.putObject("data");
+            data.put("commanderId",entityId(d.commanderId())).put("keepId",entityId(d.keepId()));
+            if(d.targetId()==null)data.putNull("targetId");else data.put("targetId",entityId(d.targetId()));
+            data.put("reason",d.reason().name());
+        }
+        return out;
+    }
+
+    /** 实际权威快照的线上数据投影；驻守字段始终存在，未驻守时为JSON null。 */
     public ObjectNode snapshotData(GameSnapshot snap) {
         Objects.requireNonNull(snap);
         if (!metadata.mapId().equals(snap.mapId()) || !metadata.mapVersion().equals(snap.mapVersion()) ||
@@ -165,6 +185,8 @@ public final class GameWireAdapter {
             if (u.targetId() == null) row.putNull("targetId");
             else row.put("targetId", entityId(u.targetId()));
             putCell(row, "destination", u.destination());
+            if(u.garrisonedInBuildingId()==null)row.putNull("garrisonedInBuildingId");
+            else row.put("garrisonedInBuildingId",entityId(u.garrisonedInBuildingId()));
         }
         ArrayNode buildings = o.putArray("buildings");
         for (var b : snap.buildings()) {
@@ -176,6 +198,8 @@ public final class GameWireAdapter {
                     .put("hp", b.hp()).put("maxHp", b.maxHp()).put("buildTicks", b.buildTicks())
                     .put("requiredBuildTicks", b.requiredBuildTicks()).put("complete", b.complete())
                     .put("gateOpen", b.gateOpen());
+            if(b.garrisonedCommanderId()==null)row.putNull("garrisonedCommanderId");
+            else row.put("garrisonedCommanderId",entityId(b.garrisonedCommanderId()));
             ArrayNode queue = row.putArray("trainingQueue");
             for (var t : b.trainingQueue()) queue.addObject().put("unitType", t.unitType().json())
                     .put("remainingTicks", t.remainingTicks()).put("reservedPopulation", t.reservedPopulation());
