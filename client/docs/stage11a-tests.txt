@@ -1,0 +1,29 @@
+Stage11A — actual local verification (2026-12-29)
+Java 21 compiler; real Jackson 2.17.2 and JUnit Jupiter 5.10.2. No Maven or JavaFX runtime available.
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.ui.LoadingPresentationTest]/[method:acceptedLocalValidationWaitsForServer()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.ui.LoadingPresentationTest]/[method:rejectionIsShownUntilServerRollback()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.ui.LoadingPresentationTest]/[method:startsOnlyWhenActualLoadingUpdateArrives()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.ui.LoadingPresentationTest]/[method:cancellationAndNextAttemptResetProgress()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.ui.LoadingPresentationTest]/[method:fastValidationMayPrecedeRoomUpdate()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.ui.OutcomePresentationTest]/[method:timeLimitDurationIsServerTickBased()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.ui.OutcomePresentationTest]/[method:missingWinnerIsNotFabricatedDraw()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.ui.OutcomePresentationTest]/[method:victoryAndDefeatUseSameAuthoritativeOutcome()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.ui.OutcomePresentationTest]/[method:inconsistentWinnerAndReasonAreNotFabricatedResults()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.ui.OutcomePresentationTest]/[method:invalidTimeOrIncompletePayloadIsNotResult()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.ui.OutcomePresentationTest]/[method:eachKnownAuthoritativeReasonMapsToCorrectKind()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.ui.OutcomePresentationTest]/[method:mixedForfeitRemainsDrawForBothPlayers()]
+JUnit Jupiter 5.10.2: passed=12 failed/aborted=0 skipped=0
+
+Java compiler syntax parse (not JavaFX type checking):
+Parsed stage11a/package/client/src/main/java/com/twinfront/frontend/ui/LoadingPresentation.java
+Parsed stage11a/package/client/src/main/java/com/twinfront/frontend/ui/ResultScreen.java
+Parsed stage11a/package/client/src/main/java/com/twinfront/frontend/ui/OutcomePresentation.java
+Parsed stage11a/package/client/src/main/java/com/twinfront/frontend/ui/MainMenu.java
+Parsed stage11a/package/client/src/main/java/com/twinfront/frontend/ui/SceneManager.java
+Parsed stage11a/package/client/src/main/java/com/twinfront/frontend/ui/LiveGameScreen.java
+Parsed stage11a/package/client/src/main/java/com/twinfront/frontend/ui/LobbyMenu.java
+Parsed stage11a/package/client/src/main/java/com/twinfront/frontend/ui/MenuTheme.java
+Parsed stage11a/package/client/src/test/java/com/twinfront/frontend/ui/LoadingPresentationTest.java
+Parsed stage11a/package/client/src/test/java/com/twinfront/frontend/ui/OutcomePresentationTest.java
+
+Windows BUILD, installer and interactive two-client UI checks: pending.

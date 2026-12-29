@@ -21,9 +21,11 @@ public class SceneManager {
         showScene(menu.createView());
     }
 
-    public void showLobbyMenu() {
+    public void showLobbyMenu() { showLobbyMenu(LobbyMenu.Entry.DEFAULT); }
+
+    public void showLobbyMenu(LobbyMenu.Entry entry) {
         closeSession();
-        LobbyMenu lobby = new LobbyMenu(this);
+        LobbyMenu lobby = new LobbyMenu(this,entry);
         showScene(lobby.createView());
     }
 

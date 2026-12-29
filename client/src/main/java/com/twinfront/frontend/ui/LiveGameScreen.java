@@ -46,6 +46,7 @@ public final class LiveGameScreen {
     private final LinkedHashSet<String> selectedUnits=new LinkedHashSet<>();
     private String selectedBuilding,inspected;
     private LiveSnapshot snapshot;
+    private StackPane screenLayer;
     private InteractionRules.BuildingOption placementType;
     private boolean ended,disconnected,updating,dragging,pressed,wasAnimating;
     private double pressX,pressY,mouseX=-1,mouseY=-1,dragX,dragY;
@@ -169,7 +170,8 @@ public final class LiveGameScreen {
             if(newScene==null){animator.stop();gatherOrders.clear();animations.clear();}else animator.start();
         });
         Platform.runLater(()->{canvas.requestFocus();render();});
-        render();return root;
+        screenLayer=new StackPane(root);
+        render();return screenLayer;
     }
     private static <T> StringConverter<T> converter(Function<T,String> f){
         return new StringConverter<>(){
@@ -345,10 +347,27 @@ public final class LiveGameScreen {
     private void showResult(com.fasterxml.jackson.databind.JsonNode result){
         if(ended)return;
         ended=true;cancelPlacement();gatherOrders.clear();
-        String winner=result.path("winnerPlayerId").asText("");
-        status.setText((winner.isBlank()?"DRAW":winner.equals(network.playerId())?"VICTORY":"DEFEAT")+" | "+result.path("resultReason").asText());
+        OutcomePresentation outcome=OutcomePresentation.from(result,network.playerId(),renderer.getMap().tickRate());
+        status.setText(outcome.kind().label+" | "+outcome.reason());
         status.getStyleClass().add("game-result");
         refreshConnectionNotice();
+        if(screenLayer!=null){
+            String faction=snapshot==null?"":snapshot.ownFaction();
+            int slot=snapshot==null?0:snapshot.ownSlot();
+            String warning=network.developmentAssets()?network.assetNotice():"";
+            var battlefield=screenLayer.getChildren().get(0);
+            Parent overlay=ResultScreen.create(outcome,faction,slot,warning,
+                    scenes::showLobbyMenu,()->{
+                        if(screenLayer.getChildren().size()>1)
+                            screenLayer.getChildren().remove(screenLayer.getChildren().size()-1);
+                        battlefield.setDisable(false);
+                        canvas.requestFocus();
+                    });
+            battlefield.setDisable(true);
+            screenLayer.getChildren().add(overlay);
+            // Do not leave keyboard focus on a gameplay control behind the result screen.
+            overlay.setFocusTraversable(true);overlay.requestFocus();
+        }
     }
     public void networkStatus(String message){
         boolean lost=!network.isReady();

@@ -1,0 +1,116 @@
+.front-shell {
+    -fx-background-color: #151a17;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 14px;
+}
+.front-shade {
+    -fx-background-color: linear-gradient(to bottom, rgba(15,20,18,0.10) 0%, rgba(14,20,18,0.27) 42%, rgba(10,15,13,0.88) 100%);
+}
+.front-shell .label { -fx-text-fill: #e7dfcb; }
+.front-shell .front-hero-title {
+    -fx-font-family: "Georgia";
+    -fx-font-size: 52px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #f1d59a;
+    -fx-effect: dropshadow(gaussian, rgba(5,8,5,0.92), 14, 0.35, 0, 3);
+}
+.front-shell .front-team {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #e4d2ad;
+}
+.front-shell .front-page-title {
+    -fx-font-family: "Georgia";
+    -fx-font-size: 35px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #f2d49a;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.9), 9, 0.35, 0, 2);
+}
+.front-shell .front-heading {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #f0d29a;
+}
+.front-shell .front-body { -fx-text-fill: #e6deca; -fx-font-size: 13px; }
+.front-shell .front-muted { -fx-text-fill: #bfb6a0; -fx-font-size: 12px; }
+.front-shell .front-muted:chosen { -fx-text-fill: #b7d3a0; -fx-font-weight: bold; }
+.front-shell .front-warning { -fx-text-fill: #f1bf76; -fx-font-size: 12px; }
+.front-shell .front-panel {
+    -fx-padding: 16;
+    -fx-background-color: rgba(21,28,25,0.96);
+    -fx-background-radius: 9;
+    -fx-border-color: #756341;
+    -fx-border-width: 1;
+    -fx-border-radius: 9;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.35), 9, 0, 0, 3);
+}
+.front-shell .button {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
+    -fx-border-width: 1;
+    -fx-padding: 9 15;
+    -fx-cursor: hand;
+    -fx-text-fill: #ead9b5;
+    -fx-wrap-text: true;
+}
+.front-shell .front-primary {
+    -fx-background-color: linear-gradient(to bottom, #c2a062, #9d7741);
+    -fx-border-color: #e3c482;
+    -fx-text-fill: #1d211b;
+}
+.front-shell .front-primary:hover { -fx-background-color: #d6b574; }
+.front-shell .front-secondary {
+    -fx-background-color: #282f28;
+    -fx-border-color: #89734c;
+}
+.front-shell .front-secondary:hover { -fx-background-color: #41483a; }
+.front-shell .button:disabled { -fx-opacity: 0.47; -fx-cursor: default; }
+.front-shell .button:focused, .front-shell .text-field:focused {
+    -fx-border-color: #f1d49a; -fx-border-width: 1;
+    -fx-effect: dropshadow(gaussian, rgba(220,183,114,0.48), 8, 0.2, 0, 0);
+}
+.front-shell .text-field {
+    -fx-background-color: #111814;
+    -fx-text-fill: #f0e6d2;
+    -fx-prompt-text-fill: #9f9d8f;
+    -fx-background-radius: 4; -fx-border-radius: 4;
+    -fx-border-color: #716347;
+    -fx-padding: 8 10;
+}
+.front-shell .check-box { -fx-text-fill: #c8c2ae; -fx-font-size: 12px; }
+.front-shell .check-box .box { -fx-background-color: #111814; -fx-border-color: #89734c; -fx-border-radius: 3; }
+.front-shell .check-box:selected .mark { -fx-background-color: #d9b978; }
+.front-shell .front-player {
+    -fx-background-color: #202821; -fx-background-radius: 5;
+    -fx-border-color: #4c5547; -fx-border-radius: 5;
+    -fx-padding: 10; -fx-font-size: 13px;
+}
+.front-shell .front-player:chosen { -fx-border-color: #779563; -fx-text-fill: #d6e9c4; }
+.front-shell .front-faction {
+    -fx-background-color: #2b2c24;
+    -fx-border-color: #716247;
+    -fx-padding: 10 8;
+    -fx-content-display: graphic-only;
+}
+.front-shell .faction-ottoman { -fx-background-color: linear-gradient(to bottom, #4c3128, #28251d); }
+.front-shell .faction-byzantine { -fx-background-color: linear-gradient(to bottom, #283d4a, #1e292d); }
+.front-shell .front-faction:hover { -fx-border-color: #e0ba77; }
+.front-shell .front-faction:chosen { -fx-border-color: #f4cd7c; -fx-border-width: 2; }
+.front-shell .front-faction-name { -fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #f1dcb0; }
+.front-shell .separator .line { -fx-border-color: #655d46 transparent transparent transparent; }
+.front-shell .front-scroll, .front-shell .front-scroll > .viewport { -fx-background-color: transparent; }
+.front-shell .front-scroll { -fx-background-insets: 0; -fx-padding: 0; }
+.front-shell .front-loading-overlay { -fx-background-color: rgba(7,12,10,0.88); }
+.front-shell .progress-indicator { -fx-progress-color: #d6ad65; }
+.front-shell .front-result-title {
+    -fx-font-family: "Georgia";
+    -fx-font-size: 35px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #f1d49a;
+}
+.front-shell .result-victory { -fx-text-fill: #f6d58b; }
+.front-shell .result-defeat { -fx-text-fill: #e49c83; }
+.front-shell .result-draw { -fx-text-fill: #d9d9cf; }
+.front-shell .result-unavailable { -fx-text-fill: #f1bf76; }
