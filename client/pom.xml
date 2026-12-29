@@ -43,6 +43,20 @@
         </dependency>
     </dependencies>
     <build>
+        <!-- Stage12A: keep unused historical artwork in source history, but never ship
+             those four files outside the reviewed runtime asset roster. -->
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <excludes>
+                    <exclude>assets/.gitkeep</exclude>
+                    <exclude>assets/buildings/ottoman/b-keep.webp</exclude>
+                    <exclude>assets/buildings/byzantine/b-bld.webp</exclude>
+                    <exclude>assets/buildings/byzantine/church-legacy.png</exclude>
+                    <exclude>assets/buildings/byzantine/keep-legacy.png</exclude>
+                </excludes>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>org.openjfx</groupId>

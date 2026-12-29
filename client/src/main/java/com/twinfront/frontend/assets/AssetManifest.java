@@ -4,6 +4,9 @@ import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.twinfront.shared.protocol.Frames;
 import javax.imageio.ImageIO;
+import javax.sound.sampled.*;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import javax.imageio.stream.MemoryCacheImageInputStream;
 import java.awt.image.BufferedImage;
 import java.io.*;
@@ -17,6 +20,10 @@ import java.util.*;
 public final class AssetManifest {
     public static final String MANIFEST="assets/asset-manifest.json", VERSION="assets/asset-manifest.version";
     private static final int MAX_BYTES=32*1024*1024;
+    private static final String REVIEW_SCOPE="Lords Of Kings course project and team-approved submission/distribution";
+    private static final Set<String> AUDIO=Set.of("audio/menu.wav","audio/confirm.wav","audio/sword.wav",
+            "audio/arrow.wav","audio/cannon.wav","audio/construction.wav","audio/gather.wav","audio/result.wav","audio/collapse.wav");
+    private static final String MENU_ART="ui/art/frontier.png";
     private static final int[] DEGREES={0,90,180,270};
     private static final int[] UNIT_DEGREES={0,45,90,135,180,225,270,315};
     private static final List<String> CORE=List.of("keep","barracks","wall","tower","stable","siegeWorkshop");
@@ -51,7 +58,8 @@ public final class AssetManifest {
         if(!expectedVersion.equals(localVersion()))throw new IOException("Asset manifest version differs from server.");
         byte[] bytes=normalize(readRequired(MANIFEST,2*1024*1024));
         JsonNode root=Frames.JSON.reader().with(JsonParser.Feature.STRICT_DUPLICATE_DETECTION).readTree(bytes);
-        if(!root.isObject()||root.path("schemaVersion").asInt(-1)!=2
+        if(!root.isObject()||root.path("schemaVersion").asInt(-1)!=3
+                ||!root.path("supplemental").isArray()||!REVIEW_SCOPE.equals(root.path("reviewScope").asText())
                 ||!root.path("entries").isArray()||!root.path("directions").equals(Frames.JSON.valueToTree(List.of(0,90,180,270)))
                 ||!root.path("unitDirections").equals(Frames.JSON.valueToTree(List.of(0,45,90,135,180,225,270,315))))
             throw new IOException("Invalid manifest schema.");
@@ -89,6 +97,7 @@ public final class AssetManifest {
             String status=row.path("status").asText();
             if("MISSING".equals(status)){
                 if(e.required(official))throw new IOException("Required P0 asset missing: "+path);
+                if(official&&!row.path("reviewedSha256").asText().isEmpty())throw new IOException("Previously approved asset missing: "+path);
                 if(row.path("width").asInt(-1)!=0||row.path("height").asInt(-1)!=0||!row.path("sha256").asText().isEmpty())
                     throw new IOException("Invalid missing entry: "+path);
                 try(InputStream in=source.open("assets/"+path)){
@@ -97,10 +106,7 @@ public final class AssetManifest {
             }else if("PRESENT".equals(status)){
                 if(!row.path("sha256").asText().matches("[0-9a-f]{64}")||!validSize(row.path("width").asInt())||!validSize(row.path("height").asInt()))
                     throw new IOException("Invalid dimensions/hash: "+path);
-                if(official&&(!row.path("rightsReviewed").asBoolean()||"PENDING_TEAM_CONFIRMATION".equals(row.path("license").asText())
-                        ||"Unconfirmed".equals(row.path("author").asText())))throw new IOException("Rights review required: "+path);
-                if(official&&e.role.equals("DIRECTIONAL")&&!row.path("directionReviewed").asBoolean())
-                    throw new IOException("Direction review required: "+path);
+                if(official)verifyReview(row,e.role.equals("DIRECTIONAL"),path);
                 if(e.p0Direction())p0++;
             }else throw new IOException("Invalid asset status: "+path);
         }
@@ -115,16 +121,76 @@ public final class AssetManifest {
             byte[] data=readRequired("assets/"+path,MAX_BYTES);
             if(!row.path("sha256").asText().equals(sha256(data)))throw new IOException("Asset SHA-256 mismatch: "+path);
             BufferedImage image=decode(data,row,e,path);
-            if(official&&e.p0Direction()){
+            if(official&&e.role.equals("DIRECTIONAL")){
                 // Compare decoded pixels, not only file hashes (metadata-only copies are also duplicates).
-                String group=e.category+"/"+e.faction+"/"+e.type;
+                String group=e.category+"/"+e.faction+"/"+e.type+"/"+e.state;
                 if(!groups.computeIfAbsent(group,k->new HashSet<>()).add(pixelHash(image)))
                     throw new IOException("Duplicate directional pixels: "+path);
             }
             image.flush();files++;
         }
+        verifySupplemental(root.path("supplemental"),official,start);
         if(System.nanoTime()-start>25_000_000_000L)throw new IOException("Asset validation timed out.");
         return new Result(expectedVersion,!official,p0,files);
+    }
+
+    /** Approval is a recorded human attestation bound to the exact approved bytes, not a license grant. */
+    private static void verifyReview(JsonNode row,boolean direction,String path)throws IOException{
+        if(!row.path("rightsReviewed").isBoolean()||!row.path("rightsReviewed").asBoolean()
+                ||!row.path("sha256").isTextual()
+                ||!row.path("reviewedSha256").asText().equals(row.path("sha256").asText()))
+            throw new IOException("Rights review absent or content changed since review: "+path);
+        for(String k:List.of("source","author","license","reviewer","reviewEvidence")){
+            String v=row.path(k).asText();
+            if(!row.path(k).isTextual()||v.isBlank()||v.equals("Unconfirmed")||v.equals("PENDING_TEAM_CONFIRMATION"))
+                throw new IOException("Rights review missing "+k+": "+path);
+        }
+        try{LocalDate.parse(row.path("reviewedOn").asText());}
+        catch(DateTimeParseException ex){throw new IOException("Invalid review date: "+path,ex);}
+        if(direction&&(!row.path("directionReviewed").isBoolean()||!row.path("directionReviewed").asBoolean()))
+            throw new IOException("Direction review required: "+path);
+    }
+
+    private void verifySupplemental(JsonNode entries,boolean official,long start)throws IOException{
+        var seen=new HashSet<String>();
+        for(JsonNode row:entries){
+            if(Thread.currentThread().isInterrupted()||System.nanoTime()-start>25_000_000_000L)
+                throw new IOException("Asset validation timed out.");
+            String path=row.path("path").asText();
+            boolean art=MENU_ART.equals(path);
+            if((!art&&!AUDIO.contains(path))||!seen.add(path)
+                    ||!(art?"MENU_ART":"AUDIO").equals(row.path("role").asText()))
+                throw new IOException("Unknown/duplicate supplemental asset: "+path);
+            if(!row.path("sha256").asText().matches("[0-9a-f]{64}")||!row.path("sizeBytes").isIntegralNumber()
+                    ||row.path("sizeBytes").asLong()<=0||row.path("sizeBytes").asLong()>MAX_BYTES)
+                throw new IOException("Invalid supplemental size/hash: "+path);
+            if(official)verifyReview(row,false,path);
+            byte[] bytes=readRequired(path,MAX_BYTES);
+            if(bytes.length!=row.path("sizeBytes").asLong()||!sha256(bytes).equals(row.path("sha256").asText()))
+                throw new IOException("Supplemental asset SHA-256/size mismatch: "+path);
+            if(art){
+                if(!validSize(row.path("width").asInt())||!validSize(row.path("height").asInt()))
+                    throw new IOException("Invalid menu artwork dimensions: "+path);
+                // The menu illustration may be opaque RGB; unlike sprites, it needs no transparency.
+                var im=decode(bytes,row,new Expected("terrain","COMMON","menu","NONE","BASE","P0","COMMON"),path);
+                im.flush();
+            }else{
+                try(AudioInputStream stream=AudioSystem.getAudioInputStream(new ByteArrayInputStream(bytes))){
+                    var f=stream.getFormat();
+                    long frames=stream.getFrameLength();
+                    if(!AudioFormat.Encoding.PCM_SIGNED.equals(f.getEncoding())||f.isBigEndian()||f.getChannels()!=2
+                            ||f.getSampleSizeInBits()!=16||f.getSampleRate()!=44100||f.getFrameSize()!=4
+                            ||frames<=0||frames>44100L*120||frames!=row.path("frames").asLong()
+                            ||row.path("sampleRate").asInt()!=44100||row.path("channels").asInt()!=2
+                            ||row.path("bitsPerSample").asInt()!=16)
+                        throw new IOException("Invalid PCM WAV: "+path);
+                    if(stream.readNBytes(Math.toIntExact(frames*4)).length!=frames*4)
+                        throw new IOException("Truncated WAV: "+path);
+                }catch(UnsupportedAudioFileException ex){throw new IOException("Unreadable WAV: "+path,ex);}
+            }
+        }
+        if(seen.size()!=AUDIO.size()+1||!seen.contains(MENU_ART)||!seen.containsAll(AUDIO))
+            throw new IOException("Incomplete menu/audio supplemental roster.");
     }
 
     private static boolean validSize(int n){return n>0&&n<=4096;}
