@@ -21,6 +21,11 @@ public class ServerMain {
         log.info("Validated mapVersion={} balanceVersion={} mapHash={} size={}x{}",
                 metadata.mapVersion(), metadata.balanceVersion(), metadata.mapHash(), metadata.width(), metadata.height());
         String assets=System.getenv().getOrDefault("SERVER_ASSET_MANIFEST_VERSION","TEST_ONLY");
+        // 生产部署显式启用此门禁；命令行联调仍可使用 TEST_ONLY。
+        if ("true".equalsIgnoreCase(System.getenv("SERVER_REQUIRE_OFFICIAL_ASSETS"))
+                && !assets.matches("LOK-ASSET-[0-9a-f]{64}"))
+            throw new IllegalArgumentException("Official asset manifest version is required");
+        log.info("Configured assetManifestVersion={}", assets);
         if ("TEST_ONLY".equals(assets)) log.warn("TEST_ONLY asset manifest: console integration only, not P0 asset acceptance");
         RoomService rooms = new RoomService(metadata,assets,java.util.concurrent.TimeUnit.SECONDS.toNanos(30));
         try (ServerSocket server = new ServerSocket()) {

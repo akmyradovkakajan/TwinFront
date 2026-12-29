@@ -44,7 +44,7 @@ public class TestClient {
             hello.withObject("/payload").put("clientVersion",Frames.APP_VERSION);
             request(hello);
             Thread.ofVirtual().start(TestClient::heartbeatAndTimeout);
-            System.out.println("Commands: create | join CODE | faction OTTOMAN|BYZANTINE | ready | unready | start | load-test | load-fail | stop UNIT-ID | move UNIT-ID X Y | train BUILDING-ID WORKER | surrender | leave | retry REQ-ID | quit");
+            System.out.println("Commands: create | join CODE | faction OTTOMAN|BYZANTINE | ready | unready | start | load-test | load-fail | enter-keep COMMANDER-ID KEEP-ID | exit-keep COMMANDER-ID KEEP-ID | attack UNIT-ID TARGET-ID | stop UNIT-ID | move UNIT-ID X Y | train BUILDING-ID WORKER | surrender | leave | retry REQ-ID | quit");
             Scanner input=new Scanner(System.in);
             while(input.hasNextLine()){
                 String[] words=input.nextLine().trim().split("\\s+");
@@ -78,14 +78,25 @@ public class TestClient {
                 boolean success=false;
                 if(w[0].equals("load-test")){
                     var local=OfficialMatchMetadata.loadDefault();
-                    success=local.mapId().equals(p.path("mapId").asText()) &&
+                    String expected=System.getenv().getOrDefault("SERVER_ASSET_MANIFEST_VERSION","TEST_ONLY");
+                    success=(expected.equals("TEST_ONLY") || expected.matches("LOK-ASSET-[0-9a-f]{64}")) &&
+                            local.mapId().equals(p.path("mapId").asText()) &&
                             local.mapVersion().equals(p.path("mapVersion").asText()) &&
                             local.mapHash().equals(p.path("mapHash").asText()) &&
                             local.balanceVersion().equals(p.path("balanceVersion").asText()) &&
-                            "TEST_ONLY".equals(p.path("assetManifestVersion").asText());
-                    System.out.println("TEST ONLY: local map/balance checked; no JavaFX asset acceptance.");
+                            expected.equals(p.path("assetManifestVersion").asText());
+                    System.out.println("NETWORK TEST ONLY: local map/balance and manifest version checked; no JavaFX asset acceptance.");
                 }
                 m.set("payload",p.put("success",success));
+            }
+            case "enter-keep","exit-keep"->{
+                if(w.length!=3){System.out.println("Usage: "+w[0]+" COMMANDER-ID KEEP-ID");return;}
+                m=Frames.message(w[0].equals("enter-keep")?"ENTER_KEEP":"EXIT_KEEP");
+                m.withObject("/payload").put("commanderId",w[1]).put("keepId",w[2]);
+            }
+            case "attack"->{
+                if(w.length!=3){System.out.println("Usage: attack UNIT-ID TARGET-ID");return;}
+                m=Frames.message("ATTACK");m.withObject("/payload").put("unitId",w[1]).put("targetId",w[2]);
             }
             case "stop"->{if(w.length!=2){System.out.println("Usage: stop UNIT-ID");return;}
                 m=Frames.message("STOP");m.withObject("/payload").put("unitId",w[1]);}

@@ -21,7 +21,11 @@ public final class Student3MatchChecks {
         final ServerSocket listener=new ServerSocket(0,50,InetAddress.getLoopbackAddress());
         final List<Peer> peers=new ArrayList<>();
         Harness(long millis)throws Exception{
-            rooms=new RoomService(OfficialMatchMetadata.loadDefault(),"TEST_ONLY",TimeUnit.MILLISECONDS.toNanos(millis));
+            this(millis, TimeUnit.NANOSECONDS.toMillis(com.twinfront.server.lifecycle.RoomRetention.DEFAULT_RETENTION_NANOS));
+        }
+        Harness(long millis,long retentionMillis)throws Exception{
+            rooms=new RoomService(OfficialMatchMetadata.loadDefault(),"TEST_ONLY",TimeUnit.MILLISECONDS.toNanos(millis),
+                    TimeUnit.MILLISECONDS.toNanos(retentionMillis));
             Thread.ofVirtual().start(()->{try{while(!listener.isClosed()){
                 Socket s=listener.accept();Thread.ofVirtual().start(()->ServerMain.serve(s,rooms));
             }}catch(IOException e){if(!listener.isClosed())throw new UncheckedIOException(e);}});
@@ -195,7 +199,7 @@ public final class Student3MatchChecks {
     }
     public static void splitLargeSnapshot()throws Exception{
         ObjectNode full=Frames.message("STATE_SNAPSHOT").put("roomId","123456").put("serverTick",20).put("eventId","test");
-        var p=payload(full).put("mapVersion","2.1").put("matchTick",20);
+        var p=payload(full).put("mapVersion","2.2").put("matchTick",20);
         for(String name:List.of("players","units","buildings","resourceNodes"))p.putArray(name);
         for(int i=0;i<400;i++)p.withArray("units").addObject().put("unitId",""+(i+1)).put("detail","测"+"x".repeat(270));
         require(Frames.JSON.writeValueAsBytes(full).length>65536,"fixture too short");
