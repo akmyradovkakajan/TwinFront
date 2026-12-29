@@ -1,0 +1,346 @@
+diff --git a/server/src/main/java/com/twinfront/server/RoomService.java b/server/src/main/java/com/twinfront/server/RoomService.java
+index d9c5b1a..de897b9 100644
+--- a/server/src/main/java/com/twinfront/server/RoomService.java
++++ b/server/src/main/java/com/twinfront/server/RoomService.java
+@@ -45,6 +45,11 @@ class RoomService {
+     private final long loadingNanos;
+     private final ReconnectRegistry reconnect = new ReconnectRegistry();
+     private final RoomRetention retention;
++    @FunctionalInterface
++    interface EngineFactory {
++        GameEngine create(String roomId, GameEngine.PlayerSpec first, GameEngine.PlayerSpec second) throws IOException;
++    }
++    private final EngineFactory engineFactory;
+     private static final long TICK_NANOS = 50_000_000L;
+     private static final Set<String> COMMANDS = Set.of("MOVE_UNIT","GATHER","BUILD","RESUME_BUILD",
+             "TRAIN","ATTACK","STOP","SURRENDER","SET_GATE","ENTER_KEEP","EXIT_KEEP");
+@@ -55,6 +60,12 @@ class RoomService {
+     }
+     // Package-private timing seam for real TCP lifecycle regression; production remains 60 seconds.
+     RoomService(OfficialMatchMetadata metadata, String assetVersion, long loadingNanos,long retentionNanos) {
++        this(metadata,assetVersion,loadingNanos,retentionNanos,GameEngine::createDefault);
++    }
++    // 仅包内测试注入确定性场景，正式启动路径始终加载官方地图。
++    RoomService(OfficialMatchMetadata metadata, String assetVersion, long loadingNanos,long retentionNanos,
++                EngineFactory engineFactory) {
++        this.engineFactory = java.util.Objects.requireNonNull(engineFactory);
+         this.retention = new RoomRetention(retentionNanos);
+         this.metadata = metadata;
+         this.adapter = new GameWireAdapter(metadata);
+@@ -228,7 +239,7 @@ class RoomService {
+         if (r.loaded.size()!=2) { complete(s,m,action(s,m)); return; }
+         try {
+             var a=r.players.get(0); var b=r.players.get(1);
+-            GameEngine engine=GameEngine.createDefault(r.id,new GameEngine.PlayerSpec(a.playerId,1,FactionType.valueOf(a.faction)),
++            GameEngine engine=engineFactory.create(r.id,new GameEngine.PlayerSpec(a.playerId,1,FactionType.valueOf(a.faction)),
+                     new GameEngine.PlayerSpec(b.playerId,2,FactionType.valueOf(b.faction)));
+             // 初始化可能耗时；不得在截止后开始。
+             if (System.nanoTime()-r.loadDeadline>=0) {
+diff --git a/server/src/main/java/com/twinfront/server/tools/TestClient.java b/server/src/main/java/com/twinfront/server/tools/TestClient.java
+index 9cce929..8f06a15 100644
+--- a/server/src/main/java/com/twinfront/server/tools/TestClient.java
++++ b/server/src/main/java/com/twinfront/server/tools/TestClient.java
+@@ -27,6 +27,8 @@ public class TestClient {
+     private static volatile boolean welcomed;
+     private static volatile ObjectNode loading;
+     private static SnapshotAssembler snapshots;
++    // 仅记录控制台本方驻守关系，完整快照组装后才输出变化。
++    private static final java.util.Map<String,String> garrisonStatus = new java.util.HashMap<>();
+     private record Pending(ObjectNode message,long sentAt,boolean warned) {}
+ 
+     public static void main(String[] args) throws IOException {
+@@ -44,7 +46,7 @@ public class TestClient {
+             hello.withObject("/payload").put("clientVersion",Frames.APP_VERSION);
+             request(hello);
+             Thread.ofVirtual().start(TestClient::heartbeatAndTimeout);
+-            System.out.println("Commands: create | join CODE | faction OTTOMAN|BYZANTINE | ready | unready | start | load-test | load-fail | enter-keep COMMANDER-ID KEEP-ID | exit-keep COMMANDER-ID KEEP-ID | attack UNIT-ID TARGET-ID | stop UNIT-ID | move UNIT-ID X Y | train BUILDING-ID WORKER | surrender | leave | retry REQ-ID | quit");
++            System.out.println("Commands: create | join CODE | faction OTTOMAN|BYZANTINE | ready | unready | start | load-test | load-fail | enter-keep COMMANDER-ID KEEP-ID | exit-keep COMMANDER-ID KEEP-ID | attack UNIT-ID[,UNIT-ID...] TARGET-ID | stop UNIT-ID | move UNIT-ID X Y | train BUILDING-ID WORKER | surrender | leave | retry REQ-ID | quit");
+             Scanner input=new Scanner(System.in);
+             while(input.hasNextLine()){
+                 String[] words=input.nextLine().trim().split("\\s+");
+@@ -95,8 +97,13 @@ public class TestClient {
+                 m.withObject("/payload").put("commanderId",w[1]).put("keepId",w[2]);
+             }
+             case "attack"->{
+-                if(w.length!=3){System.out.println("Usage: attack UNIT-ID TARGET-ID");return;}
+-                m=Frames.message("ATTACK");m.withObject("/payload").put("unitId",w[1]).put("targetId",w[2]);
++                if(w.length!=3){System.out.println("Usage: attack UNIT-ID[,UNIT-ID...] TARGET-ID");return;}
++                m=Frames.message("ATTACK");
++                var p=m.withObject("/payload").put("targetId",w[2]);
++                if(w[1].contains(",")){
++                    var ids=p.putArray("unitIds");
++                    for(String id:w[1].split(",",-1))ids.add(id);
++                }else p.put("unitId",w[1]);
+             }
+             case "stop"->{if(w.length!=2){System.out.println("Usage: stop UNIT-ID");return;}
+                 m=Frames.message("STOP");m.withObject("/payload").put("unitId",w[1]);}
+@@ -157,12 +164,16 @@ public class TestClient {
+                     if(type.equals("ROOM_UPDATE")&&m.path("payload").path("state").asText().equals("CLOSED"))roomId=null;
+                 }
+                 if(type.equals("GAME_LOADING"))loading=(ObjectNode)m.path("payload").deepCopy();
+-                if(type.equals("GAME_STARTED"))snapshots=new SnapshotAssembler(roomId);
++                if(type.equals("GAME_STARTED")){
++                    snapshots=new SnapshotAssembler(roomId);
++                    garrisonStatus.clear();
++                }
+                 if(type.equals("GAME_STARTED")||type.equals("ERROR")&&m.path("payload").has("loadingId"))loading=null;
+                 if(type.equals("STATE_SNAPSHOT")){
+                     var p=snapshots==null?null:snapshots.accept(m);
+                     if(p==null)continue;
+                     long tick=p.path("matchTick").asLong();
++                    printGarrisonChanges(p,tick);
+                     if(tick==0 || tick%20==0 || p.path("status").asText().equals("FINISHED"))
+                         System.out.println("<- STATE_SNAPSHOT tick="+tick+" players="+p.path("players").size()+
+                                 " units="+p.path("units").size()+" part="+p.path("partIndex").asInt(0)+"/"+p.path("partCount").asInt(1));
+@@ -177,6 +188,27 @@ public class TestClient {
+             }
+         }catch(IOException e){System.out.println("Connection closed");System.exit(0);}
+     }
++    private static void printGarrisonChanges(ObjectNode snapshot,long tick){
++        var seen=new java.util.HashSet<String>();
++        for(var u:snapshot.path("units")){
++            String type=u.path("type").asText();
++            if(!PLAYER_ID.equals(u.path("ownerPlayerId").asText())||
++                    !("sultan".equals(type)||"emperor".equals(type)))continue;
++            String id=u.path("unitId").asText();seen.add(id);
++            String keep=u.path("garrisonedInBuildingId").asText("");
++            String previous=garrisonStatus.put(id,keep);
++            if(!keep.equals(previous)&&(!keep.isEmpty()||previous!=null))
++                System.out.println("<- GARRISON tick="+tick+" commander="+id+
++                        (keep.isEmpty()?" outside keep; position="+u.path("position"):" inside keep="+keep));
++        }
++        for(var it=garrisonStatus.entrySet().iterator();it.hasNext();){
++            var old=it.next();
++            if(!seen.contains(old.getKey())){
++                System.out.println("<- COMMANDER_REMOVED tick="+tick+" commander="+old.getKey());
++                it.remove();
++            }
++        }
++    }
+     private static void heartbeatAndTimeout(){
+         try{
+             while(true){
+diff --git a/server/src/test/java/com/twinfront/server/Student3CombatTransportTest.java b/server/src/test/java/com/twinfront/server/Student3CombatTransportTest.java
+new file mode 100644
+index 0000000..47565d7
+--- /dev/null
++++ b/server/src/test/java/com/twinfront/server/Student3CombatTransportTest.java
+@@ -0,0 +1,162 @@
++package com.twinfront.server;
++
++import com.fasterxml.jackson.databind.JsonNode;
++import com.fasterxml.jackson.databind.node.ObjectNode;
++import com.fasterxml.jackson.databind.node.MissingNode;
++import com.twinfront.server.game.Student3TransportScenario;
++import org.junit.jupiter.api.Test;
++import static org.junit.jupiter.api.Assertions.*;
++import static com.twinfront.server.Student3MatchChecks.*;
++
++/** Student 3：在真实TCP连接上验收Student 2第7–9项的网络同步。 */
++class Student3CombatTransportTest {
++    static void ok(JsonNode m){assertTrue(m.path("payload").path("accepted").asBoolean(),m.toString());}
++    static void reject(JsonNode m,String c){
++        assertFalse(m.path("payload").path("accepted").asBoolean(),m.toString());
++        assertEquals(c,m.path("payload").path("code").asText(),m.toString());
++    }
++    static JsonNode entity(JsonNode frame,String collection,String key,String id){
++        for(var e:frame.path("payload").path(collection))if(e.path(key).asText().equals(id))return e;
++        return MissingNode.getInstance();
++    }
++    static String own(JsonNode f,Peer p,String collection,String type,String key){
++        for(var e:f.path("payload").path(collection))
++            if(p.id.equals(e.path("ownerPlayerId").asText())&&type.equals(e.path("type").asText()))return e.path(key).asText();
++        throw new AssertionError("Missing "+type);
++    }
++    static JsonNode unit(JsonNode f,String id){return entity(f,"units","unitId",id);}
++    static JsonNode keep(JsonNode f,String id){return entity(f,"buildings","buildingId",id);}
++    static ObjectNode garrison(Peer p,String type,String u,String k){
++        var f=p.msg(type);f.withObject("/payload").put("commanderId",u).put("keepId",k);return f;
++    }
++    static ObjectNode attack(Peer p,String u,String target){
++        var f=p.msg("ATTACK");f.withObject("/payload").put("unitId",u).put("targetId",target);return f;
++    }
++    static String begin(Peer a,Peer b)throws Exception{
++        a.create();b.join(a.room);a.faction();b.faction();a.ready();b.ready();
++        ok(a.call(a.msg("START_GAME")));
++        ok(a.call(a.load(a.event("GAME_LOADING"),true)));
++        ok(b.call(b.load(b.event("GAME_LOADING"),true)));
++        var token=a.event("GAME_STARTED").path("payload").path("reconnectToken").asText();
++        b.event("GAME_STARTED");return token;
++    }
++    static ObjectNode hidden(Peer p,String u,String k)throws Exception{
++        var f=p.waitFor("STATE_SNAPSHOT",m->"GARRISONED".equals(unit(m,u).path("state").asText()));
++        var row=unit(f,u);assertEquals(k,row.path("garrisonedInBuildingId").asText());
++        assertTrue(row.path("position").isNull());assertTrue(row.path("destination").isNull());
++        assertTrue(row.path("targetId").isNull());
++        assertEquals(u,keep(f,k).path("garrisonedCommanderId").asText());assertEquals(p.room,f.path("roomId").asText());
++        return f;
++    }
++    static ObjectNode exitEvent(Peer p,String u)throws Exception{
++        return p.waitFor("GAME_EVENT",m->"COMMANDER_EXITED".equals(m.path("payload").path("eventType").asText())
++                &&u.equals(m.path("payload").path("data").path("commanderId").asText()));
++    }
++    static void exitFields(JsonNode f,String room,String owner,String u,String k,String target,String reason){
++        assertEquals(room,f.path("roomId").asText());assertTrue(f.path("serverTick").asLong()>0);
++        assertFalse(f.path("eventId").asText().isBlank());
++        assertEquals(owner,f.path("payload").path("playerId").asText());
++        var d=f.path("payload").path("data");
++        assertEquals(u,d.path("commanderId").asText());assertEquals(k,d.path("keepId").asText());
++        assertEquals(reason,d.path("reason").asText());
++        if(target==null)assertTrue(d.path("targetId").isNull());else assertEquals(target,d.path("targetId").asText());
++    }
++    static ObjectNode outside(Peer p,String u,String k,long tick)throws Exception{
++        var f=p.waitFor("STATE_SNAPSHOT",m->m.path("serverTick").asLong()>=tick
++                &&unit(m,u).path("position").isObject()&&unit(m,u).path("garrisonedInBuildingId").isNull());
++        assertTrue(keep(f,k).path("garrisonedCommanderId").isNull());return f;
++    }
++    static Harness scenario(boolean lethal)throws Exception{
++        var fixture=new Student3TransportScenario(lethal);
++        return new Harness(30000,60000,fixture.metadata(),fixture::create);
++    }
++    @Test void officialMapReconnectPreservesGarrisonAndRequestReplay()throws Exception{
++        try(var h=new Harness(30000)){
++            var a=h.peer();var b=h.peer();var token=begin(a,b);
++            var initial=a.event("STATE_SNAPSHOT");
++            String u=own(initial,a,"units","sultan","unitId"), k=own(initial,a,"buildings","keep","buildingId");
++            String enemy=own(initial,b,"units","sultan","unitId");
++            var enter=garrison(a,"ENTER_KEEP",u,k);var accepted=a.call(enter);ok(accepted);
++            assertEquals(accepted,a.call(enter));
++            hidden(a,u,k);hidden(b,u,k);
++            var stop=a.msg("STOP");stop.withObject("/payload").put("unitId",u);
++            reject(a.call(stop),"INVALID_GARRISON");reject(a.call(attack(a,u,enemy)),"INVALID_GARRISON");
++            reject(b.call(attack(b,enemy,u)),"BAD_REQUEST");
++            reject(b.call(garrison(b,"EXIT_KEEP",u,k)),"NOT_OWNER");
++            var room=a.room;var id=a.id;a.close();
++            var down=b.waitFor("GAME_EVENT",m->"PLAYER_DISCONNECTED".equals(m.path("payload").path("eventType").asText()));
++            assertEquals(id,down.path("payload").path("playerId").asText());
++            var restored=h.peer(id);restored.room=room;
++            var re=restored.msg("RECONNECT");re.withObject("/payload").put("reconnectToken",token);
++            var result=restored.call(re);ok(result);assertNotEquals(token,result.path("payload").path("reconnectToken").asText());
++            hidden(restored,u,k);assertEquals(accepted,restored.call(enter));
++            b.waitFor("GAME_EVENT",m->"PLAYER_RECONNECTED".equals(m.path("payload").path("eventType").asText()));
++            var exit=garrison(restored,"EXIT_KEEP",u,k);var reply=restored.call(exit);ok(reply);
++            var x=exitEvent(restored,u);var y=exitEvent(b,u);assertEquals(x,y);
++            exitFields(x,room,id,u,k,null,"MANUAL");
++            assertEquals(reply,restored.call(exit));
++            outside(restored,u,k,x.path("serverTick").asLong());outside(b,u,k,x.path("serverTick").asLong());
++            reject(restored.call(garrison(restored,"EXIT_KEEP",u,k)),"INVALID_GARRISON");
++            ok(restored.call(restored.msg("SURRENDER")));assertEquals(restored.event("GAME_OVER"),b.event("GAME_OVER"));
++            assertEquals(0,restored.events.stream().filter(m->"COMMANDER_EXITED".equals(m.path("payload").path("eventType").asText())).count());
++            assertEquals(0,b.events.stream().filter(m->"COMMANDER_EXITED".equals(m.path("payload").path("eventType").asText())).count());
++        }
++    }
++    @Test void realAutoDefenceAtSixCellsIsBroadcastOnlyInsideItsRoom()throws Exception{
++        try(var h=scenario(false)){
++            var a=h.peer();var b=h.peer();var c=h.peer();var d=h.peer();
++            begin(a,b);begin(c,d);var initial=a.event("STATE_SNAPSHOT");
++            String u=own(initial,a,"units","sultan","unitId"),k=own(initial,a,"buildings","keep","buildingId");
++            String enemy=own(initial,b,"units","sultan","unitId");
++            ok(a.call(garrison(a,"ENTER_KEEP",u,k)));var first=hidden(a,u,k);hidden(b,u,k);
++            long start=first.path("serverTick").asLong();
++            // 与Student 2的边界测试一致：7格不出堡，6格触发。
++            var stable=a.waitFor("STATE_SNAPSHOT",m->m.path("serverTick").asLong()>=start+20);
++            assertEquals("GARRISONED",unit(stable,u).path("state").asText());
++            var move=b.msg("MOVE_UNIT");move.withObject("/payload").put("unitId",enemy).put("targetX",15).put("targetY",8);
++            ok(b.call(move));var x=exitEvent(a,u);var y=exitEvent(b,u);assertEquals(x,y);
++            exitFields(x,a.room,a.id,u,k,enemy,"AUTO_DEFEND");
++            var after=outside(a,u,k,x.path("serverTick").asLong());outside(b,u,k,x.path("serverTick").asLong());
++            assertEquals("ATTACKING",unit(after,u).path("state").asText());
++            assertEquals(enemy,unit(after,u).path("targetId").asText());
++            ok(c.call(c.msg("SURRENDER")));var over=c.event("GAME_OVER");assertEquals(c.room,over.path("roomId").asText());
++            assertEquals(over,d.event("GAME_OVER"));
++            for(var p:new Peer[]{c,d})assertTrue(p.events.stream().noneMatch(m->a.room.equals(m.path("roomId").asText())));
++            ok(a.call(a.msg("SURRENDER")));a.event("GAME_OVER");b.event("GAME_OVER");
++            for(var p:new Peer[]{a,b})assertTrue(p.events.stream().noneMatch(m->"COMMANDER_EXITED".equals(m.path("payload").path("eventType").asText())));
++        }
++    }
++    @Test void mixedAttackResultsAndKeepDestructionReachBothPeers()throws Exception{
++        try(var h=scenario(true)){
++            var a=h.peer();var b=h.peer();begin(a,b);var initial=a.event("STATE_SNAPSHOT");
++            String u=own(initial,a,"units","sultan","unitId"),k=own(initial,a,"buildings","keep","buildingId");
++            String enemy=own(initial,b,"units","sultan","unitId"), worker=own(initial,a,"units","worker","unitId");
++            ok(a.call(garrison(a,"ENTER_KEEP",u,k)));hidden(a,u,k);hidden(b,u,k);
++            var malformed=attack(b,enemy,k);malformed.withObject("/payload").put("targetId",42);reject(b.call(malformed),"BAD_REQUEST");
++            reject(b.call(attack(b,enemy,u)),"BAD_REQUEST");
++            // 组指令中合法己方单位与非法对手单位分别返回结果；不重复执行。
++            var grouped=b.msg("ATTACK");grouped.withObject("/payload").put("targetId",worker).putArray("unitIds").add(enemy).add(u);
++            var gr=b.call(grouped);reject(gr,"NOT_OWNER");
++            var results=gr.path("payload").path("results");assertEquals(2,results.size());
++            assertEquals(enemy,results.get(0).path("unitId").asText());assertTrue(results.get(0).path("accepted").asBoolean());
++            assertEquals(u,results.get(1).path("unitId").asText());assertEquals("NOT_OWNER",results.get(1).path("code").asText());
++            assertEquals(gr,b.call(grouped));
++            ok(b.call(attack(b,enemy,k)));
++            for(String type:new String[]{"UNIT_DIED","BUILDING_DESTROYED"}){
++                String target=type.equals("UNIT_DIED")?u:k;
++                var x=a.waitFor("GAME_EVENT",m->type.equals(m.path("payload").path("eventType").asText())&&target.equals(m.path("payload").path("entityId").asText()));
++                var y=b.waitFor("GAME_EVENT",m->type.equals(m.path("payload").path("eventType").asText())&&target.equals(m.path("payload").path("entityId").asText()));
++                assertEquals(x,y);
++            }
++            var finalA=a.waitFor("STATE_SNAPSHOT",m->"FINISHED".equals(m.path("payload").path("status").asText()));
++            var finalB=b.waitFor("STATE_SNAPSHOT",m->"FINISHED".equals(m.path("payload").path("status").asText()));
++            var over=a.event("GAME_OVER");assertEquals(over,b.event("GAME_OVER"));
++            assertEquals("KEEP_DESTROYED",over.path("payload").path("resultReason").asText());
++            assertEquals(b.id,over.path("payload").path("winnerPlayerId").asText());
++            for(var finalState:new JsonNode[]{finalA,finalB}){
++                assertTrue(unit(finalState,u).isMissingNode());assertTrue(keep(finalState,k).isMissingNode());
++                assertEquals(over.path("serverTick"),finalState.path("serverTick"));
++            }
++        }
++    }
++}
+diff --git a/server/src/test/java/com/twinfront/server/Student3MatchChecks.java b/server/src/test/java/com/twinfront/server/Student3MatchChecks.java
+index 15317ac..2b74c89 100644
+--- a/server/src/test/java/com/twinfront/server/Student3MatchChecks.java
++++ b/server/src/test/java/com/twinfront/server/Student3MatchChecks.java
+@@ -24,8 +24,12 @@ public final class Student3MatchChecks {
+             this(millis, TimeUnit.NANOSECONDS.toMillis(com.twinfront.server.lifecycle.RoomRetention.DEFAULT_RETENTION_NANOS));
+         }
+         Harness(long millis,long retentionMillis)throws Exception{
+-            rooms=new RoomService(OfficialMatchMetadata.loadDefault(),"TEST_ONLY",TimeUnit.MILLISECONDS.toNanos(millis),
+-                    TimeUnit.MILLISECONDS.toNanos(retentionMillis));
++            this(millis,retentionMillis,OfficialMatchMetadata.loadDefault(),
++                    com.twinfront.server.game.GameEngine::createDefault);
++        }
++        Harness(long millis,long retentionMillis,OfficialMatchMetadata metadata,RoomService.EngineFactory engineFactory)throws Exception{
++            rooms=new RoomService(metadata,"TEST_ONLY",TimeUnit.MILLISECONDS.toNanos(millis),
++                    TimeUnit.MILLISECONDS.toNanos(retentionMillis),engineFactory);
+             Thread.ofVirtual().start(()->{try{while(!listener.isClosed()){
+                 Socket s=listener.accept();Thread.ofVirtual().start(()->ServerMain.serve(s,rooms));
+             }}catch(IOException e){if(!listener.isClosed())throw new UncheckedIOException(e);}});
+diff --git a/server/src/test/java/com/twinfront/server/game/Student3TransportScenario.java b/server/src/test/java/com/twinfront/server/game/Student3TransportScenario.java
+new file mode 100644
+index 0000000..17fa857
+--- /dev/null
++++ b/server/src/test/java/com/twinfront/server/game/Student3TransportScenario.java
+@@ -0,0 +1,31 @@
++package com.twinfront.server.game;
++
++import com.twinfront.shared.model.ConfigLoader;
++import com.twinfront.shared.protocol.OfficialMatchMetadata;
++import com.twinfront.shared.protocol.Frames;
++import java.io.ByteArrayInputStream;
++
++/** Student 3 的 TCP 测试专用场景；不改正式地图、平衡配置或游戏规则。 */
++public final class Student3TransportScenario {
++    private final boolean lethal;
++    public Student3TransportScenario(boolean lethal) { this.lethal=lethal; }
++    private com.twinfront.shared.model.MapConfig map() throws java.io.IOException {
++        var m=ConfigLoader.loadMapFromResource("maps/task03-scenario.json");
++        m.initialCommanders.get(1).x=16;
++        m.initialCommanders.get(1).y=8;
++        return m;
++    }
++    private com.twinfront.shared.model.GameConfig config() throws java.io.IOException {
++        var c=ConfigLoader.loadGameConfigFromResource("config/game-config.json");
++        if(lethal) { c.units.get("sultan").attackRange=8; c.units.get("sultan").attack=3000; }
++        return c;
++    }
++    public OfficialMatchMetadata metadata() throws java.io.IOException {
++        var m=map();
++        var hash=ConfigLoader.mapContentSha256(new ByteArrayInputStream(Frames.JSON.writeValueAsBytes(m)));
++        return new OfficialMatchMetadata(m.id,m.version,hash,config().version,m.width,m.height);
++    }
++    public GameEngine create(String room,GameEngine.PlayerSpec a,GameEngine.PlayerSpec b) throws java.io.IOException {
++        return new GameEngine(room,config(),map(),metadata().mapHash(),a,b);
++    }
++}
