@@ -2696,16 +2696,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "Unmodified Stage05–10B original buildings/ottoman/keep.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 491,
+      "height": 466,
+      "sha256": "2fcdfd6d053f4df83ed575f3c597a4392f8984876b1523bb2309145770f7d185"
     },
     {
       "path": "buildings/ottoman/keep_90.png",
@@ -2720,16 +2720,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_keep.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 491,
+      "height": 466,
+      "sha256": "7fa06bf5079dd4f548ade9c2c72eeaa7676fdad953bea5d0088ba052354d3d15"
     },
     {
       "path": "buildings/ottoman/keep_180.png",
@@ -2744,16 +2744,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_keep.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 491,
+      "height": 466,
+      "sha256": "f1a8c5813788ffa74b8a352a5f2e1696dbc9ceab88f25b7907222224d1ade523"
     },
     {
       "path": "buildings/ottoman/keep_270.png",
@@ -2768,16 +2768,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_keep.png (270 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 491,
+      "height": 466,
+      "sha256": "a09bccfba7542661f61c98ab74d2bb4e8181f4c913acd9ce8cce38604ec2a826"
     },
     {
       "path": "buildings/ottoman/barracks.png",
@@ -2816,16 +2816,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "Unmodified Stage05–10B original buildings/ottoman/barracks.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 473,
+      "height": 430,
+      "sha256": "a18ea5f90995c066d46a75d74742d1f181c11bea3d2b0d93c625e7aed0b71cdd"
     },
     {
       "path": "buildings/ottoman/barracks_90.png",
@@ -2840,16 +2840,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_barracks.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 473,
+      "height": 430,
+      "sha256": "8e0bf78a045e626ea5ec0b48d057df26909a32c593a1ab8fd9c617d13b4d640c"
     },
     {
       "path": "buildings/ottoman/barracks_180.png",
@@ -2864,16 +2864,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_barracks.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 473,
+      "height": 430,
+      "sha256": "6a1331bd790a4fd3bdaa2a071c549e2b167af6b14ba7988e3de919a0402b9d11"
     },
     {
       "path": "buildings/ottoman/barracks_270.png",
@@ -2888,16 +2888,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_barracks.png (270 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 473,
+      "height": 430,
+      "sha256": "5450a6e67be72290bf1a5931f767a14ad6adef2fd8d84033367bfac43da0893f"
     },
     {
       "path": "buildings/ottoman/wall.png",
@@ -2936,16 +2936,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "Unmodified Stage05–10B original buildings/ottoman/wall.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 373,
+      "height": 340,
+      "sha256": "7796897d84912d618b9b4b2236ed37b1aa069dacd19ede9ed052fcd44f909a68"
     },
     {
       "path": "buildings/ottoman/wall_90.png",
@@ -2960,16 +2960,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_wall.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 373,
+      "height": 340,
+      "sha256": "cdec22bd60f73b69c4bcc576f6597be2a6141bf9461b61caee401ee35731dc5d"
     },
     {
       "path": "buildings/ottoman/wall_180.png",
@@ -2984,16 +2984,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_wall.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 373,
+      "height": 340,
+      "sha256": "a1deff665c7eb084a5b93f05c72fb7b75995e93d125ccc4376278676a9a3a9e6"
     },
     {
       "path": "buildings/ottoman/wall_270.png",
@@ -3008,16 +3008,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen corrected rear 270 degree wall; source client/docs/art-source/stage10c/ottoman_wall_270_corrected.png",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 373,
+      "height": 340,
+      "sha256": "45fdfa182858ce66631d2223acec3cf015c1211a23e61862a32aa8794f0f1cd1"
     },
     {
       "path": "buildings/ottoman/tower.png",
@@ -3056,16 +3056,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "Unmodified Stage05–10B original buildings/ottoman/tower.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 211,
+      "height": 483,
+      "sha256": "99f44d1c58caeebf1ff5dba985fab680769f083df17c07617a490b930d2ce785"
     },
     {
       "path": "buildings/ottoman/tower_90.png",
@@ -3080,16 +3080,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_tower.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 211,
+      "height": 483,
+      "sha256": "56ba8c59395209a1bd231614caeea1c0c6d61559dfabe63de7c1ea40455b5566"
     },
     {
       "path": "buildings/ottoman/tower_180.png",
@@ -3104,16 +3104,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_tower.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 211,
+      "height": 483,
+      "sha256": "a5ac96d92b5366668cb24a6b77cb14f7214c9fc41ddf8d03b1b276ee598dc3cd"
     },
     {
       "path": "buildings/ottoman/tower_270.png",
@@ -3128,16 +3128,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_tower.png (270 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 211,
+      "height": 483,
+      "sha256": "be04ed40f722696559770e4ff575f58045d370c10a406a45f1b83324c17b3265"
     },
     {
       "path": "buildings/ottoman/stable.png",
@@ -3176,16 +3176,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "Unmodified Stage05–10B original buildings/ottoman/stable.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 478,
+      "height": 348,
+      "sha256": "6818655e52d58bbfc0ec784efc3acb62030e68a7cdbb91551b2b7255100d4ffb"
     },
     {
       "path": "buildings/ottoman/stable_90.png",
@@ -3200,16 +3200,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_stable.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 478,
+      "height": 348,
+      "sha256": "bdabf01eba3cfe491de3732b53ba211a800bb56d18c072998d206ae91dddb66d"
     },
     {
       "path": "buildings/ottoman/stable_180.png",
@@ -3224,16 +3224,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_stable.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 478,
+      "height": 348,
+      "sha256": "63e3e46d742172e5db827daf5cd5d3d671625d860b218ad229a0572fd606faba"
     },
     {
       "path": "buildings/ottoman/stable_270.png",
@@ -3248,16 +3248,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_stable.png (270 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 478,
+      "height": 348,
+      "sha256": "7692f1ec736838d14730ea3096d286138f187e50f3d55f36f6cefb590d43ae4c"
     },
     {
       "path": "buildings/ottoman/siegeWorkshop.png",
@@ -3296,16 +3296,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "Unmodified Stage05–10B original buildings/ottoman/siegeWorkshop.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 469,
+      "height": 356,
+      "sha256": "1b485a1ea3a05d052eb54f4422c021ebe98d5c8ff03ff392cdbe9f61b5565a59"
     },
     {
       "path": "buildings/ottoman/siegeWorkshop_90.png",
@@ -3320,16 +3320,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_siegeWorkshop.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 469,
+      "height": 356,
+      "sha256": "cc10960d1c59642c16daf5af89957e810f640656e361a0270be500d4cc4cefc8"
     },
     {
       "path": "buildings/ottoman/siegeWorkshop_180.png",
@@ -3344,16 +3344,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_siegeWorkshop.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 469,
+      "height": 356,
+      "sha256": "6e6589f61b33e0dee4f91e637cff64a23527733b62382f4a51b41aa1936b049e"
     },
     {
       "path": "buildings/ottoman/siegeWorkshop_270.png",
@@ -3368,16 +3368,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_siegeWorkshop.png (270 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 469,
+      "height": 356,
+      "sha256": "37135c01fc104858ba4b3452e7fca135bfd8ce0a4461377ea25cd39e0b3f30be"
     },
     {
       "path": "buildings/ottoman/mosque.png",
@@ -3416,16 +3416,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "Unmodified Stage05–10B original buildings/ottoman/mosque.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 387,
+      "height": 477,
+      "sha256": "9d6f640ffed419fa456ea985a69a2e9cf8f6d6a7e5d84becdf047ef188ece714"
     },
     {
       "path": "buildings/ottoman/mosque_90.png",
@@ -3440,16 +3440,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_mosque.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 387,
+      "height": 477,
+      "sha256": "70e47b89bdb4b0520dbea1c7897098276d606971c76d55baa682320eb1be586f"
     },
     {
       "path": "buildings/ottoman/mosque_180.png",
@@ -3464,16 +3464,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_mosque.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 387,
+      "height": 477,
+      "sha256": "9b0db06a84b7a4742691101541dfe448a740bd02353cc34ebe7c5963db663d9f"
     },
     {
       "path": "buildings/ottoman/mosque_270.png",
@@ -3488,16 +3488,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_mosque.png (270 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 387,
+      "height": 477,
+      "sha256": "06c54fe21fb923fd662b99743a05bf3451fac8656b6f2dc0ed74ef88e2ac9f3f"
     },
     {
       "path": "buildings/ottoman/blacksmith.png",
@@ -3536,16 +3536,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "Unmodified Stage05–10B original buildings/ottoman/blacksmith.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 512,
+      "height": 476,
+      "sha256": "1c30912795f19d4c49736982f613f2a3f8192344b71bcf3b53e87126e8ebb4ee"
     },
     {
       "path": "buildings/ottoman/blacksmith_90.png",
@@ -3560,16 +3560,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_blacksmith.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 512,
+      "height": 476,
+      "sha256": "bea4fb9e0061ab4a0890c04055672736ec28653e9523416a8e75e9c3a87541d1"
     },
     {
       "path": "buildings/ottoman/blacksmith_180.png",
@@ -3584,16 +3584,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_blacksmith.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 512,
+      "height": 476,
+      "sha256": "ee21bac13705489b878cc0cd7c79de24e55ed7eb58b94f1cc0a581af190c3d5c"
     },
     {
       "path": "buildings/ottoman/blacksmith_270.png",
@@ -3608,16 +3608,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_blacksmith.png (270 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 512,
+      "height": 476,
+      "sha256": "dbf33c9c4ce0c0475fd3f4bbf184d65087d205f4db724e0a404afeea65e97242"
     },
     {
       "path": "buildings/ottoman/marketplace.png",
@@ -3656,16 +3656,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "Unmodified Stage05–10B original buildings/ottoman/marketplace.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 512,
+      "height": 438,
+      "sha256": "26b87816827824f6764d88d16d608f4de77a96087ddde275dd0d08dc9aa7ff6b"
     },
     {
       "path": "buildings/ottoman/marketplace_90.png",
@@ -3680,16 +3680,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_marketplace.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 512,
+      "height": 438,
+      "sha256": "1a5fdc9b78ebbe5c80e5a07e8829bbc776bd24474f0e5d2ab835deaf38ff108a"
     },
     {
       "path": "buildings/ottoman/marketplace_180.png",
@@ -3704,16 +3704,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_marketplace.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 512,
+      "height": 438,
+      "sha256": "72715192c9a145af62ebe982d50a583f403751566ccf7127e1720055eb2ccc55"
     },
     {
       "path": "buildings/ottoman/marketplace_270.png",
@@ -3728,16 +3728,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_marketplace.png (270 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 512,
+      "height": 438,
+      "sha256": "7a365f7f47bcb702f0f8ee06406a5ac926bc0003beed981e188384e2b6f66db1"
     },
     {
       "path": "buildings/ottoman/residentialHouse.png",
@@ -3776,16 +3776,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "Unmodified Stage05–10B original buildings/ottoman/residentialHouse.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 512,
+      "height": 500,
+      "sha256": "7eb0ec959074877963e0071e36800c43d274a341c564d6ef7fb3ccbc83ab2826"
     },
     {
       "path": "buildings/ottoman/residentialHouse_90.png",
@@ -3800,16 +3800,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_residentialHouse.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 512,
+      "height": 500,
+      "sha256": "6dc7e0f1a1ee4857e974e3fae520488d0571b0243f1a263381ab34750eb2fa4c"
     },
     {
       "path": "buildings/ottoman/residentialHouse_180.png",
@@ -3824,16 +3824,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_residentialHouse.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 512,
+      "height": 500,
+      "sha256": "47b51615157aa62ca7c49c53f0a512cac06e76ecfba46ff9d3afd94e6edc0672"
     },
     {
       "path": "buildings/ottoman/residentialHouse_270.png",
@@ -3848,16 +3848,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_residentialHouse.png (270 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 512,
+      "height": 500,
+      "sha256": "cdf24765bce723f397df7b38ed1bf4239d7058e5eb66b00c462ee344496b04a6"
     },
     {
       "path": "buildings/ottoman/gate.png",
@@ -3896,16 +3896,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "Unmodified Stage05–10B original buildings/ottoman/gate.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 501,
+      "height": 512,
+      "sha256": "85e5a65b4bba28ba876066bda68d74c02a35e30310a3b4b634bdd596811cc5bc"
     },
     {
       "path": "buildings/ottoman/gate_90.png",
@@ -3920,16 +3920,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_gate.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 501,
+      "height": 512,
+      "sha256": "21e55da07f7439df8c4210a66e848307873745f8cef786e6c385453174b06a06"
     },
     {
       "path": "buildings/ottoman/gate_180.png",
@@ -3944,16 +3944,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen corrected rear gate with visible passage; source client/docs/art-source/stage10c/gate_rear_fourviews_corrected.png (ottoman, 180 degrees)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 501,
+      "height": 512,
+      "sha256": "a3ec08940e17b31a32d0242c688ea33f9e02c1342d1abdba34b1d74776af5a54"
     },
     {
       "path": "buildings/ottoman/gate_270.png",
@@ -3968,16 +3968,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen corrected rear gate with visible passage; source client/docs/art-source/stage10c/gate_rear_fourviews_corrected.png (ottoman, 270 degrees)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 501,
+      "height": 512,
+      "sha256": "09197ed9a19c184b85692d0212345236c4907e6183a06297dba0a4a4b589369c"
     },
     {
       "path": "units/byzantine/worker.png",
@@ -6656,16 +6656,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "Unmodified Stage05–10B original buildings/byzantine/keep.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 537,
+      "height": 520,
+      "sha256": "116776d6bfe4abb19bef1985032bbd975192fb764141476d129a75954264f1a3"
     },
     {
       "path": "buildings/byzantine/keep_90.png",
@@ -6680,16 +6680,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_keep.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 537,
+      "height": 520,
+      "sha256": "e15ace516f2f9bb4e98bf5a187a488ec5bacc231c82ecd66745e9cb26f0f550a"
     },
     {
       "path": "buildings/byzantine/keep_180.png",
@@ -6704,16 +6704,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_keep.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 537,
+      "height": 520,
+      "sha256": "98ba3f2d78c326966bb3de08d287043416cf6e99fcb3ae4a9a20cbd3de7d4c09"
     },
     {
       "path": "buildings/byzantine/keep_270.png",
@@ -6728,16 +6728,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_keep.png (270 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 537,
+      "height": 520,
+      "sha256": "8a171e30e4e692db67c2868c8fc936c12852cef34705b1a1a24a91b94637a132"
     },
     {
       "path": "buildings/byzantine/barracks.png",
@@ -6776,16 +6776,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "Unmodified Stage05–10B original buildings/byzantine/barracks.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 465,
+      "height": 422,
+      "sha256": "62ae1f1e74018c20d6f3da0533f43467007dcf4bcc37dddc8fd7ded48689a63a"
     },
     {
       "path": "buildings/byzantine/barracks_90.png",
@@ -6800,16 +6800,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_barracks.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 465,
+      "height": 422,
+      "sha256": "1b2e0f01c3381a5285d43cd4705615d63e5b51ec6749894d36a0f82d9353b861"
     },
     {
       "path": "buildings/byzantine/barracks_180.png",
@@ -6824,16 +6824,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_barracks.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 465,
+      "height": 422,
+      "sha256": "cb91ccab687740c0329e59f7896405493e592db19cfc5e9040395f6d3dc39143"
     },
     {
       "path": "buildings/byzantine/barracks_270.png",
@@ -6848,16 +6848,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_barracks.png (270 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 465,
+      "height": 422,
+      "sha256": "8012074bcf7a292ddeb9e297713c9b02d2158b387cf7425b1c5fde56c6b67d3c"
     },
     {
       "path": "buildings/byzantine/wall.png",
@@ -6896,16 +6896,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "Unmodified Stage05–10B original buildings/byzantine/wall.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 351,
+      "height": 302,
+      "sha256": "c68c211d3fd250a64be4f2b5e72eaf20517aceb78eedcc620bb18518a25dc8fe"
     },
     {
       "path": "buildings/byzantine/wall_90.png",
@@ -6920,16 +6920,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_wall.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 351,
+      "height": 302,
+      "sha256": "6db90298a2599644466b59480553b7625603482e09f9579d70f5211b3b72f4ca"
     },
     {
       "path": "buildings/byzantine/wall_180.png",
@@ -6944,16 +6944,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_wall.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 351,
+      "height": 302,
+      "sha256": "14154fcf147e2f3325dfffbbbb50c1b9060a70e0820b8cb0b2e1dc2df6d4096c"
     },
     {
       "path": "buildings/byzantine/wall_270.png",
@@ -6968,16 +6968,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_wall.png (270 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 351,
+      "height": 302,
+      "sha256": "9440814dd18c6503da2aa4d9ee075e9b098f78913adc7a852a178ae832c10e91"
     },
     {
       "path": "buildings/byzantine/tower.png",
@@ -7016,16 +7016,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "Unmodified Stage05–10B original buildings/byzantine/tower.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 269,
+      "height": 490,
+      "sha256": "05d8036caad8f67d7d33151a3a083a939798cf8c8dbb9d6c7ac272af80688a75"
     },
     {
       "path": "buildings/byzantine/tower_90.png",
@@ -7040,16 +7040,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_tower.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 269,
+      "height": 490,
+      "sha256": "a48a8faccaf4ef71f37791e9ff3a8f33d6d53d1c748a5b94f150102f7f31b437"
     },
     {
       "path": "buildings/byzantine/tower_180.png",
@@ -7064,16 +7064,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_tower.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 269,
+      "height": 490,
+      "sha256": "374f00185edb4779ff3eb89085b364f8b4c8fc2f731d9e119b6baeee52d28863"
     },
     {
       "path": "buildings/byzantine/tower_270.png",
@@ -7088,16 +7088,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_tower.png (270 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 269,
+      "height": 490,
+      "sha256": "70803b559f36a733f0c83dd60a95035f99d752298d11852fa03b82f5dd3fbc1a"
     },
     {
       "path": "buildings/byzantine/stable.png",
@@ -7136,16 +7136,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "Unmodified Stage05–10B original buildings/byzantine/stable.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 491,
+      "height": 363,
+      "sha256": "7ae0d818be5fddc16091e1e639ad763df32613e2af2b45508b2bedea850d3fef"
     },
     {
       "path": "buildings/byzantine/stable_90.png",
@@ -7160,16 +7160,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_stable.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 491,
+      "height": 363,
+      "sha256": "8e1cc4e45d0a6039fe44622dd90b13fb88b69fe09820a5a2a9828a5ae2fa1bf5"
     },
     {
       "path": "buildings/byzantine/stable_180.png",
@@ -7184,16 +7184,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_stable.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 491,
+      "height": 363,
+      "sha256": "677c41e8ebf13c121ce4dfabc9f370a443831bc6f56b01bb4dca7091e6a6d601"
     },
     {
       "path": "buildings/byzantine/stable_270.png",
@@ -7208,16 +7208,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_stable.png (270 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 491,
+      "height": 363,
+      "sha256": "c5c659178ee6c44b275fce67cdcbfc1ef7b11750ab175614e8b152af58d54503"
     },
     {
       "path": "buildings/byzantine/siegeWorkshop.png",
@@ -7256,16 +7256,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "Unmodified Stage05–10B original buildings/byzantine/siegeWorkshop.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 483,
+      "height": 345,
+      "sha256": "4037d5b98ada880b0d3ecac4a3f46c2956885abb169a7a26a469d347bd287018"
     },
     {
       "path": "buildings/byzantine/siegeWorkshop_90.png",
@@ -7280,16 +7280,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_siegeWorkshop.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 483,
+      "height": 345,
+      "sha256": "254eed0a410c0af74ac628079279042d046df768fb01f8be318910f1397bcec4"
     },
     {
       "path": "buildings/byzantine/siegeWorkshop_180.png",
@@ -7304,16 +7304,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_siegeWorkshop.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 483,
+      "height": 345,
+      "sha256": "efd4bea90965ebd80ead2c578b3510f54845e6f6bb2560c4a8b77012c155ec64"
     },
     {
       "path": "buildings/byzantine/siegeWorkshop_270.png",
@@ -7328,16 +7328,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_siegeWorkshop.png (270 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 483,
+      "height": 345,
+      "sha256": "6edd725bb242560764d8344958c7c0565786d96ee89cc499a3514122764bcf97"
     },
     {
       "path": "buildings/byzantine/church.png",
@@ -7376,16 +7376,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "Unmodified Stage05–10B original buildings/byzantine/church.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 467,
+      "height": 475,
+      "sha256": "aef7026f20f7335b2a375631fa2ce6bbf83b1b4cdd115901ead67c47f2831138"
     },
     {
       "path": "buildings/byzantine/church_90.png",
@@ -7400,16 +7400,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_church.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 467,
+      "height": 475,
+      "sha256": "efe68bfee129128715030a66d95095b7c55fe5e8651d0105407dd46f33195f90"
     },
     {
       "path": "buildings/byzantine/church_180.png",
@@ -7424,16 +7424,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_church.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 467,
+      "height": 475,
+      "sha256": "d7b4640d274db6a6f8e63e7dd94534443d618d8ac6bff8f23c102f90c2f8b509"
     },
     {
       "path": "buildings/byzantine/church_270.png",
@@ -7448,16 +7448,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_church.png (270 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 467,
+      "height": 475,
+      "sha256": "d1aca9ec7b65adeea38483c05e3b760592a80795e9c1bb74a8126d6c30e274cb"
     },
     {
       "path": "buildings/byzantine/blacksmith.png",
@@ -7496,16 +7496,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "Unmodified Stage05–10B original buildings/byzantine/blacksmith.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 512,
+      "height": 454,
+      "sha256": "812ee0d2324be9af390c2fc39f781d9acdd1a1cafa8e656b889d4f0c1e9b284f"
     },
     {
       "path": "buildings/byzantine/blacksmith_90.png",
@@ -7520,16 +7520,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_blacksmith.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 512,
+      "height": 454,
+      "sha256": "b918eedddec1fa02f1a39fd5231b030dc68891faf536f4a5adce2bc8d6bcbef6"
     },
     {
       "path": "buildings/byzantine/blacksmith_180.png",
@@ -7544,16 +7544,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_blacksmith.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 512,
+      "height": 454,
+      "sha256": "5c07c7a4017731a17b56339b698aaf52e56eeb20c7511ea68de01c4ad31e8184"
     },
     {
       "path": "buildings/byzantine/blacksmith_270.png",
@@ -7568,16 +7568,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_blacksmith.png (270 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 512,
+      "height": 454,
+      "sha256": "835726aa40c3e06b2068eff158f4f086d1e9dacdd316a96f067d424e99ba14e7"
     },
     {
       "path": "buildings/byzantine/marketplace.png",
@@ -7616,16 +7616,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "Unmodified Stage05–10B original buildings/byzantine/marketplace.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 512,
+      "height": 467,
+      "sha256": "2cafe0b2ef5938ffe8924ddf9a5792d4ce0df1284ffccba02082e57348bfa6f2"
     },
     {
       "path": "buildings/byzantine/marketplace_90.png",
@@ -7640,16 +7640,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_marketplace.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 512,
+      "height": 467,
+      "sha256": "2573c849ee460b116e9340d2dacedddf121388c302fefd4791906709dbe5cb46"
     },
     {
       "path": "buildings/byzantine/marketplace_180.png",
@@ -7664,16 +7664,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_marketplace.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 512,
+      "height": 467,
+      "sha256": "4ba149c3d081fe9af01df84134004bbcae01b2d0e47d70909baf7fcc7094d35a"
     },
     {
       "path": "buildings/byzantine/marketplace_270.png",
@@ -7688,16 +7688,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_marketplace.png (270 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 512,
+      "height": 467,
+      "sha256": "c66a18389d32d97a7a168a6a3241b76e5d9fb956ac298e7fad7d5f86a2bd5aa7"
     },
     {
       "path": "buildings/byzantine/residentialHouse.png",
@@ -7736,16 +7736,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "Unmodified Stage05–10B original buildings/byzantine/residentialHouse.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 512,
+      "height": 498,
+      "sha256": "d4c3c98fb0d8ece008827b29a4f27ed2873fbd4a65f44ccd756f6eb5aaf01b17"
     },
     {
       "path": "buildings/byzantine/residentialHouse_90.png",
@@ -7760,16 +7760,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_residentialHouse.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 512,
+      "height": 498,
+      "sha256": "0561377d5a2f28bf4ed7cf8f46457ba12604f4d285a407fb25773d03dc38d5c7"
     },
     {
       "path": "buildings/byzantine/residentialHouse_180.png",
@@ -7784,16 +7784,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_residentialHouse.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 512,
+      "height": 498,
+      "sha256": "38bb4e65434ba9ba13e513019138332a66e900be4e072e6330e4998e50a08d5a"
     },
     {
       "path": "buildings/byzantine/residentialHouse_270.png",
@@ -7808,16 +7808,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_residentialHouse.png (270 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 512,
+      "height": 498,
+      "sha256": "729fd21fabfb8e7671cda719945e42230a6cf7807d3d059c32bac39c45d2b23a"
     },
     {
       "path": "buildings/byzantine/gate.png",
@@ -7856,16 +7856,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "Unmodified Stage05–10B original buildings/byzantine/gate.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 482,
+      "height": 512,
+      "sha256": "84d03821f178c3cbf5e7f517399d4f7367a28157f91e237a365a28780e9cd165"
     },
     {
       "path": "buildings/byzantine/gate_90.png",
@@ -7880,16 +7880,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_gate.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 482,
+      "height": 512,
+      "sha256": "a6810c70773457da759da894ba4c09895db4b6e9cc070692810528b981ff5887"
     },
     {
       "path": "buildings/byzantine/gate_180.png",
@@ -7904,16 +7904,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen corrected rear gate with visible passage; source client/docs/art-source/stage10c/gate_rear_fourviews_corrected.png (byzantine, 180 degrees)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 482,
+      "height": 512,
+      "sha256": "d60829048d6682229eac4439c00625018e686f8bed47be819e3d55658493cda2"
     },
     {
       "path": "buildings/byzantine/gate_270.png",
@@ -7928,16 +7928,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Unrecorded; team provenance review required",
-      "author": "Unconfirmed",
+      "source": "ImageGen corrected rear gate with visible passage; source client/docs/art-source/stage10c/gate_rear_fourviews_corrected.png (byzantine, 270 degrees)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Four camera views",
-      "status": "MISSING",
-      "width": 0,
-      "height": 0,
-      "sha256": ""
+      "status": "PRESENT",
+      "width": 482,
+      "height": 512,
+      "sha256": "cc60736bb9bd8816840d014611c5bcccc655c5f7c90db82234f6594cc5b69be0"
     },
     {
       "path": "terrain/grass.png",
@@ -8120,16 +8120,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
-      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "source": "ImageGen original Anatolian resource sprite; source client/docs/art-source/stage10c/resource_organic.png",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Shared world texture/resource",
       "status": "PRESENT",
-      "width": 487,
-      "height": 461,
-      "sha256": "b48d34512f2003060dd6196547be1dd42ee69f941a6b3755960e16f3f537d8b9"
+      "width": 512,
+      "height": 469,
+      "sha256": "d4eaa00191a3b03f6de643d66ac3296524b13773639cca6d8840dadd4bb2c0a0"
     },
     {
       "path": "resources/stone.png",
@@ -8144,16 +8144,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
-      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "source": "ImageGen original Anatolian resource sprite; source client/docs/art-source/stage10c/resource_minerals.png",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Shared world texture/resource",
       "status": "PRESENT",
-      "width": 445,
-      "height": 355,
-      "sha256": "0595cf638e155eccf9ad23c0e682afa89fd54dc1402039702a2016a8d740db33"
+      "width": 512,
+      "height": 419,
+      "sha256": "53c01d5cefb534fb6d22fba0e3a8e300f877f6a729911d9ba85173209c9be05e"
     },
     {
       "path": "resources/food.png",
@@ -8168,16 +8168,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
-      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "source": "ImageGen original Anatolian resource sprite; source client/docs/art-source/stage10c/resource_organic.png",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Shared world texture/resource",
       "status": "PRESENT",
-      "width": 412,
-      "height": 353,
-      "sha256": "a777eb73b4cefbc59c010c98e0928f6921c1b4966fe3cdd0838fbe3319709a54"
+      "width": 512,
+      "height": 405,
+      "sha256": "33ff5c311d27f723a4529a631465a551b74cf2afdf312e80d2529b9bbfe73470"
     },
     {
       "path": "resources/gold.png",
@@ -8192,16 +8192,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
-      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "source": "ImageGen original Anatolian resource sprite; source client/docs/art-source/stage10c/resource_minerals.png",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Shared world texture/resource",
       "status": "PRESENT",
-      "width": 456,
-      "height": 332,
-      "sha256": "16a4265f78875cee417be75b753a273decc05b1d6006c7c4fedd89137650e7ec"
+      "width": 512,
+      "height": 405,
+      "sha256": "49b10a6db8e00bde1664c574a8be8fcb404d8c4aa1b82dbecfab75b2d851b517"
     },
     {
       "path": "resources/iron.png",
@@ -8216,16 +8216,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
-      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "source": "ImageGen original Anatolian resource sprite; source client/docs/art-source/stage10c/resource_minerals.png",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Shared world texture/resource",
       "status": "PRESENT",
-      "width": 447,
-      "height": 337,
-      "sha256": "55518167ecda3305d43912ca3786f8ef99763f8be39c4121338f500e1b2740dc"
+      "width": 512,
+      "height": 424,
+      "sha256": "818430d1b7867a2284096437d2cc6e2994806460423a0cf99a0c857625f965e0"
     },
     {
       "path": "resources/tree.png",
@@ -8240,16 +8240,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
-      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "source": "ImageGen original Anatolian resource sprite; source client/docs/art-source/stage10c/resource_organic.png",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Shared world texture/resource",
       "status": "PRESENT",
-      "width": 478,
-      "height": 462,
-      "sha256": "d36e590bce61e150c89d8bee7a9a8a3dc4b96b970481f0c719caf82b2d09930b"
+      "width": 512,
+      "height": 456,
+      "sha256": "30bb7c35d6d033e8ee9d034c3c508e497b29dabc3d4adffa8fc19461fb0cc9a2"
     },
     {
       "path": "resources/boulder.png",
@@ -8264,16 +8264,16 @@
         "mode": "BOTTOM_CENTER",
         "paddingPx": 0
       },
-      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
-      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "source": "ImageGen original Anatolian resource sprite; source client/docs/art-source/stage10c/resource_minerals.png",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false,
       "purpose": "Shared world texture/resource",
       "status": "PRESENT",
-      "width": 445,
-      "height": 355,
-      "sha256": "0595cf638e155eccf9ad23c0e682afa89fd54dc1402039702a2016a8d740db33"
+      "width": 512,
+      "height": 433,
+      "sha256": "0440a4f062a723bcdbf6ba9e669d5758ca2c4a95c7bfed94ae3fec7c8a737026"
     }
   ]
 }

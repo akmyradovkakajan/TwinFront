@@ -1185,50 +1185,50 @@
       "rightsReviewed": false
     },
     "resources/wood.png": {
-      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
-      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "source": "ImageGen original Anatolian resource sprite; source client/docs/art-source/stage10c/resource_organic.png",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "directionReviewed": false,
       "rightsReviewed": false
     },
     "resources/stone.png": {
-      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
-      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "source": "ImageGen original Anatolian resource sprite; source client/docs/art-source/stage10c/resource_minerals.png",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "directionReviewed": false,
       "rightsReviewed": false
     },
     "resources/food.png": {
-      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
-      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "source": "ImageGen original Anatolian resource sprite; source client/docs/art-source/stage10c/resource_organic.png",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "directionReviewed": false,
       "rightsReviewed": false
     },
     "resources/gold.png": {
-      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
-      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "source": "ImageGen original Anatolian resource sprite; source client/docs/art-source/stage10c/resource_minerals.png",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "directionReviewed": false,
       "rightsReviewed": false
     },
     "resources/iron.png": {
-      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
-      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "source": "ImageGen original Anatolian resource sprite; source client/docs/art-source/stage10c/resource_minerals.png",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "directionReviewed": false,
       "rightsReviewed": false
     },
     "resources/tree.png": {
-      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
-      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "source": "ImageGen original Anatolian resource sprite; source client/docs/art-source/stage10c/resource_organic.png",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "directionReviewed": false,
       "rightsReviewed": false
     },
     "resources/boulder.png": {
-      "source": "Existing Stage05–07 project artwork; exact source and rights subject to team review",
-      "author": "Student 1 project artwork (AI-assisted; individual source/author to confirm)",
+      "source": "ImageGen original Anatolian resource sprite; source client/docs/art-source/stage10c/resource_minerals.png",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
       "license": "PENDING_TEAM_CONFIRMATION",
       "directionReviewed": false,
       "rightsReviewed": false
@@ -1792,6 +1792,622 @@
       "license": "PENDING_TEAM_CONFIRMATION",
       "rightsReviewed": false,
       "directionReviewed": false
+    },
+    "buildings/ottoman/keep_0.png": {
+      "source": "Unmodified Stage05–10B original buildings/ottoman/keep.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/keep_90.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_keep.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/keep_180.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_keep.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/keep_270.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_keep.png (270 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/barracks_0.png": {
+      "source": "Unmodified Stage05–10B original buildings/ottoman/barracks.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/barracks_90.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_barracks.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/barracks_180.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_barracks.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/barracks_270.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_barracks.png (270 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/stable_0.png": {
+      "source": "Unmodified Stage05–10B original buildings/ottoman/stable.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/stable_90.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_stable.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/stable_180.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_stable.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/stable_270.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_stable.png (270 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/siegeWorkshop_0.png": {
+      "source": "Unmodified Stage05–10B original buildings/ottoman/siegeWorkshop.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/siegeWorkshop_90.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_siegeWorkshop.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/siegeWorkshop_180.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_siegeWorkshop.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/siegeWorkshop_270.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_siegeWorkshop.png (270 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/wall_0.png": {
+      "source": "Unmodified Stage05–10B original buildings/ottoman/wall.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/wall_90.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_wall.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/wall_180.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_wall.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/wall_270.png": {
+      "source": "ImageGen corrected rear 270 degree wall; source client/docs/art-source/stage10c/ottoman_wall_270_corrected.png",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/tower_0.png": {
+      "source": "Unmodified Stage05–10B original buildings/ottoman/tower.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/tower_90.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_tower.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/tower_180.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_tower.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/tower_270.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_tower.png (270 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/gate_0.png": {
+      "source": "Unmodified Stage05–10B original buildings/ottoman/gate.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/gate_90.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_gate.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/gate_180.png": {
+      "source": "ImageGen corrected rear gate with visible passage; source client/docs/art-source/stage10c/gate_rear_fourviews_corrected.png (ottoman, 180 degrees)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/gate_270.png": {
+      "source": "ImageGen corrected rear gate with visible passage; source client/docs/art-source/stage10c/gate_rear_fourviews_corrected.png (ottoman, 270 degrees)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/blacksmith_0.png": {
+      "source": "Unmodified Stage05–10B original buildings/ottoman/blacksmith.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/blacksmith_90.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_blacksmith.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/blacksmith_180.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_blacksmith.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/blacksmith_270.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_blacksmith.png (270 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/marketplace_0.png": {
+      "source": "Unmodified Stage05–10B original buildings/ottoman/marketplace.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/marketplace_90.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_marketplace.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/marketplace_180.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_marketplace.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/marketplace_270.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_marketplace.png (270 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/residentialHouse_0.png": {
+      "source": "Unmodified Stage05–10B original buildings/ottoman/residentialHouse.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/residentialHouse_90.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_residentialHouse.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/residentialHouse_180.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_residentialHouse.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/residentialHouse_270.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_residentialHouse.png (270 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/mosque_0.png": {
+      "source": "Unmodified Stage05–10B original buildings/ottoman/mosque.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/mosque_90.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_mosque.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/mosque_180.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_mosque.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/ottoman/mosque_270.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/ottoman_mosque.png (270 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/keep_0.png": {
+      "source": "Unmodified Stage05–10B original buildings/byzantine/keep.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/keep_90.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_keep.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/keep_180.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_keep.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/keep_270.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_keep.png (270 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/barracks_0.png": {
+      "source": "Unmodified Stage05–10B original buildings/byzantine/barracks.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/barracks_90.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_barracks.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/barracks_180.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_barracks.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/barracks_270.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_barracks.png (270 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/stable_0.png": {
+      "source": "Unmodified Stage05–10B original buildings/byzantine/stable.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/stable_90.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_stable.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/stable_180.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_stable.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/stable_270.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_stable.png (270 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/siegeWorkshop_0.png": {
+      "source": "Unmodified Stage05–10B original buildings/byzantine/siegeWorkshop.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/siegeWorkshop_90.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_siegeWorkshop.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/siegeWorkshop_180.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_siegeWorkshop.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/siegeWorkshop_270.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_siegeWorkshop.png (270 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/wall_0.png": {
+      "source": "Unmodified Stage05–10B original buildings/byzantine/wall.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/wall_90.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_wall.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/wall_180.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_wall.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/wall_270.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_wall.png (270 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/tower_0.png": {
+      "source": "Unmodified Stage05–10B original buildings/byzantine/tower.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/tower_90.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_tower.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/tower_180.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_tower.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/tower_270.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_tower.png (270 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/gate_0.png": {
+      "source": "Unmodified Stage05–10B original buildings/byzantine/gate.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/gate_90.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_gate.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/gate_180.png": {
+      "source": "ImageGen corrected rear gate with visible passage; source client/docs/art-source/stage10c/gate_rear_fourviews_corrected.png (byzantine, 180 degrees)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/gate_270.png": {
+      "source": "ImageGen corrected rear gate with visible passage; source client/docs/art-source/stage10c/gate_rear_fourviews_corrected.png (byzantine, 270 degrees)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/blacksmith_0.png": {
+      "source": "Unmodified Stage05–10B original buildings/byzantine/blacksmith.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/blacksmith_90.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_blacksmith.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/blacksmith_180.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_blacksmith.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/blacksmith_270.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_blacksmith.png (270 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/marketplace_0.png": {
+      "source": "Unmodified Stage05–10B original buildings/byzantine/marketplace.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/marketplace_90.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_marketplace.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/marketplace_180.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_marketplace.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/marketplace_270.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_marketplace.png (270 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/residentialHouse_0.png": {
+      "source": "Unmodified Stage05–10B original buildings/byzantine/residentialHouse.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/residentialHouse_90.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_residentialHouse.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/residentialHouse_180.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_residentialHouse.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/residentialHouse_270.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_residentialHouse.png (270 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/church_0.png": {
+      "source": "Unmodified Stage05–10B original buildings/byzantine/church.png; reused as camera angle 0",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/church_90.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_church.png (90 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/church_180.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_church.png (180 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
+    },
+    "buildings/byzantine/church_270.png": {
+      "source": "ImageGen original art based on prior project sprite; source client/docs/art-source/stage10c/byzantine_church.png (270 degree quadrant)",
+      "author": "Student 1 project art (AI-assisted; team review pending)",
+      "license": "PENDING_TEAM_CONFIRMATION",
+      "directionReviewed": false,
+      "rightsReviewed": false
     }
   }
 }

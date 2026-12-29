@@ -36,8 +36,8 @@ public final class ProtocolCompatibilityChecks {
     }
     public static void officialMetadata()throws Exception{
         var m=OfficialMatchMetadata.loadDefault();
-        eq("default",m.mapId());eq("2.1",m.mapVersion());eq("1.4",m.balanceVersion());eq(160,m.width());eq(160,m.height());
-        eq("26077b2888f20b83c783493ac1caf675b6011ed556c0d61de1b9675112f6f22d",m.mapHash());
+        eq("default",m.mapId());eq("2.2",m.mapVersion());eq("1.4",m.balanceVersion());eq(160,m.width());eq(160,m.height());
+        eq("7f5c68c9a17132b06f0a1038352c394136483d6e55fdb5ee9f4dfddbc917fc11",m.mapHash());
         var g=engine().snapshot();
         eq(m.mapId(),g.mapId());eq(m.mapVersion(),g.mapVersion());eq(m.mapHash(),g.mapHash());eq(m.balanceVersion(),g.configVersion());
         var cfg=ConfigLoader.loadGameConfigFromResource(OfficialMatchMetadata.BALANCE_RESOURCE);
@@ -55,7 +55,7 @@ public final class ProtocolCompatibilityChecks {
         eq(m,OfficialMatchMetadata.validate(crlf,m.mapHash(),cfg));
         require(!m.mapHash().equals(ConfigLoader.sha256(new ByteArrayInputStream(bytes))),"Raw/canonical hashes accidentally treated as equal");
         rejects(()->OfficialMatchMetadata.validate(bytes,"0".repeat(64),cfg));
-        String tampered=new String(bytes,StandardCharsets.UTF_8).replaceFirst("Lords Of Kings Fixed Map","Tampered Map");
+        String tampered=new String(bytes,StandardCharsets.UTF_8).replaceFirst("Lords Of Kings — Anatolian Borderlands","Tampered Map");
         require(!tampered.equals(new String(bytes,StandardCharsets.UTF_8)),"Tamper fixture ineffective");
         rejects(()->OfficialMatchMetadata.validate(tampered.getBytes(StandardCharsets.UTF_8),m.mapHash(),cfg));
     }
@@ -104,7 +104,7 @@ public final class ProtocolCompatibilityChecks {
     }
     public static void snapshotProjection()throws Exception{
         var a=adapter();var g=engine();var s=g.snapshot();var wire=a.snapshotData(s);
-        eq("2.1",wire.path("mapVersion").asText());eq("1.4",wire.path("balanceVersion").asText());
+        eq("2.2",wire.path("mapVersion").asText());eq("1.4",wire.path("balanceVersion").asText());
         eq(0L,wire.path("matchTick").asLong());eq(2,wire.path("players").size());
         var p=wire.path("players").get(0);
         eq("OTTOMAN",p.path("factionId").asText());

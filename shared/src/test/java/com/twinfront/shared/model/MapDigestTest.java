@@ -23,7 +23,7 @@ class MapDigestTest {
     }
 
     @Test void mapHasVersion() throws Exception {
-        assertEquals("2.1", TestSupport.map().version);
+        assertEquals("2.2", TestSupport.map().version);
     }
 
     @Test void digestIsHexSha256() throws Exception {
@@ -44,7 +44,7 @@ class MapDigestTest {
     @Test void digestChangesWhenContentChanges() throws Exception {
         String original = resourceText("maps/default.json");
         assertNotEquals(digestOf(original), digestOf(original.replace("\"amount\": 600", "\"amount\": 601")));
-        assertNotEquals(digestOf(original), digestOf(original.replace("\"version\": \"2.1\"", "\"version\": \"2.2\"")));
+        assertNotEquals(digestOf(original), digestOf(original.replace("\"version\": \"2.2\"", "\"version\": \"2.3\"")));
     }
 
     @Test void digestIgnoresKeyOrder() throws Exception {

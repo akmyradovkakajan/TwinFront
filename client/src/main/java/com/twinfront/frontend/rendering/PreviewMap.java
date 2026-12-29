@@ -52,9 +52,10 @@ public final class PreviewMap {
         List<MapObject> list = new ArrayList<>();
         for (int x = 0; x < map.width; x++) {
             for (int y = 0; y < map.height; y++) {
-                if ("forest".equals(terrain[x][y])) {
+                // Deterministic visual density; never changes authoritative walkability.
+                if ("forest".equals(terrain[x][y]) && (x + 2 * y) % 3 == 0) {
                     list.add(new MapObject("tree", x, y, 0, 1, 1, 0, "resources", "", 0));
-                } else if ("rock".equals(terrain[x][y])) {
+                } else if ("rock".equals(terrain[x][y]) && (x + y) % 2 == 0) {
                     list.add(new MapObject("boulder", x, y, 0, 1, 1, 0, "resources", "", 0));
                 }
             }

@@ -49,6 +49,11 @@ public final class NetworkSmokeCheck {
             var sa=LiveSnapshot.from(a.waitFor("STATE_SNAPSHOT").path("payload"),a.net.playerId());
             var sb=LiveSnapshot.from(b.waitFor("STATE_SNAPSHOT").path("payload"),b.net.playerId());
             check(sa.ownSlot()==1&&sb.ownSlot()==2,"authoritative snapshot preserves distinct ownership");
+            for(var s:java.util.List.of(sa,sb)){
+                check(s.sprites().stream().filter(o->o.category().equals("resources")).count()==120,"all 120 live resource nodes synchronized");
+                for(String type:java.util.List.of("wood","stone","food","gold","iron"))
+                    check(s.sprites().stream().filter(o->o.category().equals("resources")&&o.type().equals(type)).count()==24,"24 "+type+" nodes synchronized");
+            }
             check(sa.entities().stream().anyMatch(e->e.owner().equals(a.net.playerId())&&e.sprite().type().equals("keep")),"own keep exists");
             // Fixed map spawn (Student 4): (19,16) has an unobstructed NE edge.
             var worker=sa.entities().stream().filter(e->e.owner().equals(a.net.playerId())&&e.sprite().type().equals("worker")&&e.sprite().x()==19&&e.sprite().y()==16).findFirst().orElseThrow();

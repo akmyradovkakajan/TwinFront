@@ -14,7 +14,7 @@ public final class PreviewMapChecks {
     public static void main(String[] args) {
         var map=PreviewMap.load();
         require(map.width()==160 && map.height()==160, "Map size");
-        require(map.metadata().mapVersion().equals("2.1") && map.metadata().balanceVersion().equals("1.4"), "Version");
+        require(map.metadata().mapVersion().equals("2.2") && map.metadata().balanceVersion().equals("1.4"), "Version");
         System.out.println("PASS officialMetadataAndSize");
         require(map.getTerrain(76,76).equals("water") && !map.isWalkable(76,76), "Water");
         require(map.getTerrain(78,76).equals("bridge") && map.isWalkable(78,76), "Bridge overlay");
@@ -32,7 +32,7 @@ public final class PreviewMapChecks {
         require(map.maxPopulation()==200 && map.maxMatchMinutes()==30, "Limits");
         require(map.startingResources().equals(Map.of("wood",300,"stone",200,"food",300,"gold",200,"iron",200)), "Resources");
         System.out.println("PASS initialHudValues");
-        require(count(map,o->o.amount()>0)>=20,"Resource nodes");
+        require(count(map,o->o.amount()>0)==120,"Resource nodes");
         System.out.println("PASS resourceNodes");
         System.out.println("RESULT 6/6 PASS");
     }

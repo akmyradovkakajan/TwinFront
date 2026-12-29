@@ -43,7 +43,7 @@ public final class Task03WorldResourceChecks {
     }
     static void fixedMapAndInitialization() throws Exception {
         GameEngine g=GameEngine.createDefault("task03",P1,P2),h=GameEngine.createDefault("task03",P1,P2);eq(g.snapshot(),h.snapshot());
-        eq(160,g.snapshot().width());eq(160,g.snapshot().height());eq("2.1",g.snapshot().mapVersion());
+        eq(160,g.snapshot().width());eq(160,g.snapshot().height());eq("2.2",g.snapshot().mapVersion());
         Map<ResourceType,Integer> expected=Map.of(ResourceType.WOOD,300,ResourceType.STONE,200,ResourceType.FOOD,300,ResourceType.GOLD,200,ResourceType.IRON,200);
         for(var p:g.snapshot().players()){eq(expected,p.resources());eq(3,p.activePopulation());}
         eq(6,g.snapshot().units().size());eq(2,g.snapshot().buildings().size());
@@ -188,7 +188,7 @@ public final class Task03WorldResourceChecks {
         byte[] crlf=json.replace("\r\n","\n").replace("\n","\r\n").getBytes(java.nio.charset.StandardCharsets.UTF_8);
         eq(expected,GameEngine.createValidated("windows",config(),crlf,expected,P1,P2).snapshot().mapHash());
         invalid(()->GameEngine.createValidated("wrong",config(),bytes,"0".repeat(64),P1,P2));
-        byte[] altered=json.replace("Lords Of Kings Fixed Map","Changed map").getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        byte[] altered=json.replace("Lords Of Kings — Anatolian Borderlands","Changed map").getBytes(java.nio.charset.StandardCharsets.UTF_8);
         invalid(()->GameEngine.createValidated("tamper",config(),altered,expected,P1,P2));
     }
     static void officialSharedMapAndCommanderSchema() throws Exception {

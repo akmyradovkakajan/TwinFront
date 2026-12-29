@@ -1,0 +1,1044 @@
+Stage10C actual verification — 2026-12-29
+Java 21 headless environment with supplied compiled baseline + recompiled changed Java sources/tests. No Windows JavaFX rendering/FPS or Huawei Cloud results claimed. Full Maven and visual acceptance must run on target PC.
+
+LOK-DEV-934f9286a3a2de1af2b0a13152ae3a72413e4f9dab8349797371f2865896832c
+P0 directional: 128/128 | Present: 344/344
+Profile: DEVELOPMENT
+
+Map hash: 7f5c68c9a17132b06f0a1038352c394136483d6e55fdb5ee9f4dfddbc917fc11
+Strict OFFICIAL gate denies unreviewed provenance/directions. Do not mark AC acceptance complete.
+
+=== Shared JUnit (new map V2.2) ===
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.BalanceBaselineV14Test]/[method:noCandidateValuesLeft()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.BalanceBaselineV14Test]/[method:unitsMatchSrs()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.BalanceBaselineV14Test]/[method:trainingSourcesMatchSrs()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.BalanceBaselineV14Test]/[method:globalSettings()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.BalanceBaselineV14Test]/[method:buildingsMatchSrs()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapDigestTest]/[method:nonObjectMapRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapDigestTest]/[method:digestChangesWhenContentChanges()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapDigestTest]/[method:mapHasVersion()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapDigestTest]/[method:arrayOrderMatters()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapDigestTest]/[method:digestIgnoresLineEndingsAndIndentation()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapDigestTest]/[method:tamperedMapFailsVerification()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapDigestTest]/[method:digestIsHexSha256()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapDigestTest]/[method:shippedMapMatchesPublishedDigest()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapDigestTest]/[method:digestIgnoresKeyOrder()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapSymmetryTest]/[method:factionUnitMappingIsConsistent()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapSymmetryTest]/[method:terrainIs180Symmetric()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapSymmetryTest]/[method:keepsAre180SymmetricWithFootprint()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapSymmetryTest]/[method:initialWorkersDoNotOverlapKeepFootprint()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapSymmetryTest]/[method:resourcesHaveNoOverlap()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.EnumJsonTest]/[method:resourceTypeRoundTrip()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.EnumJsonTest]/[method:unitTypeRoundTrip()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.EnumJsonTest]/[method:factionTypeRoundTrip()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.EnumJsonTest]/[method:buildingTypeRoundTrip()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ValidationExtraTest]/[method:duplicateUnitIdRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ValidationExtraTest]/[method:invalidFactionTrainingMappingRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ValidationExtraTest]/[method:initialBuildingFootprintOutOfBoundsRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ValidationExtraTest]/[method:invalidResourceTypeRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:resourceInsideKeepRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:terrainWithZeroSizeRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:negativeCoordinateRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:unpairedResourceRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:noResourcesRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:nonKeepInitialBuildingRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:mirroredTypeMustMatch()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:wrongSymmetryRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:asymmetricCommanderRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:overlappingResourcesRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:commanderInsideKeepRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:commanderOnWorkerRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:wrongTileSizeRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:invalidWorkerSlotRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:missingCommanderRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:oldSizeRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:enclosedResourceRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:resourceCountIsNotFixed()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:workerInsideKeepRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:nullCommandersRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:asymmetricTerrainRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:duplicateKeepSlotRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:wrongSpawnPointCountRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:duplicateSpawnSlotRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:asymmetricWorkerRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:duplicateCommanderSlotRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:nonWorkerInitialUnitRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:everyResourceTypeMustExist()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:resourceOnWorkerRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:keepFootprintOutOfBoundsRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:zeroStockRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:shippedMapAndConfigAreValid()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:bridgeKeepsPathOpen()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:missingIdRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:walkableWaterRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:spawnPointMustEqualKeepAnchor()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:terrainOutOfBoundsRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:wrongSizeRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:resourceOutOfBoundsRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:unknownTerrainTypeRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:wrongWorkerCountRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:negativeStockRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:extraKeepRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:uncoveredTerrainRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:missingTerrainRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:missingResourceTypeRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:mirroredStockMustMatch()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:unbalancedWorkersRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:commanderOutOfBoundsRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:unwalkableGrassRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:workerOutOfBoundsRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:asymmetricKeepRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:invalidResourceTypeRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:blockedMapRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:missingVersionRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:workersOnSameCellRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.MapValidationTest]/[method:buildableBridgeRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigValidationTest]/[method:loadsValidConfigAndMap()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigValidationTest]/[method:rejectsInvalidCost()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:invalidBuildingFactionRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:commanderDeathMustNotLose()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:unknownResourceInBuildingCostRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:attackerWithoutCooldownRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:victoryMissingRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:populationCapMustBe200()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:keepTrainsOnlyWorkerFlagRequired()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:keepMustTrainOnlyWorker()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:populationCapOldValueRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:negativeStartingResourceRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:invalidUnitFactionRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:buildingMustListItsUnits()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:brokenJsonRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:everyUnitCostsOnePopulation()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:missingBuildingCostRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:keepMustNotTrainEmperor()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:unknownResourceInUnitCostRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:missingStartingResourceRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:negativeUnitCostRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:byzantineMustNotListHorseArcher()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:missingBuildingRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:unknownTrainingBuildingRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:noBuildingMayTrainACommander()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:buildingTrainsUnitOfAnotherBuildingRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:emperorMustNotHaveTrainingBuilding()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:matchTicksMustBe36000()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:oldVersionRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:sultanMustNotBeTrainable()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:startingResourceValueMustMatchSrs()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:invalidFootprintRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:commanderCostsOnePopulation()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:commanderTrainableFlagRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:horseArcherMustBeTrainedAtStable()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:keepMustBeFree()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:negativeUnitHpRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:keepWithoutWorkerRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:keepMustNotTrainSultan()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:missingFactionsRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:unknownUnitTypeRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:zeroBuildingHpRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:matchTimeMustBe30Minutes()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:negativeAttackRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:missingTrainingBuildingRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:wrongFactionCommanderRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:unknownBuildingTypeRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:reconnectWindowMustBe30()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:negativeBuildingCostRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:workerCannotAttack()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:victoryMatchTimeMustBe30()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:missingUnitsRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:horseArcherMustBeOttoman()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:negativeBuildTimeRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:negativeMoveSpeedRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:snapshotRateMustBe10()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:missingUnitCostRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:attackerWithoutRangeRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:tickRateMustBe20()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:zeroTrainingTimeForTrainableUnitRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:validConfigIsAccepted()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:duplicateBuildingIdRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:missingUnitRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:commanderMustNotHaveTrainingCost()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:commanderMustNotHaveTrainingTime()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:archerMustBeByzantine()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:queueLimitMustBe5()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:negativeCooldownRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:missingVersionRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.ConfigNegativeTest]/[method:unknownStartingResourceRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.Stage10CMapTest]/[method:all120NodesUniqueMirroredAndStockBalanced()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.Stage10CMapTest]/[method:riverHasThreeOpenCrossingsAndEachSideCanReachEveryNode()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.shared.model.Stage10CMapTest]/[method:defaultMapValidatedWithOriginalBalance()]
+JUnit Jupiter 5.10.2: passed=157 failed/aborted=0 skipped=0
+
+=== Server JUnit (final map and test fixes) ===
+03:11:49.757 [virtual-29] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:11:49.780 [virtual-29] INFO com.twinfront.server.RoomService -- roomId=- requestId=384138db-866c-493d-98b1-328b32b1e15d event=WELCOME code=- tick=0
+03:11:49.790 [virtual-41] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:11:49.792 [virtual-41] INFO com.twinfront.server.RoomService -- roomId=- requestId=6c280488-4fbd-4cd9-95f9-141a003aa41e event=WELCOME code=- tick=0
+03:11:49.798 [virtual-29] INFO com.twinfront.server.RoomService -- roomId=600458 requestId=3df59a3f-540d-4875-ad4d-b720c4971ae8 event=ROOM_CREATED code=- tick=0
+03:11:49.805 [virtual-41] INFO com.twinfront.server.RoomService -- roomId=600458 requestId=998a1b4d-847a-405b-933f-3a60cca8747b event=JOIN_RESULT code=OK tick=0
+03:11:49.810 [virtual-29] INFO com.twinfront.server.RoomService -- roomId=600458 requestId=d4e09c68-8779-4bc8-bcc5-ccaf453c9668 event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:49.813 [virtual-41] INFO com.twinfront.server.RoomService -- roomId=600458 requestId=3877b4a1-36f9-4ea1-b8cd-fb310ad526e4 event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:49.815 [virtual-29] INFO com.twinfront.server.RoomService -- roomId=600458 requestId=c4a3a382-4246-4b00-8090-311ddb906f2e event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:49.818 [virtual-41] INFO com.twinfront.server.RoomService -- roomId=600458 requestId=80edbb61-b6e7-4be9-bcf0-c8b95e3b683e event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:49.822 [virtual-29] INFO com.twinfront.server.RoomService -- roomId=600458 requestId=c42dac2b-0963-4db3-bcc3-6b24a0efa307 event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:49.833 [virtual-29] INFO com.twinfront.server.RoomService -- roomId=600458 requestId=6a559603-a746-4d97-894f-98c5ac52b422 event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:50.182 [virtual-29] INFO com.twinfront.server.RoomService -- roomId=600458 requestId=ed127799-48a8-45eb-9ac5-aaa48f628996 event=COMMAND_RESULT code=INVALID_STATE tick=0
+03:11:50.255 [virtual-29] INFO com.twinfront.server.RoomService -- roomId=600458 requestId=1d2a4e6b-683d-4d21-baa8-18bded6114eb event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:50.263 [virtual-41] INFO com.twinfront.server.RoomService -- roomId=600458 requestId=09157c45-cec5-427d-949d-553b7895586d event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:50.266 [virtual-29] INFO com.twinfront.server.RoomService -- roomId=600458 requestId=1868f1ef-6166-4482-954c-b763e56a589c event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:50.268 [virtual-41] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+03:11:50.269 [virtual-29] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.Student3MatchTest]/[method:timeoutAndDisconnectDuringLoading()]
+Oversized fixture bytes=120891 parts=2
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.Student3MatchTest]/[method:splitLargeSnapshot()]
+03:11:50.538 [virtual-51] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:11:50.541 [virtual-51] INFO com.twinfront.server.RoomService -- roomId=- requestId=dbe7759a-09b3-4774-b409-db283ed9e446 event=WELCOME code=- tick=0
+03:11:50.544 [virtual-54] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:11:50.544 [virtual-54] INFO com.twinfront.server.RoomService -- roomId=- requestId=764671a6-0c9c-4878-9f0f-a4aa0b3c9364 event=WELCOME code=- tick=0
+03:11:50.548 [virtual-51] INFO com.twinfront.server.RoomService -- roomId=141371 requestId=929ebdf1-6586-4183-be30-b297bec8bbd1 event=ROOM_CREATED code=- tick=0
+03:11:50.550 [virtual-54] INFO com.twinfront.server.RoomService -- roomId=141371 requestId=de966ea0-9d52-4632-ae89-00e3122d190f event=JOIN_RESULT code=OK tick=0
+03:11:50.554 [virtual-51] INFO com.twinfront.server.RoomService -- roomId=141371 requestId=f870e5c0-82da-4814-bda6-0893526c664a event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:50.556 [virtual-54] INFO com.twinfront.server.RoomService -- roomId=141371 requestId=6024597e-a5dd-4e86-a58b-7048230db521 event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:50.559 [virtual-51] INFO com.twinfront.server.RoomService -- roomId=141371 requestId=2a79045e-9c50-4941-b007-96ef01d4b50a event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:50.572 [virtual-54] INFO com.twinfront.server.RoomService -- roomId=141371 requestId=4831de70-8070-4fd8-aeae-52615e6189fb event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:50.583 [virtual-51] INFO com.twinfront.server.RoomService -- roomId=141371 requestId=0d7df605-18a9-485d-b414-05a3248eb9b9 event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:50.587 [virtual-51] INFO com.twinfront.server.RoomService -- roomId=141371 requestId=179cecbe-e663-4aea-b4b4-1f480894b7d8 event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:50.987 [virtual-54] INFO com.twinfront.server.RoomService -- roomId=141371 requestId=2e2844ba-cc3e-419b-9afa-8ce1c448dedc event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:51.060 [virtual-57] INFO com.twinfront.server.RoomService -- roomId=141371 requestId=3326884d-d594-4fec-a8cc-3ac5ef163a6f event=COMMAND_RESULT code=OK tick=0
+03:11:51.062 [virtual-51] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+03:11:51.263 [virtual-58] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:11:51.264 [virtual-58] INFO com.twinfront.server.RoomService -- roomId=- requestId=ace30ec2-147a-42d7-9379-6f88c4879108 event=WELCOME code=- tick=0
+03:11:51.279 [virtual-58] INFO com.twinfront.server.RoomService -- roomId=141371 requestId=e84941ca-b7ab-401d-8b92-767d4c079eb3 event=RECONNECT_RESULT code=TOKEN_INVALID tick=0
+03:11:51.287 [virtual-58] INFO com.twinfront.server.RoomService -- roomId=141371 requestId=47c0af20-f04f-469b-8444-fd1b5fe6f769 event=RECONNECT_RESULT code=OK tick=5
+03:11:51.298 [virtual-58] INFO com.twinfront.server.RoomService -- roomId=141371 requestId=3326884d-d594-4fec-a8cc-3ac5ef163a6f event=COMMAND_RESULT code=OK tick=5
+03:11:51.299 [virtual-58] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+03:11:51.501 [virtual-61] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:11:51.502 [virtual-61] INFO com.twinfront.server.RoomService -- roomId=- requestId=8a7299b4-6d7b-4d38-8ca9-441ed37781ff event=WELCOME code=- tick=0
+03:11:51.505 [virtual-61] INFO com.twinfront.server.RoomService -- roomId=141371 requestId=695aa786-4b3c-4c08-b580-b12fdc2b149e event=RECONNECT_RESULT code=TOKEN_INVALID tick=0
+03:11:51.507 [virtual-61] INFO com.twinfront.server.RoomService -- roomId=141371 requestId=41647581-1247-45da-b1ac-ca47ce07d9cc event=RECONNECT_RESULT code=OK tick=9
+03:11:51.559 [virtual-57] INFO com.twinfront.server.RoomService -- roomId=141371 requestId=62049b52-a84f-43db-a961-6ba9fa17a2dd event=COMMAND_RESULT code=OK tick=10
+03:11:51.617 [virtual-54] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.Student3MatchTest]/[method:reconnectAndReplay()]
+03:11:51.622 [virtual-61] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+03:11:51.681 [virtual-65] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:11:51.682 [virtual-65] INFO com.twinfront.server.RoomService -- roomId=- requestId=07477545-7cda-4aad-8c22-a40cacdc9d03 event=WELCOME code=- tick=0
+03:11:51.687 [virtual-68] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:11:51.688 [virtual-68] INFO com.twinfront.server.RoomService -- roomId=- requestId=402d08f0-a6c7-4610-8ed9-e2c96707c15e event=WELCOME code=- tick=0
+03:11:51.691 [virtual-65] INFO com.twinfront.server.RoomService -- roomId=839039 requestId=7d52118c-dc0d-4366-859d-d79d833e5363 event=ROOM_CREATED code=- tick=0
+03:11:51.696 [virtual-68] INFO com.twinfront.server.RoomService -- roomId=839039 requestId=93e44938-69a7-445f-a5c1-b2a3add908e9 event=JOIN_RESULT code=OK tick=0
+03:11:51.709 [virtual-65] INFO com.twinfront.server.RoomService -- roomId=839039 requestId=92bdf9e3-db7e-4a42-bbfd-969627f0a08b event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:51.714 [virtual-68] INFO com.twinfront.server.RoomService -- roomId=839039 requestId=3359ee5b-7341-4519-b589-413e90535cc8 event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:51.722 [virtual-65] INFO com.twinfront.server.RoomService -- roomId=839039 requestId=054a82ce-5aac-4ed9-b6e9-34f1254b5f7d event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:51.727 [virtual-68] INFO com.twinfront.server.RoomService -- roomId=839039 requestId=6b7cde80-9d26-431c-ac6c-12ac5f381922 event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:51.733 [virtual-65] INFO com.twinfront.server.RoomService -- roomId=839039 requestId=4f9808bc-fe7b-4eeb-80ef-e4a11d194050 event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:51.737 [virtual-68] INFO com.twinfront.server.RoomService -- roomId=839039 requestId=32363996-502a-43cc-8beb-bfaf630b5e3a event=ERROR code=VERSION_MISMATCH tick=0
+03:11:51.743 [virtual-65] INFO com.twinfront.server.RoomService -- roomId=839039 requestId=565e8b17-d17b-4ab7-ac1d-c14c8d1e8282 event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:51.746 [virtual-68] INFO com.twinfront.server.RoomService -- roomId=839039 requestId=78a0ff50-31a7-47cf-a708-4b17400f8ec5 event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:51.750 [virtual-65] INFO com.twinfront.server.RoomService -- roomId=839039 requestId=2fdc67a8-c8d9-4a3c-8404-231a13bf721f event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:51.753 [virtual-65] INFO com.twinfront.server.RoomService -- roomId=839039 requestId=b5177134-6e8b-4ca3-961c-b059c12717da event=ERROR code=INVALID_STATE tick=0
+03:11:51.757 [virtual-65] INFO com.twinfront.server.RoomService -- roomId=839039 requestId=e94d5c59-34ba-4a6a-9c5c-7557f20ef46b event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:51.760 [virtual-65] INFO com.twinfront.server.RoomService -- roomId=839039 requestId=ae156f33-4518-43d7-8b33-6eaa43ab686b event=COMMAND_RESULT code=INVALID_STATE tick=0
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.Student3MatchTest]/[method:loadingFailureAndStaleAttempt()]
+03:11:51.764 [virtual-68] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+03:11:51.766 [virtual-65] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+03:11:51.825 [virtual-74] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:11:51.828 [virtual-74] INFO com.twinfront.server.RoomService -- roomId=- requestId=d21373bd-098e-47f8-bac3-cb9efb31a1d8 event=WELCOME code=- tick=0
+03:11:51.833 [virtual-77] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:11:51.834 [virtual-77] INFO com.twinfront.server.RoomService -- roomId=- requestId=d01a0ced-3656-4edd-87bb-dd84854b623e event=WELCOME code=- tick=0
+03:11:51.836 [virtual-80] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:11:51.844 [virtual-80] INFO com.twinfront.server.RoomService -- roomId=- requestId=e7a8ea0f-abeb-4d9e-9ecc-d1fa2ec15acd event=WELCOME code=- tick=0
+03:11:51.857 [virtual-83] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:11:51.858 [virtual-83] INFO com.twinfront.server.RoomService -- roomId=- requestId=bebe2604-3862-4208-a2b3-09cdd4ccec12 event=WELCOME code=- tick=0
+03:11:51.865 [virtual-74] INFO com.twinfront.server.RoomService -- roomId=125223 requestId=ba361d7c-29b2-4fcd-8c9c-a87efb7b0e7f event=ROOM_CREATED code=- tick=0
+03:11:51.868 [virtual-77] INFO com.twinfront.server.RoomService -- roomId=125223 requestId=a87ab394-335d-47a2-9c1c-241d8e9af8ef event=JOIN_RESULT code=OK tick=0
+03:11:51.870 [virtual-74] INFO com.twinfront.server.RoomService -- roomId=125223 requestId=13a75ef0-9f85-4b9b-b1a9-cfa1335bb532 event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:51.874 [virtual-77] INFO com.twinfront.server.RoomService -- roomId=125223 requestId=bfd0aa62-4f7e-49be-9212-4d37a25651e5 event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:51.881 [virtual-74] INFO com.twinfront.server.RoomService -- roomId=125223 requestId=7d7ecb8a-6472-4b9c-91ad-791b1cae6c43 event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:51.884 [virtual-77] INFO com.twinfront.server.RoomService -- roomId=125223 requestId=f1810b01-1498-41de-9e69-36b579097b6b event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:51.888 [virtual-80] INFO com.twinfront.server.RoomService -- roomId=856946 requestId=fd06377e-35e6-4dd9-a433-91886cc746f1 event=ROOM_CREATED code=- tick=0
+03:11:51.891 [virtual-83] INFO com.twinfront.server.RoomService -- roomId=856946 requestId=a018e2c2-d2d4-4555-b58a-e7944bf44e28 event=JOIN_RESULT code=OK tick=0
+03:11:51.899 [virtual-80] INFO com.twinfront.server.RoomService -- roomId=856946 requestId=15109839-ddce-403f-a513-76b78bec8eee event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:51.904 [virtual-83] INFO com.twinfront.server.RoomService -- roomId=856946 requestId=55498182-f2a7-4a96-bffb-71ba9f1b9bc8 event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:51.908 [virtual-80] INFO com.twinfront.server.RoomService -- roomId=856946 requestId=706d26af-e51a-47cc-bc0a-44e09715a4ba event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:51.915 [virtual-83] INFO com.twinfront.server.RoomService -- roomId=856946 requestId=5db596c7-a97f-48d0-a0f1-abfb205e3439 event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:51.919 [virtual-74] INFO com.twinfront.server.RoomService -- roomId=125223 requestId=934a95e6-19a7-42e8-99c5-9c6e04591ee3 event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:51.923 [virtual-74] INFO com.twinfront.server.RoomService -- roomId=125223 requestId=59d2faf2-1ae0-4b11-b2f3-d5e4b6500423 event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:52.021 [virtual-77] INFO com.twinfront.server.RoomService -- roomId=125223 requestId=738c7baf-24ae-4532-8222-25f9fff3cf8d event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:52.024 [virtual-80] INFO com.twinfront.server.RoomService -- roomId=856946 requestId=70b9852d-6891-4796-b56b-6f9cd5e37388 event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:52.027 [virtual-80] INFO com.twinfront.server.RoomService -- roomId=856946 requestId=ed1b0991-b1fe-4bf8-a5c6-30369574c96e event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:52.265 [virtual-83] INFO com.twinfront.server.RoomService -- roomId=856946 requestId=1b0b44e1-e4b6-44a7-9e70-25b39a22871e event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:52.272 [virtual-86] INFO com.twinfront.server.RoomService -- roomId=125223 requestId=a341bb4e-f0f3-4005-b9a8-bcd86c44b14b event=COMMAND_RESULT code=OK tick=0
+03:11:52.827 [virtual-87] INFO com.twinfront.server.RoomService -- roomId=856946 requestId=7fc19c99-be10-4df5-897a-1193c6640ab0 event=COMMAND_RESULT code=OK tick=10
+03:11:52.856 [virtual-77] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+03:11:52.859 [virtual-83] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.Student3MatchTest]/[method:twoRoomsIsolation()]
+03:11:52.857 [virtual-80] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+03:11:52.862 [virtual-74] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (SocketException)
+03:11:53.009 [virtual-90] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:11:53.011 [virtual-90] INFO com.twinfront.server.RoomService -- roomId=- requestId=093db071-f68f-48c8-aeaf-9e0d5db355f5 event=WELCOME code=- tick=0
+03:11:53.016 [virtual-93] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:11:53.017 [virtual-93] INFO com.twinfront.server.RoomService -- roomId=- requestId=88aacbc9-84e4-4fc4-b043-d593aeee8bb0 event=WELCOME code=- tick=0
+03:11:53.022 [virtual-90] INFO com.twinfront.server.RoomService -- roomId=994767 requestId=4c15d5b5-4211-49c4-8909-0209ad881174 event=ROOM_CREATED code=- tick=0
+03:11:53.023 [virtual-93] INFO com.twinfront.server.RoomService -- roomId=994767 requestId=0085d8eb-b37c-4a01-a1fb-71e6b3a49c05 event=JOIN_RESULT code=OK tick=0
+03:11:53.028 [virtual-90] INFO com.twinfront.server.RoomService -- roomId=994767 requestId=a03ae2e0-bebd-4c3f-a07f-101fc332c1c2 event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:53.035 [virtual-93] INFO com.twinfront.server.RoomService -- roomId=994767 requestId=bc812262-41c4-4e96-965d-2ab8b6391284 event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:53.042 [virtual-90] INFO com.twinfront.server.RoomService -- roomId=994767 requestId=e618a94c-53a1-4986-9117-e626a517f01f event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:53.057 [virtual-93] INFO com.twinfront.server.RoomService -- roomId=994767 requestId=b79c3368-c951-4704-ac19-19546a5a2a18 event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:53.062 [virtual-93] INFO com.twinfront.server.RoomService -- roomId=994767 requestId=9ea2064c-bf5e-4855-8cf3-01ad56d6e879 event=ERROR code=NOT_HOST tick=0
+03:11:53.067 [virtual-90] INFO com.twinfront.server.RoomService -- roomId=994767 requestId=6e0f048e-f219-4076-b9f2-e3fa1e083044 event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:53.071 [virtual-90] INFO com.twinfront.server.RoomService -- roomId=994767 requestId=6e0f048e-f219-4076-b9f2-e3fa1e083044 event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:53.075 [virtual-90] INFO com.twinfront.server.RoomService -- roomId=994767 requestId=b4a9bfc0-8190-4821-ae13-c2f7ed0568f9 event=ERROR code=INVALID_STATE tick=0
+03:11:53.083 [virtual-90] INFO com.twinfront.server.RoomService -- roomId=994767 requestId=d9702983-8410-4aee-a524-ec21e670830d event=COMMAND_RESULT code=INVALID_STATE tick=0
+03:11:53.090 [virtual-93] INFO com.twinfront.server.RoomService -- roomId=994767 requestId=4794e28d-53c6-49a9-a3f9-73a30f2256ab event=ERROR code=INVALID_STATE tick=0
+03:11:53.094 [virtual-90] INFO com.twinfront.server.RoomService -- roomId=994767 requestId=1a054599-b427-4a62-a2aa-90cec2954b43 event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:53.095 [virtual-90] INFO com.twinfront.server.RoomService -- roomId=994767 requestId=a168c338-67a1-4286-b1ce-df5e387c3bc5 event=COMMAND_RESULT code=INVALID_STATE tick=0
+03:11:53.300 [virtual-93] INFO com.twinfront.server.RoomService -- roomId=994767 requestId=0d62899c-15c2-4888-bfb1-6954b2d09cf5 event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:53.360 [virtual-96] INFO com.twinfront.server.RoomService -- roomId=994767 requestId=7a672520-5c7b-49f4-9eaf-13f6652ee954 event=COMMAND_RESULT code=OK tick=0
+03:11:53.362 [virtual-90] INFO com.twinfront.server.RoomService -- roomId=994767 requestId=7a672520-5c7b-49f4-9eaf-13f6652ee954 event=COMMAND_RESULT code=OK tick=1
+03:11:53.414 [virtual-96] INFO com.twinfront.server.RoomService -- roomId=994767 requestId=050243cb-9957-4e9e-bc3e-f5cf6cb1f628 event=COMMAND_RESULT code=NOT_OWNER tick=1
+03:11:53.424 [virtual-90] INFO com.twinfront.server.RoomService -- roomId=994767 requestId=bb7bd28f-b1e2-4469-9887-8a46a4b91374 event=COMMAND_RESULT code=BAD_REQUEST tick=2
+03:11:53.462 [virtual-96] INFO com.twinfront.server.RoomService -- roomId=994767 requestId=65a9cb06-d603-44c4-acd2-e545ac65cb86 event=COMMAND_RESULT code=OK tick=2
+03:11:53.465 [virtual-90] INFO com.twinfront.server.RoomService -- roomId=994767 requestId=65a9cb06-d603-44c4-acd2-e545ac65cb86 event=COMMAND_RESULT code=OK tick=3
+03:11:53.567 [virtual-96] INFO com.twinfront.server.RoomService -- roomId=994767 requestId=bafe9856-ce8a-4013-8cde-126bb0055ddf event=COMMAND_RESULT code=NOT_OWNER tick=4
+Observed snapshot tick=10; initial units=6, keeps=2
+03:11:53.863 [virtual-96] INFO com.twinfront.server.RoomService -- roomId=994767 requestId=a617c199-2807-4686-b0d9-79265c1f1541 event=COMMAND_RESULT code=OK tick=10
+03:11:53.881 [virtual-90] INFO com.twinfront.server.RoomService -- roomId=994767 requestId=b1c203ed-76d6-48b8-b765-af361e64b0ca event=COMMAND_RESULT code=MATCH_ENDED tick=11
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.Student3MatchTest]/[method:loadingAndCommands()]
+03:11:53.897 [virtual-93] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+03:11:53.898 [virtual-90] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (SocketException)
+03:11:54.058 [virtual-98] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:11:54.058 [virtual-98] INFO com.twinfront.server.RoomService -- roomId=- requestId=bdc4f9e7-58f8-4dad-855b-ff5f2b8f13a1 event=WELCOME code=- tick=0
+03:11:54.060 [virtual-101] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:11:54.060 [virtual-101] INFO com.twinfront.server.RoomService -- roomId=- requestId=770a4318-0dfd-4406-847e-21dfbb91c529 event=WELCOME code=- tick=0
+03:11:54.061 [virtual-98] INFO com.twinfront.server.RoomService -- roomId=983917 requestId=1081370e-424d-4b3f-959d-bdf4e07ae560 event=ROOM_CREATED code=- tick=0
+03:11:54.062 [virtual-101] INFO com.twinfront.server.RoomService -- roomId=983917 requestId=9a90ba13-2077-4bcf-85c0-3812490cc73c event=JOIN_RESULT code=OK tick=0
+03:11:54.063 [virtual-98] INFO com.twinfront.server.RoomService -- roomId=983917 requestId=2f91bff0-96fb-4f2f-b49e-cfe8fd410b49 event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:54.064 [virtual-101] INFO com.twinfront.server.RoomService -- roomId=983917 requestId=50a3383c-ff0d-4e33-a7b3-8946b35e5f0b event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:54.065 [virtual-98] INFO com.twinfront.server.RoomService -- roomId=983917 requestId=1436365d-2a03-4b14-af2b-d5fcec4c8b0f event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:54.066 [virtual-101] INFO com.twinfront.server.RoomService -- roomId=983917 requestId=79aa7b5e-f3fa-440b-a549-2d622766aec6 event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:54.067 [virtual-98] INFO com.twinfront.server.RoomService -- roomId=983917 requestId=5af800b3-2af8-45c5-a65b-13105154c46c event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:54.069 [virtual-98] INFO com.twinfront.server.RoomService -- roomId=983917 requestId=51f5d99c-661c-41e3-b090-f25b595623c1 event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:54.202 [virtual-101] INFO com.twinfront.server.RoomService -- roomId=983917 requestId=9507d5aa-fac6-4881-a0cc-52a899b1241b event=ROOM_ACTION_RESULT code=OK tick=0
+03:11:54.204 [virtual-98] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (SocketException)
+Actual disconnect-to-game-over ms=30005
+03:12:24.211 [virtual-101] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.Student3MatchTest]/[method:disconnectTimeout()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task04UnitTrainingTest]/[method:deathReleasesPopulationAndDestroyedQueue()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task04UnitTrainingTest]/[method:commanderNeverTrainable()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task04UnitTrainingTest]/[method:openGateIsNotFreeSpawnCell()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task04UnitTrainingTest]/[method:ownershipAndUnfinished()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task04UnitTrainingTest]/[method:fivePerBuildingAndParallelQueues()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task04UnitTrainingTest]/[method:allLegalTrainingAndExactTicks()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task04UnitTrainingTest]/[method:exactCostAndOneShort()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task04UnitTrainingTest]/[method:fifoAndQueueSnapshot()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task04UnitTrainingTest]/[method:initialFactionAndCommander()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task04UnitTrainingTest]/[method:concurrentQueueRequests()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task04UnitTrainingTest]/[method:invalidFactionAndTrainingSource()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task04UnitTrainingTest]/[method:matchEndReleasesReservations()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task04UnitTrainingTest]/[method:configIsolationAndInvalidTrainingDuration()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task04UnitTrainingTest]/[method:capAcrossTrainingBuildings()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task04UnitTrainingTest]/[method:baselineAttributes()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task04UnitTrainingTest]/[method:blockedSpawnKeepsFifoAndCost()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.GameEngineTest]/[method:construction()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.GameEngineTest]/[method:resumeContract()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.GameEngineTest]/[method:factionsAndGate()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.GameEngineTest]/[method:combat()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.GameEngineTest]/[method:sameFaction()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.GameEngineTest]/[method:gather()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.GameEngineTest]/[method:rejectionAtomicity()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.GameEngineTest]/[method:towerAndDeath()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.GameEngineTest]/[method:isolatedNoPath()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.GameEngineTest]/[method:populationAndBlockedSpawn()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.GameEngineTest]/[method:rangeAndArtillery()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.GameEngineTest]/[method:drawAndTimeout()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.GameEngineTest]/[method:configAndMapContract()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.GameEngineTest]/[method:movement()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.GameEngineTest]/[method:simultaneousKeep()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.GameEngineTest]/[method:resumeUnreachable()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.GameEngineTest]/[method:dynamicBlockAndResume()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.GameEngineTest]/[method:mixedForfeitOrder()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.GameEngineTest]/[method:jsonAndDeterminism()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.GameEngineTest]/[method:training()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.GameEngineTest]/[method:destroyedQueueAndCommander()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.GameEngineTest]/[method:sharedDepletion()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.GameEngineTest]/[method:terrainAndPath()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.GameEngineTest]/[method:keepPriorityAndMixedForfeit()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.GameEngineTest]/[method:initial()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task05BuildingTest]/[method:previewAndInvalidFootprint()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task05BuildingTest]/[method:arrivalAndNoEarlyFunction()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task05BuildingTest]/[method:concurrentOverlap()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task05BuildingTest]/[method:gateOwnershipAndOccupancy()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task05BuildingTest]/[method:pauseResumeWithoutCharge()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task05BuildingTest]/[method:invalidBuildingConfiguration()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task05BuildingTest]/[method:countIncludesUnfinished()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task05BuildingTest]/[method:workerDeathAndDestruction()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task05BuildingTest]/[method:insufficientAndOwnership()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task05BuildingTest]/[method:attributesAndBothFactions()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task03WorldResourceTest]/[method:resourceLayoutVariableAndInvalid()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task03WorldResourceTest]/[method:connectivityAndResourceReachability()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task03WorldResourceTest]/[method:officialSharedMapAndCommanderSchema()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task03WorldResourceTest]/[method:roomIsolationAndImmutableSnapshots()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task03WorldResourceTest]/[method:canonicalDigestAndTampering()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task03WorldResourceTest]/[method:invalidGatherAndUnreachable()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task03WorldResourceTest]/[method:symmetryOfTerrainAndInitialEntities()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task03WorldResourceTest]/[method:fixedMapAndInitialization()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task03WorldResourceTest]/[method:concurrentGatherConservesStock()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task03WorldResourceTest]/[method:mapBoundsTerrainAndOccupancy()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task03WorldResourceTest]/[method:atomicCostsAndBadConfiguration()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task03WorldResourceTest]/[method:continuousGatherAndRemainder()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task03WorldResourceTest]/[method:integerOverflowProtection()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task03WorldResourceTest]/[method:allFiveResourcesIndependent()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task06AttackFacingTest]/[method:allCombatTypesAndMovingTarget()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task06AttackFacingTest]/[method:buildingFootprintAndSnapshot()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task06MovementTest]/[method:noPathAndBoundary()]
+50 units: command 12.996 ms; arrived after 1152 ticks
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task06MovementTest]/[method:fiftyUnitsNoOverlap()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task06MovementTest]/[method:diagonalSpeedAndFacing()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task06MovementTest]/[method:isolatedGroupReturnsNoPath()]
+200 units: command 89.665 ms; arrived after 328 ticks
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task06MovementTest]/[method:twoHundredUnitsNoOverlap()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task06MovementTest]/[method:dynamicBuildingReplan()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task06MovementTest]/[method:reservationsAndStop()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task06MovementTest]/[method:exactSpeedAndFacing()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task06MovementTest]/[method:diagonalOpenGround()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task06MovementTest]/[method:closestOnBlockedCell()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task06MovementTest]/[method:blockedDestinationWaitAndResume()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task06MovementTest]/[method:capAndInvalidTarget()]
+100 units: command 33.785 ms; arrived after 218 ticks
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task06MovementTest]/[method:hundredUnitsNoOverlap()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task06MovementTest]/[method:shortestPathAgainstDijkstra()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task06MovementTest]/[method:cornerBlocking()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.game.Task06MovementTest]/[method:mixedOwnershipAndDeterminism()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.Student3RecoveryTest]/[method:tokenExpiryAndIsolation()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.Student3RecoveryTest]/[method:tokenBindingAndRotation()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.Student3RecoveryTest]/[method:heartbeatReplay()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.Student3RecoveryTest]/[method:heartbeatBoundaries()]
+03:13:10.713 [virtual-120] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:10.714 [virtual-120] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-1 event=WELCOME code=- tick=0
+03:13:10.717 [virtual-123] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:10.722 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-1 event=WELCOME code=- tick=0
+03:13:10.723 [virtual-126] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:10.724 [virtual-126] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-1 event=WELCOME code=- tick=0
+03:13:10.724 [virtual-129] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:10.725 [virtual-129] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-1 event=WELCOME code=- tick=0
+03:13:10.770 [virtual-120] INFO com.twinfront.server.RoomService -- roomId=273211 requestId=r-2 event=ROOM_CREATED code=- tick=0
+03:13:10.814 [virtual-123] INFO com.twinfront.server.RoomService -- roomId=273211 requestId=r-2 event=JOIN_RESULT code=OK tick=0
+03:13:10.858 [virtual-126] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-2 event=ERROR code=BAD_REQUEST tick=0
+03:13:11.958 [virtual-126] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-3 event=ERROR code=BAD_REQUEST tick=0
+03:13:13.002 [virtual-126] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-4 event=ERROR code=BAD_REQUEST tick=0
+03:13:14.046 [virtual-126] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-5 event=ERROR code=BAD_REQUEST tick=0
+03:13:15.094 [virtual-126] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-6 event=ERROR code=BAD_REQUEST tick=0
+03:13:16.179 [virtual-126] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-7 event=ERROR code=BAD_REQUEST tick=0
+03:13:17.226 [virtual-126] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-8 event=ERROR code=BAD_REQUEST tick=0
+03:13:18.276 [virtual-126] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-9 event=ERROR code=BAD_REQUEST tick=0
+03:13:19.322 [virtual-126] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-10 event=ERROR code=BAD_REQUEST tick=0
+03:13:20.367 [virtual-126] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-11 event=ERROR code=BAD_REQUEST tick=0
+03:13:21.394 [virtual-126] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-12 event=ERROR code=BAD_REQUEST tick=0
+03:13:22.442 [virtual-126] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-13 event=ERROR code=BAD_REQUEST tick=0
+03:13:23.495 [virtual-126] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-14 event=ERROR code=BAD_REQUEST tick=0
+03:13:24.546 [virtual-126] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-15 event=ERROR code=BAD_REQUEST tick=0
+03:13:25.594 [virtual-126] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-16 event=ERROR code=BAD_REQUEST tick=0
+03:13:25.776 [virtual-125] INFO com.twinfront.server.RoomService -- Heartbeat timeout: roomId=273211 event=DISCONNECTED tick=0
+03:13:25.778 [virtual-123] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (SocketException)
+03:13:25.786 [virtual-128] INFO com.twinfront.server.RoomService -- Heartbeat timeout: roomId=- event=DISCONNECTED tick=0
+03:13:25.791 [virtual-126] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (SocketException)
+03:13:25.885 [virtual-131] INFO com.twinfront.server.RoomService -- Heartbeat timeout: roomId=- event=DISCONNECTED tick=0
+03:13:25.886 [virtual-129] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (SocketException)
+silent disconnected 15.06s; invalid disconnected 15.07s; replay disconnected 15.17s; valid peer kept alive through 18s
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.Student3RecoveryTest]/[method:realHeartbeatAndTimeout()]
+03:13:28.813 [virtual-120] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.Student3RecoveryTest]/[method:concurrentTokenRedeem()]
+03:13:28.828 [virtual-140] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:28.829 [virtual-140] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-1 event=WELCOME code=- tick=0
+03:13:28.880 [virtual-140] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (SocketException)
+03:13:28.882 [virtual-143] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:28.883 [virtual-143] INFO com.twinfront.server.RoomService -- roomId=- requestId=r-1 event=WELCOME code=- tick=0
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.Student3RecoveryTest]/[method:heartbeatFloodCloses()]
+03:13:28.886 [virtual-143] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+03:13:28.914 [virtual-147] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:28.915 [virtual-147] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+03:13:28.917 [virtual-147] INFO com.twinfront.server.RoomService -- roomId=560012 requestId=r2 event=ROOM_CREATED code=- tick=0
+03:13:28.918 [virtual-147] INFO com.twinfront.server.RoomService -- roomId=560012 requestId=r3 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:28.919 [virtual-147] INFO com.twinfront.server.RoomService -- roomId=466044 requestId=r4 event=ROOM_CREATED code=- tick=0
+03:13:28.920 [virtual-147] INFO com.twinfront.server.RoomService -- roomId=466044 requestId=r5 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:28.923 [virtual-147] INFO com.twinfront.server.RoomService -- roomId=523759 requestId=r6 event=ROOM_CREATED code=- tick=0
+03:13:28.923 [virtual-147] INFO com.twinfront.server.RoomService -- roomId=523759 requestId=r7 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:28.924 [virtual-147] INFO com.twinfront.server.RoomService -- roomId=190552 requestId=r8 event=ROOM_CREATED code=- tick=0
+03:13:28.925 [virtual-147] INFO com.twinfront.server.RoomService -- roomId=190552 requestId=r9 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:28.926 [virtual-147] INFO com.twinfront.server.RoomService -- roomId=528316 requestId=r10 event=ROOM_CREATED code=- tick=0
+03:13:28.926 [virtual-147] INFO com.twinfront.server.RoomService -- roomId=528316 requestId=r11 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:28.928 [virtual-147] INFO com.twinfront.server.RoomService -- roomId=865357 requestId=r12 event=ROOM_CREATED code=- tick=0
+03:13:28.929 [virtual-147] INFO com.twinfront.server.RoomService -- roomId=865357 requestId=r13 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:28.932 [virtual-147] INFO com.twinfront.server.RoomService -- roomId=998653 requestId=r14 event=ROOM_CREATED code=- tick=0
+03:13:28.934 [virtual-147] INFO com.twinfront.server.RoomService -- roomId=998653 requestId=r15 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:28.937 [virtual-147] INFO com.twinfront.server.RoomService -- roomId=246332 requestId=r16 event=ROOM_CREATED code=- tick=0
+03:13:28.939 [virtual-147] INFO com.twinfront.server.RoomService -- roomId=246332 requestId=r17 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:28.941 [virtual-147] INFO com.twinfront.server.RoomService -- roomId=263920 requestId=r18 event=ROOM_CREATED code=- tick=0
+03:13:28.942 [virtual-147] INFO com.twinfront.server.RoomService -- roomId=263920 requestId=r19 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:28.943 [virtual-147] INFO com.twinfront.server.RoomService -- roomId=817740 requestId=r20 event=ROOM_CREATED code=- tick=0
+03:13:28.945 [virtual-147] INFO com.twinfront.server.RoomService -- roomId=817740 requestId=r21 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:28.947 [virtual-147] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+03:13:28.946 [virtual-150] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:28.948 [virtual-150] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+03:13:28.953 [virtual-150] INFO com.twinfront.server.RoomService -- roomId=731754 requestId=r2 event=ROOM_CREATED code=- tick=0
+03:13:28.955 [virtual-150] INFO com.twinfront.server.RoomService -- roomId=731754 requestId=r3 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:28.958 [virtual-150] INFO com.twinfront.server.RoomService -- roomId=804642 requestId=r4 event=ROOM_CREATED code=- tick=0
+03:13:28.962 [virtual-150] INFO com.twinfront.server.RoomService -- roomId=804642 requestId=r5 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:28.969 [virtual-150] INFO com.twinfront.server.RoomService -- roomId=565017 requestId=r6 event=ROOM_CREATED code=- tick=0
+03:13:28.972 [virtual-150] INFO com.twinfront.server.RoomService -- roomId=565017 requestId=r7 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:28.974 [virtual-150] INFO com.twinfront.server.RoomService -- roomId=113029 requestId=r8 event=ROOM_CREATED code=- tick=0
+03:13:28.977 [virtual-150] INFO com.twinfront.server.RoomService -- roomId=113029 requestId=r9 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:28.980 [virtual-150] INFO com.twinfront.server.RoomService -- roomId=537305 requestId=r10 event=ROOM_CREATED code=- tick=0
+03:13:28.981 [virtual-150] INFO com.twinfront.server.RoomService -- roomId=537305 requestId=r11 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:28.985 [virtual-150] INFO com.twinfront.server.RoomService -- roomId=194172 requestId=r12 event=ROOM_CREATED code=- tick=0
+03:13:28.986 [virtual-150] INFO com.twinfront.server.RoomService -- roomId=194172 requestId=r13 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:28.987 [virtual-150] INFO com.twinfront.server.RoomService -- roomId=920393 requestId=r14 event=ROOM_CREATED code=- tick=0
+03:13:28.988 [virtual-150] INFO com.twinfront.server.RoomService -- roomId=920393 requestId=r15 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:28.990 [virtual-150] INFO com.twinfront.server.RoomService -- roomId=514844 requestId=r16 event=ROOM_CREATED code=- tick=0
+03:13:28.992 [virtual-150] INFO com.twinfront.server.RoomService -- roomId=514844 requestId=r17 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:28.995 [virtual-150] INFO com.twinfront.server.RoomService -- roomId=392603 requestId=r18 event=ROOM_CREATED code=- tick=0
+03:13:28.996 [virtual-150] INFO com.twinfront.server.RoomService -- roomId=392603 requestId=r19 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:28.997 [virtual-150] INFO com.twinfront.server.RoomService -- roomId=294277 requestId=r20 event=ROOM_CREATED code=- tick=0
+03:13:28.998 [virtual-150] INFO com.twinfront.server.RoomService -- roomId=294277 requestId=r21 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:28.999 [virtual-150] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (SocketException)
+03:13:29.000 [virtual-153] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:29.001 [virtual-153] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+03:13:29.005 [virtual-153] INFO com.twinfront.server.RoomService -- roomId=575055 requestId=r2 event=ROOM_CREATED code=- tick=0
+03:13:29.007 [virtual-153] INFO com.twinfront.server.RoomService -- roomId=575055 requestId=r3 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.008 [virtual-153] INFO com.twinfront.server.RoomService -- roomId=804351 requestId=r4 event=ROOM_CREATED code=- tick=0
+03:13:29.009 [virtual-153] INFO com.twinfront.server.RoomService -- roomId=804351 requestId=r5 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.013 [virtual-153] INFO com.twinfront.server.RoomService -- roomId=315603 requestId=r6 event=ROOM_CREATED code=- tick=0
+03:13:29.015 [virtual-153] INFO com.twinfront.server.RoomService -- roomId=315603 requestId=r7 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.015 [virtual-153] INFO com.twinfront.server.RoomService -- roomId=471456 requestId=r8 event=ROOM_CREATED code=- tick=0
+03:13:29.016 [virtual-153] INFO com.twinfront.server.RoomService -- roomId=471456 requestId=r9 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.016 [virtual-153] INFO com.twinfront.server.RoomService -- roomId=504489 requestId=r10 event=ROOM_CREATED code=- tick=0
+03:13:29.016 [virtual-153] INFO com.twinfront.server.RoomService -- roomId=504489 requestId=r11 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.017 [virtual-153] INFO com.twinfront.server.RoomService -- roomId=279591 requestId=r12 event=ROOM_CREATED code=- tick=0
+03:13:29.018 [virtual-153] INFO com.twinfront.server.RoomService -- roomId=279591 requestId=r13 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.019 [virtual-153] INFO com.twinfront.server.RoomService -- roomId=228330 requestId=r14 event=ROOM_CREATED code=- tick=0
+03:13:29.019 [virtual-153] INFO com.twinfront.server.RoomService -- roomId=228330 requestId=r15 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.020 [virtual-153] INFO com.twinfront.server.RoomService -- roomId=823559 requestId=r16 event=ROOM_CREATED code=- tick=0
+03:13:29.020 [virtual-153] INFO com.twinfront.server.RoomService -- roomId=823559 requestId=r17 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.021 [virtual-153] INFO com.twinfront.server.RoomService -- roomId=984630 requestId=r18 event=ROOM_CREATED code=- tick=0
+03:13:29.021 [virtual-153] INFO com.twinfront.server.RoomService -- roomId=984630 requestId=r19 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.022 [virtual-153] INFO com.twinfront.server.RoomService -- roomId=649831 requestId=r20 event=ROOM_CREATED code=- tick=0
+03:13:29.023 [virtual-153] INFO com.twinfront.server.RoomService -- roomId=649831 requestId=r21 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.024 [virtual-153] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+03:13:29.025 [virtual-156] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:29.027 [virtual-156] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+03:13:29.028 [virtual-156] INFO com.twinfront.server.RoomService -- roomId=512748 requestId=r2 event=ROOM_CREATED code=- tick=0
+03:13:29.030 [virtual-156] INFO com.twinfront.server.RoomService -- roomId=512748 requestId=r3 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.034 [virtual-156] INFO com.twinfront.server.RoomService -- roomId=537748 requestId=r4 event=ROOM_CREATED code=- tick=0
+03:13:29.038 [virtual-156] INFO com.twinfront.server.RoomService -- roomId=537748 requestId=r5 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.044 [virtual-156] INFO com.twinfront.server.RoomService -- roomId=439726 requestId=r6 event=ROOM_CREATED code=- tick=0
+03:13:29.047 [virtual-156] INFO com.twinfront.server.RoomService -- roomId=439726 requestId=r7 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.048 [virtual-156] INFO com.twinfront.server.RoomService -- roomId=929630 requestId=r8 event=ROOM_CREATED code=- tick=0
+03:13:29.049 [virtual-156] INFO com.twinfront.server.RoomService -- roomId=929630 requestId=r9 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.051 [virtual-156] INFO com.twinfront.server.RoomService -- roomId=589548 requestId=r10 event=ROOM_CREATED code=- tick=0
+03:13:29.052 [virtual-156] INFO com.twinfront.server.RoomService -- roomId=589548 requestId=r11 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.052 [virtual-156] INFO com.twinfront.server.RoomService -- roomId=104612 requestId=r12 event=ROOM_CREATED code=- tick=0
+03:13:29.053 [virtual-156] INFO com.twinfront.server.RoomService -- roomId=104612 requestId=r13 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.054 [virtual-156] INFO com.twinfront.server.RoomService -- roomId=313415 requestId=r14 event=ROOM_CREATED code=- tick=0
+03:13:29.055 [virtual-156] INFO com.twinfront.server.RoomService -- roomId=313415 requestId=r15 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.056 [virtual-156] INFO com.twinfront.server.RoomService -- roomId=901177 requestId=r16 event=ROOM_CREATED code=- tick=0
+03:13:29.058 [virtual-156] INFO com.twinfront.server.RoomService -- roomId=901177 requestId=r17 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.058 [virtual-156] INFO com.twinfront.server.RoomService -- roomId=598547 requestId=r18 event=ROOM_CREATED code=- tick=0
+03:13:29.059 [virtual-156] INFO com.twinfront.server.RoomService -- roomId=598547 requestId=r19 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.060 [virtual-156] INFO com.twinfront.server.RoomService -- roomId=776100 requestId=r20 event=ROOM_CREATED code=- tick=0
+03:13:29.060 [virtual-156] INFO com.twinfront.server.RoomService -- roomId=776100 requestId=r21 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.062 [virtual-156] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+03:13:29.063 [virtual-159] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:29.063 [virtual-159] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+03:13:29.064 [virtual-159] INFO com.twinfront.server.RoomService -- roomId=979516 requestId=r2 event=ROOM_CREATED code=- tick=0
+03:13:29.065 [virtual-159] INFO com.twinfront.server.RoomService -- roomId=979516 requestId=r3 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.066 [virtual-159] INFO com.twinfront.server.RoomService -- roomId=287599 requestId=r4 event=ROOM_CREATED code=- tick=0
+03:13:29.067 [virtual-159] INFO com.twinfront.server.RoomService -- roomId=287599 requestId=r5 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.068 [virtual-159] INFO com.twinfront.server.RoomService -- roomId=432001 requestId=r6 event=ROOM_CREATED code=- tick=0
+03:13:29.068 [virtual-159] INFO com.twinfront.server.RoomService -- roomId=432001 requestId=r7 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.070 [virtual-159] INFO com.twinfront.server.RoomService -- roomId=868868 requestId=r8 event=ROOM_CREATED code=- tick=0
+03:13:29.070 [virtual-159] INFO com.twinfront.server.RoomService -- roomId=868868 requestId=r9 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.071 [virtual-159] INFO com.twinfront.server.RoomService -- roomId=941915 requestId=r10 event=ROOM_CREATED code=- tick=0
+03:13:29.072 [virtual-159] INFO com.twinfront.server.RoomService -- roomId=941915 requestId=r11 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.073 [virtual-159] INFO com.twinfront.server.RoomService -- roomId=129303 requestId=r12 event=ROOM_CREATED code=- tick=0
+03:13:29.074 [virtual-159] INFO com.twinfront.server.RoomService -- roomId=129303 requestId=r13 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.076 [virtual-159] INFO com.twinfront.server.RoomService -- roomId=707525 requestId=r14 event=ROOM_CREATED code=- tick=0
+03:13:29.077 [virtual-159] INFO com.twinfront.server.RoomService -- roomId=707525 requestId=r15 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.078 [virtual-159] INFO com.twinfront.server.RoomService -- roomId=895201 requestId=r16 event=ROOM_CREATED code=- tick=0
+03:13:29.079 [virtual-159] INFO com.twinfront.server.RoomService -- roomId=895201 requestId=r17 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.080 [virtual-159] INFO com.twinfront.server.RoomService -- roomId=874133 requestId=r18 event=ROOM_CREATED code=- tick=0
+03:13:29.080 [virtual-159] INFO com.twinfront.server.RoomService -- roomId=874133 requestId=r19 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.081 [virtual-159] INFO com.twinfront.server.RoomService -- roomId=315500 requestId=r20 event=ROOM_CREATED code=- tick=0
+03:13:29.081 [virtual-159] INFO com.twinfront.server.RoomService -- roomId=315500 requestId=r21 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.083 [virtual-159] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+03:13:29.084 [virtual-162] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:29.084 [virtual-162] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+03:13:29.085 [virtual-162] INFO com.twinfront.server.RoomService -- roomId=752283 requestId=r2 event=ROOM_CREATED code=- tick=0
+03:13:29.085 [virtual-162] INFO com.twinfront.server.RoomService -- roomId=752283 requestId=r3 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.086 [virtual-162] INFO com.twinfront.server.RoomService -- roomId=854781 requestId=r4 event=ROOM_CREATED code=- tick=0
+03:13:29.087 [virtual-162] INFO com.twinfront.server.RoomService -- roomId=854781 requestId=r5 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.087 [virtual-162] INFO com.twinfront.server.RoomService -- roomId=795394 requestId=r6 event=ROOM_CREATED code=- tick=0
+03:13:29.088 [virtual-162] INFO com.twinfront.server.RoomService -- roomId=795394 requestId=r7 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.088 [virtual-162] INFO com.twinfront.server.RoomService -- roomId=897653 requestId=r8 event=ROOM_CREATED code=- tick=0
+03:13:29.089 [virtual-162] INFO com.twinfront.server.RoomService -- roomId=897653 requestId=r9 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.090 [virtual-162] INFO com.twinfront.server.RoomService -- roomId=797664 requestId=r10 event=ROOM_CREATED code=- tick=0
+03:13:29.091 [virtual-162] INFO com.twinfront.server.RoomService -- roomId=797664 requestId=r11 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.094 [virtual-162] INFO com.twinfront.server.RoomService -- roomId=520115 requestId=r12 event=ROOM_CREATED code=- tick=0
+03:13:29.094 [virtual-162] INFO com.twinfront.server.RoomService -- roomId=520115 requestId=r13 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.098 [virtual-162] INFO com.twinfront.server.RoomService -- roomId=534161 requestId=r14 event=ROOM_CREATED code=- tick=0
+03:13:29.099 [virtual-162] INFO com.twinfront.server.RoomService -- roomId=534161 requestId=r15 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.101 [virtual-162] INFO com.twinfront.server.RoomService -- roomId=734696 requestId=r16 event=ROOM_CREATED code=- tick=0
+03:13:29.102 [virtual-162] INFO com.twinfront.server.RoomService -- roomId=734696 requestId=r17 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.103 [virtual-162] INFO com.twinfront.server.RoomService -- roomId=252938 requestId=r18 event=ROOM_CREATED code=- tick=0
+03:13:29.109 [virtual-162] INFO com.twinfront.server.RoomService -- roomId=252938 requestId=r19 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.110 [virtual-162] INFO com.twinfront.server.RoomService -- roomId=361484 requestId=r20 event=ROOM_CREATED code=- tick=0
+03:13:29.114 [virtual-162] INFO com.twinfront.server.RoomService -- roomId=361484 requestId=r21 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.118 [virtual-162] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+03:13:29.119 [virtual-165] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:29.120 [virtual-165] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+03:13:29.122 [virtual-165] INFO com.twinfront.server.RoomService -- roomId=175364 requestId=r2 event=ROOM_CREATED code=- tick=0
+03:13:29.122 [virtual-165] INFO com.twinfront.server.RoomService -- roomId=175364 requestId=r3 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.132 [virtual-165] INFO com.twinfront.server.RoomService -- roomId=885535 requestId=r4 event=ROOM_CREATED code=- tick=0
+03:13:29.134 [virtual-165] INFO com.twinfront.server.RoomService -- roomId=885535 requestId=r5 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.135 [virtual-165] INFO com.twinfront.server.RoomService -- roomId=211522 requestId=r6 event=ROOM_CREATED code=- tick=0
+03:13:29.137 [virtual-165] INFO com.twinfront.server.RoomService -- roomId=211522 requestId=r7 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.139 [virtual-165] INFO com.twinfront.server.RoomService -- roomId=622468 requestId=r8 event=ROOM_CREATED code=- tick=0
+03:13:29.143 [virtual-165] INFO com.twinfront.server.RoomService -- roomId=622468 requestId=r9 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.143 [virtual-165] INFO com.twinfront.server.RoomService -- roomId=730961 requestId=r10 event=ROOM_CREATED code=- tick=0
+03:13:29.144 [virtual-165] INFO com.twinfront.server.RoomService -- roomId=730961 requestId=r11 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.146 [virtual-165] INFO com.twinfront.server.RoomService -- roomId=811944 requestId=r12 event=ROOM_CREATED code=- tick=0
+03:13:29.147 [virtual-165] INFO com.twinfront.server.RoomService -- roomId=811944 requestId=r13 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.149 [virtual-165] INFO com.twinfront.server.RoomService -- roomId=332238 requestId=r14 event=ROOM_CREATED code=- tick=0
+03:13:29.152 [virtual-165] INFO com.twinfront.server.RoomService -- roomId=332238 requestId=r15 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.153 [virtual-165] INFO com.twinfront.server.RoomService -- roomId=516679 requestId=r16 event=ROOM_CREATED code=- tick=0
+03:13:29.160 [virtual-165] INFO com.twinfront.server.RoomService -- roomId=516679 requestId=r17 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.164 [virtual-165] INFO com.twinfront.server.RoomService -- roomId=943237 requestId=r18 event=ROOM_CREATED code=- tick=0
+03:13:29.165 [virtual-165] INFO com.twinfront.server.RoomService -- roomId=943237 requestId=r19 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.166 [virtual-165] INFO com.twinfront.server.RoomService -- roomId=651956 requestId=r20 event=ROOM_CREATED code=- tick=0
+03:13:29.169 [virtual-165] INFO com.twinfront.server.RoomService -- roomId=651956 requestId=r21 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.170 [virtual-165] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+03:13:29.171 [virtual-168] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:29.171 [virtual-168] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+03:13:29.172 [virtual-168] INFO com.twinfront.server.RoomService -- roomId=977960 requestId=r2 event=ROOM_CREATED code=- tick=0
+03:13:29.173 [virtual-168] INFO com.twinfront.server.RoomService -- roomId=977960 requestId=r3 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.174 [virtual-168] INFO com.twinfront.server.RoomService -- roomId=878480 requestId=r4 event=ROOM_CREATED code=- tick=0
+03:13:29.175 [virtual-168] INFO com.twinfront.server.RoomService -- roomId=878480 requestId=r5 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.176 [virtual-168] INFO com.twinfront.server.RoomService -- roomId=144098 requestId=r6 event=ROOM_CREATED code=- tick=0
+03:13:29.177 [virtual-168] INFO com.twinfront.server.RoomService -- roomId=144098 requestId=r7 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.186 [virtual-168] INFO com.twinfront.server.RoomService -- roomId=147526 requestId=r8 event=ROOM_CREATED code=- tick=0
+03:13:29.187 [virtual-168] INFO com.twinfront.server.RoomService -- roomId=147526 requestId=r9 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.188 [virtual-168] INFO com.twinfront.server.RoomService -- roomId=172926 requestId=r10 event=ROOM_CREATED code=- tick=0
+03:13:29.191 [virtual-168] INFO com.twinfront.server.RoomService -- roomId=172926 requestId=r11 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.193 [virtual-168] INFO com.twinfront.server.RoomService -- roomId=661422 requestId=r12 event=ROOM_CREATED code=- tick=0
+03:13:29.195 [virtual-168] INFO com.twinfront.server.RoomService -- roomId=661422 requestId=r13 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.201 [virtual-168] INFO com.twinfront.server.RoomService -- roomId=569702 requestId=r14 event=ROOM_CREATED code=- tick=0
+03:13:29.203 [virtual-168] INFO com.twinfront.server.RoomService -- roomId=569702 requestId=r15 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.204 [virtual-168] INFO com.twinfront.server.RoomService -- roomId=709018 requestId=r16 event=ROOM_CREATED code=- tick=0
+03:13:29.204 [virtual-168] INFO com.twinfront.server.RoomService -- roomId=709018 requestId=r17 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.205 [virtual-168] INFO com.twinfront.server.RoomService -- roomId=986276 requestId=r18 event=ROOM_CREATED code=- tick=0
+03:13:29.205 [virtual-168] INFO com.twinfront.server.RoomService -- roomId=986276 requestId=r19 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.206 [virtual-168] INFO com.twinfront.server.RoomService -- roomId=887349 requestId=r20 event=ROOM_CREATED code=- tick=0
+03:13:29.207 [virtual-168] INFO com.twinfront.server.RoomService -- roomId=887349 requestId=r21 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.210 [virtual-171] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:29.211 [virtual-171] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+03:13:29.211 [virtual-168] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+03:13:29.212 [virtual-171] INFO com.twinfront.server.RoomService -- roomId=783087 requestId=r2 event=ROOM_CREATED code=- tick=0
+03:13:29.213 [virtual-171] INFO com.twinfront.server.RoomService -- roomId=783087 requestId=r3 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.216 [virtual-171] INFO com.twinfront.server.RoomService -- roomId=165204 requestId=r4 event=ROOM_CREATED code=- tick=0
+03:13:29.217 [virtual-171] INFO com.twinfront.server.RoomService -- roomId=165204 requestId=r5 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.218 [virtual-171] INFO com.twinfront.server.RoomService -- roomId=723697 requestId=r6 event=ROOM_CREATED code=- tick=0
+03:13:29.219 [virtual-171] INFO com.twinfront.server.RoomService -- roomId=723697 requestId=r7 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.220 [virtual-171] INFO com.twinfront.server.RoomService -- roomId=992748 requestId=r8 event=ROOM_CREATED code=- tick=0
+03:13:29.223 [virtual-171] INFO com.twinfront.server.RoomService -- roomId=992748 requestId=r9 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.227 [virtual-171] INFO com.twinfront.server.RoomService -- roomId=903930 requestId=r10 event=ROOM_CREATED code=- tick=0
+03:13:29.231 [virtual-171] INFO com.twinfront.server.RoomService -- roomId=903930 requestId=r11 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.235 [virtual-171] INFO com.twinfront.server.RoomService -- roomId=477965 requestId=r12 event=ROOM_CREATED code=- tick=0
+03:13:29.241 [virtual-171] INFO com.twinfront.server.RoomService -- roomId=477965 requestId=r13 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.245 [virtual-171] INFO com.twinfront.server.RoomService -- roomId=915044 requestId=r14 event=ROOM_CREATED code=- tick=0
+03:13:29.247 [virtual-171] INFO com.twinfront.server.RoomService -- roomId=915044 requestId=r15 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.248 [virtual-171] INFO com.twinfront.server.RoomService -- roomId=532936 requestId=r16 event=ROOM_CREATED code=- tick=0
+03:13:29.250 [virtual-171] INFO com.twinfront.server.RoomService -- roomId=532936 requestId=r17 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.255 [virtual-171] INFO com.twinfront.server.RoomService -- roomId=120518 requestId=r18 event=ROOM_CREATED code=- tick=0
+03:13:29.266 [virtual-171] INFO com.twinfront.server.RoomService -- roomId=120518 requestId=r19 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.274 [virtual-171] INFO com.twinfront.server.RoomService -- roomId=326314 requestId=r20 event=ROOM_CREATED code=- tick=0
+03:13:29.277 [virtual-171] INFO com.twinfront.server.RoomService -- roomId=326314 requestId=r21 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.279 [virtual-171] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+03:13:29.284 [virtual-174] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:29.285 [virtual-174] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+03:13:29.286 [virtual-174] INFO com.twinfront.server.RoomService -- roomId=704581 requestId=r2 event=ROOM_CREATED code=- tick=0
+03:13:29.287 [virtual-174] INFO com.twinfront.server.RoomService -- roomId=704581 requestId=r3 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.287 [virtual-174] INFO com.twinfront.server.RoomService -- roomId=704342 requestId=r4 event=ROOM_CREATED code=- tick=0
+03:13:29.288 [virtual-174] INFO com.twinfront.server.RoomService -- roomId=704342 requestId=r5 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.288 [virtual-174] INFO com.twinfront.server.RoomService -- roomId=424360 requestId=r6 event=ROOM_CREATED code=- tick=0
+03:13:29.288 [virtual-174] INFO com.twinfront.server.RoomService -- roomId=424360 requestId=r7 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.289 [virtual-174] INFO com.twinfront.server.RoomService -- roomId=682735 requestId=r8 event=ROOM_CREATED code=- tick=0
+03:13:29.289 [virtual-174] INFO com.twinfront.server.RoomService -- roomId=682735 requestId=r9 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.290 [virtual-174] INFO com.twinfront.server.RoomService -- roomId=884449 requestId=r10 event=ROOM_CREATED code=- tick=0
+03:13:29.292 [virtual-174] INFO com.twinfront.server.RoomService -- roomId=884449 requestId=r11 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.297 [virtual-174] INFO com.twinfront.server.RoomService -- roomId=738287 requestId=r12 event=ROOM_CREATED code=- tick=0
+03:13:29.297 [virtual-174] INFO com.twinfront.server.RoomService -- roomId=738287 requestId=r13 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.298 [virtual-174] INFO com.twinfront.server.RoomService -- roomId=390841 requestId=r14 event=ROOM_CREATED code=- tick=0
+03:13:29.299 [virtual-174] INFO com.twinfront.server.RoomService -- roomId=390841 requestId=r15 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.300 [virtual-174] INFO com.twinfront.server.RoomService -- roomId=147662 requestId=r16 event=ROOM_CREATED code=- tick=0
+03:13:29.301 [virtual-174] INFO com.twinfront.server.RoomService -- roomId=147662 requestId=r17 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.301 [virtual-174] INFO com.twinfront.server.RoomService -- roomId=490764 requestId=r18 event=ROOM_CREATED code=- tick=0
+03:13:29.302 [virtual-174] INFO com.twinfront.server.RoomService -- roomId=490764 requestId=r19 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.302 [virtual-174] INFO com.twinfront.server.RoomService -- roomId=916223 requestId=r20 event=ROOM_CREATED code=- tick=0
+03:13:29.303 [virtual-174] INFO com.twinfront.server.RoomService -- roomId=916223 requestId=r21 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.304 [virtual-174] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+03:13:29.304 [virtual-177] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:29.305 [virtual-177] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+03:13:29.306 [virtual-180] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:29.306 [virtual-180] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+03:13:29.308 [virtual-177] INFO com.twinfront.server.RoomService -- roomId=650978 requestId=r2 event=ROOM_CREATED code=- tick=0
+03:13:29.309 [virtual-180] INFO com.twinfront.server.RoomService -- roomId=712713 requestId=r2 event=ROOM_CREATED code=- tick=0
+03:13:29.310 [virtual-177] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+03:13:29.310 [virtual-180] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.Student3NetworkTest]/[method:roomIdNonReuse()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.Student3NetworkTest]/[method:frameCodec()]
+03:13:29.333 [virtual-186] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:29.334 [virtual-186] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (IOException)
+03:13:29.335 [virtual-189] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:29.335 [virtual-189] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (IOException)
+03:13:29.336 [virtual-192] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:29.336 [virtual-192] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (IOException)
+03:13:29.337 [virtual-195] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:29.338 [virtual-195] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (IOException)
+03:13:29.339 [virtual-198] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:29.339 [virtual-198] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (JsonParseException)
+03:13:29.340 [virtual-201] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:29.340 [virtual-201] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (MismatchedInputException)
+03:13:29.341 [virtual-204] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:29.342 [virtual-204] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+03:13:29.343 [virtual-204] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.Student3NetworkTest]/[method:invalidFramesDisconnect()]
+03:13:29.356 [virtual-208] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:29.357 [virtual-208] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+03:13:29.357 [virtual-211] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:29.357 [virtual-211] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+03:13:29.358 [virtual-208] INFO com.twinfront.server.RoomService -- roomId=449634 requestId=r2 event=ROOM_CREATED code=- tick=0
+03:13:29.359 [virtual-211] INFO com.twinfront.server.RoomService -- roomId=449634 requestId=r2 event=JOIN_RESULT code=OK tick=0
+03:13:29.360 [virtual-208] INFO com.twinfront.server.RoomService -- roomId=449634 requestId=r3 event=ERROR code=INVALID_STATE tick=0
+03:13:29.362 [virtual-208] INFO com.twinfront.server.RoomService -- roomId=449634 requestId=r4 event=ERROR code=INVALID_FACTION tick=0
+03:13:29.363 [virtual-208] INFO com.twinfront.server.RoomService -- roomId=449634 requestId=r5 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.363 [virtual-211] INFO com.twinfront.server.RoomService -- roomId=449634 requestId=r3 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.365 [virtual-208] INFO com.twinfront.server.RoomService -- roomId=449634 requestId=r6 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.366 [virtual-211] INFO com.twinfront.server.RoomService -- roomId=449634 requestId=r4 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.367 [virtual-211] INFO com.twinfront.server.RoomService -- roomId=449634 requestId=r5 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.368 [virtual-208] INFO com.twinfront.server.RoomService -- roomId=449634 requestId=r7 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.368 [virtual-211] INFO com.twinfront.server.RoomService -- roomId=449634 requestId=r6 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.369 [virtual-211] INFO com.twinfront.server.RoomService -- roomId=449634 requestId=r7 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:29.370 [virtual-208] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+03:13:29.371 [virtual-211] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.Student3NetworkTest]/[method:sameFactionReadyAndReset()]
+03:13:29.381 [virtual-215] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:29.382 [virtual-215] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+03:13:29.382 [virtual-215] INFO com.twinfront.server.RoomService -- roomId=615602 requestId=r2 event=ROOM_CREATED code=- tick=0
+03:13:29.383 [virtual-215] INFO com.twinfront.server.RoomService -- roomId=615602 requestId=r3 event=ERROR code=BAD_REQUEST tick=0
+03:13:29.383 [virtual-215] INFO com.twinfront.server.RoomService -- roomId=615602 requestId=r4 event=ERROR code=BAD_REQUEST tick=0
+03:13:29.384 [virtual-215] INFO com.twinfront.server.RoomService -- roomId=615602 requestId=r5 event=ERROR code=BAD_REQUEST tick=0
+03:13:29.384 [virtual-215] INFO com.twinfront.server.RoomService -- roomId=615602 requestId=r6 event=ERROR code=BAD_REQUEST tick=0
+03:13:29.384 [virtual-215] INFO com.twinfront.server.RoomService -- roomId=615602 requestId=r7 event=ERROR code=BAD_REQUEST tick=0
+03:13:29.385 [virtual-215] INFO com.twinfront.server.RoomService -- roomId=615602 requestId=r8 event=ERROR code=BAD_REQUEST tick=0
+03:13:29.385 [virtual-215] INFO com.twinfront.server.RoomService -- roomId=615602 requestId=r9 event=ERROR code=BAD_REQUEST tick=0
+03:13:29.386 [virtual-215] INFO com.twinfront.server.RoomService -- roomId=615602 requestId=r10 event=ERROR code=BAD_REQUEST tick=0
+03:13:29.386 [virtual-215] INFO com.twinfront.server.RoomService -- roomId=615602 requestId=r11 event=ERROR code=BAD_REQUEST tick=0
+03:13:29.387 [virtual-215] INFO com.twinfront.server.RoomService -- roomId=615602 requestId=r12 event=ERROR code=BAD_REQUEST tick=0
+03:13:29.387 [virtual-215] INFO com.twinfront.server.RoomService -- roomId=615602 requestId=r13 event=ERROR code=BAD_REQUEST tick=0
+03:13:29.388 [virtual-215] INFO com.twinfront.server.RoomService -- roomId=615602 requestId=r14 event=ERROR code=BAD_REQUEST tick=0
+03:13:29.388 [virtual-215] INFO com.twinfront.server.RoomService -- roomId=615602 requestId=r15 event=ERROR code=BAD_REQUEST tick=0
+03:13:29.388 [virtual-215] INFO com.twinfront.server.RoomService -- roomId=615602 requestId=r16 event=ERROR code=BAD_REQUEST tick=0
+03:13:29.389 [virtual-215] INFO com.twinfront.server.RoomService -- roomId=615602 requestId=r17 event=ERROR code=BAD_REQUEST tick=0
+03:13:29.389 [virtual-215] INFO com.twinfront.server.RoomService -- roomId=615602 requestId=r18 event=ERROR code=BAD_REQUEST tick=0
+03:13:29.390 [virtual-215] INFO com.twinfront.server.RoomService -- roomId=615602 requestId=r19 event=ERROR code=BAD_REQUEST tick=0
+03:13:29.391 [virtual-215] INFO com.twinfront.server.RoomService -- roomId=615602 requestId=r20 event=ERROR code=BAD_REQUEST tick=0
+03:13:29.391 [virtual-215] INFO com.twinfront.server.RoomService -- roomId=615602 requestId=r21 event=ERROR code=BAD_REQUEST tick=0
+03:13:29.392 [virtual-215] INFO com.twinfront.server.RoomService -- roomId=615602 requestId=r22 event=ERROR code=BAD_REQUEST tick=0
+03:13:29.392 [virtual-215] INFO com.twinfront.server.RoomService -- roomId=615602 requestId=r23 event=ERROR code=BAD_REQUEST tick=0
+03:13:29.392 [virtual-215] INFO com.twinfront.server.RoomService -- roomId=615602 requestId=r24 event=ERROR code=BAD_REQUEST tick=0
+03:13:29.393 [virtual-215] INFO com.twinfront.server.RoomService -- roomId=615602 requestId=r25 event=ERROR code=BAD_REQUEST tick=0
+03:13:29.393 [virtual-215] INFO com.twinfront.server.RoomService -- roomId=615602 requestId=r26 event=ERROR code=BAD_REQUEST tick=0
+03:13:29.394 [virtual-215] INFO com.twinfront.server.RoomService -- roomId=615602 requestId=r27 event=ERROR code=BAD_REQUEST tick=0
+03:13:29.394 [virtual-215] INFO com.twinfront.server.RoomService -- roomId=615602 requestId=r28 event=ERROR code=BAD_REQUEST tick=0
+03:13:29.394 [virtual-215] INFO com.twinfront.server.RoomService -- roomId=615602 requestId=r29 event=ERROR code=BAD_REQUEST tick=0
+03:13:29.395 [virtual-215] INFO com.twinfront.server.RoomService -- roomId=615602 requestId=r30 event=ERROR code=BAD_REQUEST tick=0
+03:13:29.395 [virtual-215] INFO com.twinfront.server.RoomService -- roomId=615602 requestId=r31 event=ERROR code=RATE_LIMIT tick=0
+03:13:29.395 [virtual-215] INFO com.twinfront.server.RoomService -- roomId=615602 requestId=r32 event=ERROR code=RATE_LIMIT tick=0
+03:13:29.396 [virtual-215] INFO com.twinfront.server.RoomService -- roomId=615602 requestId=r33 event=ERROR code=RATE_LIMIT tick=0
+03:13:29.397 [virtual-215] INFO com.twinfront.server.RoomService -- roomId=615602 requestId=r34 event=ERROR code=RATE_LIMIT tick=0
+03:13:29.397 [virtual-215] INFO com.twinfront.server.RoomService -- roomId=615602 requestId=r35 event=ERROR code=RATE_LIMIT tick=0
+03:13:30.449 [virtual-215] INFO com.twinfront.server.RoomService -- roomId=615602 requestId=r37 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:30.450 [virtual-215] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.Student3NetworkTest]/[method:requestRateAndValidation()]
+03:13:30.461 [virtual-219] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:30.502 [virtual-219] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+03:13:30.504 [virtual-219] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.Student3NetworkTest]/[method:fragmentedAndCoalesced()]
+03:13:30.516 [virtual-223] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:30.517 [virtual-223] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+03:13:30.518 [virtual-226] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:30.519 [virtual-226] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+03:13:30.522 [virtual-229] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:30.522 [virtual-229] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+03:13:30.523 [virtual-223] INFO com.twinfront.server.RoomService -- roomId=795569 requestId=r2 event=ROOM_CREATED code=- tick=0
+03:13:30.523 [virtual-226] INFO com.twinfront.server.RoomService -- roomId=- requestId=r2 event=ERROR code=BAD_REQUEST tick=0
+03:13:30.524 [virtual-226] INFO com.twinfront.server.RoomService -- roomId=- requestId=r3 event=ERROR code=BAD_REQUEST tick=0
+03:13:30.525 [virtual-226] INFO com.twinfront.server.RoomService -- roomId=- requestId=r4 event=ERROR code=BAD_REQUEST tick=0
+03:13:30.525 [virtual-226] INFO com.twinfront.server.RoomService -- roomId=- requestId=r5 event=ERROR code=BAD_REQUEST tick=0
+03:13:30.526 [virtual-226] INFO com.twinfront.server.RoomService -- roomId=999999 requestId=r6 event=JOIN_RESULT code=ROOM_NOT_FOUND tick=0
+03:13:30.526 [virtual-226] INFO com.twinfront.server.RoomService -- roomId=795569 requestId=r7 event=JOIN_RESULT code=OK tick=0
+03:13:30.527 [virtual-229] INFO com.twinfront.server.RoomService -- roomId=795569 requestId=r2 event=JOIN_RESULT code=ROOM_FULL tick=0
+03:13:30.529 [virtual-223] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.Student3NetworkTest]/[method:roomCodeAndCapacity()]
+03:13:30.530 [virtual-226] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+03:13:30.530 [virtual-229] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+03:13:30.545 [virtual-233] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:30.547 [virtual-233] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+03:13:30.549 [virtual-236] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:30.549 [virtual-236] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+03:13:30.551 [virtual-239] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:30.551 [virtual-239] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+03:13:30.553 [virtual-242] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:30.554 [virtual-242] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+03:13:30.554 [virtual-233] INFO com.twinfront.server.RoomService -- roomId=884429 requestId=r2 event=ROOM_CREATED code=- tick=0
+03:13:30.555 [virtual-236] INFO com.twinfront.server.RoomService -- roomId=884429 requestId=r2 event=JOIN_RESULT code=OK tick=0
+03:13:30.555 [virtual-239] INFO com.twinfront.server.RoomService -- roomId=907027 requestId=r2 event=ROOM_CREATED code=- tick=0
+03:13:30.556 [virtual-242] INFO com.twinfront.server.RoomService -- roomId=907027 requestId=r2 event=JOIN_RESULT code=OK tick=0
+03:13:30.556 [virtual-233] INFO com.twinfront.server.RoomService -- roomId=907027 requestId=r3 event=ERROR code=INVALID_STATE tick=0
+03:13:30.557 [virtual-236] INFO com.twinfront.server.RoomService -- roomId=884429 requestId=r3 event=ERROR code=NOT_HOST tick=0
+03:13:30.557 [virtual-233] INFO com.twinfront.server.RoomService -- roomId=884429 requestId=r4 event=ERROR code=INVALID_STATE tick=0
+03:13:30.558 [virtual-233] INFO com.twinfront.server.RoomService -- roomId=884429 requestId=r5 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:30.740 [virtual-242] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.Student3NetworkTest]/[method:roomIsolationAndOwnership()]
+03:13:30.741 [virtual-239] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (SocketException)
+03:13:30.741 [virtual-236] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+03:13:30.740 [virtual-233] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+03:13:30.752 [virtual-246] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:30.752 [virtual-246] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+03:13:30.756 [virtual-249] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:30.757 [virtual-249] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+03:13:30.759 [virtual-252] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:30.759 [virtual-252] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+03:13:30.759 [virtual-246] INFO com.twinfront.server.RoomService -- roomId=327048 requestId=r2 event=ROOM_CREATED code=- tick=0
+03:13:30.762 [virtual-249] INFO com.twinfront.server.RoomService -- roomId=327048 requestId=r2 event=JOIN_RESULT code=OK tick=0
+03:13:30.763 [virtual-246] INFO com.twinfront.server.RoomService -- roomId=327048 requestId=r3 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:30.764 [virtual-249] INFO com.twinfront.server.RoomService -- roomId=327048 requestId=r3 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:30.766 [virtual-246] INFO com.twinfront.server.RoomService -- roomId=327048 requestId=r4 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:30.767 [virtual-249] INFO com.twinfront.server.RoomService -- roomId=327048 requestId=r4 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:30.769 [virtual-249] INFO com.twinfront.server.RoomService -- roomId=327048 requestId=r5 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:30.771 [virtual-252] INFO com.twinfront.server.RoomService -- roomId=327048 requestId=r2 event=JOIN_RESULT code=OK tick=0
+03:13:30.772 [virtual-246] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+03:13:30.772 [virtual-252] INFO com.twinfront.server.RoomService -- roomId=327048 requestId=r3 event=JOIN_RESULT code=ROOM_NOT_FOUND tick=0
+03:13:30.775 [virtual-255] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:30.775 [virtual-255] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+03:13:30.777 [virtual-258] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:30.781 [virtual-258] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+03:13:30.782 [virtual-255] INFO com.twinfront.server.RoomService -- roomId=787078 requestId=r2 event=ROOM_CREATED code=- tick=0
+03:13:30.783 [virtual-258] INFO com.twinfront.server.RoomService -- roomId=787078 requestId=r2 event=JOIN_RESULT code=OK tick=0
+03:13:30.785 [virtual-258] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+03:13:30.785 [virtual-249] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+03:13:30.785 [virtual-252] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+03:13:30.785 [virtual-255] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.Student3NetworkTest]/[method:leaveAndDisconnect()]
+03:13:30.798 [virtual-262] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:30.799 [virtual-262] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=ERROR code=INVALID_STATE tick=0
+03:13:30.799 [virtual-262] INFO com.twinfront.server.RoomService -- roomId=- requestId=r2 event=ERROR code=VERSION_MISMATCH tick=0
+03:13:30.800 [virtual-262] INFO com.twinfront.server.RoomService -- roomId=- requestId=r3 event=ERROR code=VERSION_MISMATCH tick=0
+03:13:30.800 [virtual-262] INFO com.twinfront.server.RoomService -- roomId=- requestId=r4 event=ERROR code=BAD_REQUEST tick=0
+03:13:30.801 [virtual-262] INFO com.twinfront.server.RoomService -- roomId=- requestId=r5 event=ERROR code=BAD_REQUEST tick=0
+03:13:30.801 [virtual-262] INFO com.twinfront.server.RoomService -- roomId=- requestId=r6 event=WELCOME code=- tick=0
+03:13:30.802 [virtual-265] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:30.803 [virtual-265] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=ERROR code=INVALID_STATE tick=0
+03:13:30.803 [virtual-262] INFO com.twinfront.server.RoomService -- roomId=- requestId=r7 event=ERROR code=BAD_REQUEST tick=0
+03:13:30.803 [virtual-262] INFO com.twinfront.server.RoomService -- roomId=- requestId=r8 event=ERROR code=BAD_REQUEST tick=0
+03:13:30.804 [virtual-262] INFO com.twinfront.server.RoomService -- roomId=- requestId=r9 event=ERROR code=BAD_REQUEST tick=0
+03:13:30.804 [virtual-262] INFO com.twinfront.server.RoomService -- roomId=- requestId=- event=ERROR code=BAD_REQUEST tick=0
+03:13:30.805 [virtual-262] INFO com.twinfront.server.RoomService -- roomId=387146 requestId=r11 event=ROOM_CREATED code=- tick=0
+03:13:30.805 [virtual-262] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+03:13:30.805 [virtual-265] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.Student3NetworkTest]/[method:handshakeAndEnvelope()]
+03:13:30.816 [virtual-269] INFO com.twinfront.server.ServerMain -- Connected TCP session
+03:13:30.816 [virtual-269] INFO com.twinfront.server.RoomService -- roomId=- requestId=r1 event=WELCOME code=- tick=0
+03:13:30.817 [virtual-269] INFO com.twinfront.server.RoomService -- roomId=912259 requestId=r2 event=ROOM_CREATED code=- tick=0
+03:13:30.818 [virtual-269] INFO com.twinfront.server.RoomService -- roomId=912259 requestId=r2 event=ROOM_CREATED code=- tick=0
+03:13:30.969 [virtual-269] INFO com.twinfront.server.RoomService -- roomId=912259 requestId=r2 event=ERROR code=BAD_REQUEST tick=0
+03:13:30.970 [virtual-269] INFO com.twinfront.server.RoomService -- roomId=912259 requestId=r3 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:30.971 [virtual-269] INFO com.twinfront.server.RoomService -- roomId=912259 requestId=r3 event=ROOM_ACTION_RESULT code=OK tick=0
+03:13:30.971 [virtual-269] INFO com.twinfront.server.RoomService -- roomId=912259 requestId=r4 event=JOIN_RESULT code=ROOM_NOT_FOUND tick=0
+03:13:30.972 [virtual-269] INFO com.twinfront.server.ServerMain -- Disconnected TCP session (EOFException)
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.Student3NetworkTest]/[method:deduplicateRequests()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.Student3ProtocolCompatibilityTest]/[method:entityIds()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.Student3ProtocolCompatibilityTest]/[method:commandMappings()]
+Actual PLAYER_PAYLOAD {"playerId":"00000000-0000-4000-8000-000000000001","slot":1,"factionId":"OTTOMAN","resources":{"wood":300,"stone":200,"food":300,"gold":200,"iron":200},"activePopulation":3,"reservedPopulation":0,"activeCommanders":1,"reservedCommanders":0}
+Actual UNIT_PAYLOAD {"unitId":"123","ownerPlayerId":"00000000-0000-4000-8000-000000000001","factionId":"OTTOMAN","type":"worker","position":{"x":19,"y":16},"hp":60,"maxHp":60,"attack":0,"range":0,"moveSpeed":2,"attackCooldownTicks":0,"cooldownRemainingTicks":0,"state":"IDLE","facing":"SOUTH","targetId":null,"destination":null}
+Actual BUILDING_PAYLOAD {"buildingId":"121","ownerPlayerId":"00000000-0000-4000-8000-000000000001","factionId":"OTTOMAN","type":"keep","footprintTopLeft":{"x":16,"y":16},"footprintW":3,"footprintH":3,"hp":2000,"maxHp":2000,"buildTicks":0,"requiredBuildTicks":0,"complete":true,"gateOpen":false,"trainingQueue":[]}
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.Student3ProtocolCompatibilityTest]/[method:snapshotProjection()]
+Actual OUTCOME_PAYLOAD {"winnerPlayerId":null,"resultReason":"DRAW_MIXED_FORFEIT","endTick":1}
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.Student3ProtocolCompatibilityTest]/[method:commandResultAndMixedForfeit()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.Student3ProtocolCompatibilityTest]/[method:digestRejection()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.Student3ProtocolCompatibilityTest]/[method:invalidCommandData()]
+Official map 2.2 160x160 balance 1.4 hash=7f5c68c9a17132b06f0a1038352c394136483d6e55fdb5ee9f4dfddbc917fc11
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.server.Student3ProtocolCompatibilityTest]/[method:officialMetadata()]
+JUnit Jupiter 5.10.2: passed=115 failed/aborted=0 skipped=0
+
+=== Client full JUnit (same code and map; before final wall crop correction) ===
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:missingOrModifiedDeclaredAssetRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:legacyAndDifferentServerVersionRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:strictModeRejectsIdenticalPixelsAndInvalidPngEvenWhenHashMatches()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:developmentRequiresExplicitOptIn()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:alteredManifestRejectedBeforeFileDecode()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:crlfNormalizationPreservesVersion()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:strictModeRejectsMissingDirectionAndUnreviewedRights()]
+Actual inventory: 128/128 P0; 344 PNG files decoded in 7.49 seconds
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:installedArtMatchesActualHashesAndReadablePng()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:omittedRowsOrDuplicateRowsCannotReduceRequiredRoster()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:strictModeAcceptsCompleteSyntheticRoster()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.network.AssetLoadingProtocolTest]/[method:wrongVersionSendsFalseAndForgedStartIsNeverDelivered()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.network.NetworkReliabilityTest]/[method:snapshotPartsAreDelegatedToAssemblerAndInvalidIdsRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.network.NetworkReliabilityTest]/[method:roomEventDedupBeforeSideEffectsAndAcrossLifecycle()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.network.NetworkReliabilityTest]/[method:retryAtFiveSecondsWithIdenticalPayloadAndId()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.network.NetworkReliabilityTest]/[method:fullQueueAndShutdownDoNotLeaveUnboundedPending()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.network.NetworkReliabilityTest]/[method:retryIsBoundedAndNeitherCreatesNewIdNorLeaksPending()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.network.NetworkRetrySocketTest]/[method:duplicateEventsAndResultsAreDeliveredOnceAndRetryUsesSameEnvelope()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.network.ReconnectProtocolTest]/[method:localBudgetUsesMonotonicTimeAndNeverExtendsBeforeRecovery()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.network.ReconnectProtocolTest]/[method:rotatesTokenWaitsForFullSnapshotAndStopsOnInvalidToken()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.network.ReconnectProtocolTest]/[method:opponentStatusOnlyUsesAuthoritativeBoolean()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.network.ReconnectProtocolTest]/[method:lobbyDisconnectDoesNotEnterReconnectWindow()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationDirectorTest]/[method:workChecksFullBuildingFootprintAndCompletion()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationDirectorTest]/[method:hpLossIsVisualOnlyAndDoesNotInventAttack()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationDirectorTest]/[method:onlyExplicitDeathEventCreatesNonSelectableGhost()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationDirectorTest]/[method:wireFieldsAreReadWithoutChangingProtocol()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationDirectorTest]/[method:walkingUsesActualInterpolatedMovementAndFacing()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationDirectorTest]/[method:attackUpdatesFacingWithinSamePulseAsTargetMoves()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationDirectorTest]/[method:diagonalGaitAdvancesByEuclideanDistance()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationDirectorTest]/[method:onlyServerConfirmedCooldownResetPlaysAttack()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationDirectorTest]/[method:stationaryAttackAimsAtNearestFootprintCellEvenBeforeCooldownReset()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationDirectorTest]/[method:workingOnlyWhenActuallyAdjacent()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationDirectorTest]/[method:eventBeforeSnapshotWaitsForRemoval()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationTimelineTest]/[method:pursuingAttackKeepsWalkingPoseAcrossSmallSnapshotGap()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationTimelineTest]/[method:consecutiveKnownTileTurnKeepsGaitFromActualTravel()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationTimelineTest]/[method:shortSnapshotGapHoldsPoseWithoutWalkingInPlace()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationTimelineTest]/[method:workerCyclesAllEightThenStopsWhenAuthoritativeStateStops()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationTimelineTest]/[method:movementUsesDistanceAndDuplicateRepaintDoesNotAdvance()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationTimelineTest]/[method:allEightFramesHaveExactTimeBoundaries()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.AnimationTimelineTest]/[method:attackClipsAreSlowerAndRespectAuthoritativeCooldown()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:allFourDiagonalsHaveEuclideanDurationAndEightWayFacing()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:distantCorrectionsNeverInventDiagonalPath()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:singleMissedSnapshotStillInterpolatesKnownAdjacentCell()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:artilleryVisualTimingMatchesOneCellPerSecond()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:reconnectResetsInsteadOfReplayingStaleEdges()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:burstPreservesTheDisplayedPositionAndFinishesBothEdges()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:catchUpPreservesEveryKnownTurnEvenWithThreeQueuedEdges()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:realTickCadenceAndJitterNeverTeleportOnKnownPath()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:workerUsesFullStepTimeInsteadOfJumpThenPause()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:readsOfficialMoveSpeeds()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:diagonalThenCardinalKeepsBothEdgesAndTurns()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:adjacentStepAfterSeveralMissedSnapshotsStillWalks()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.ContinuousMotionTest]/[method:horseHandlesEarlyStepAndTurnsWithoutCuttingCorner()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.DirectionalAssetsTest]/[method:allTenUnitsHaveFourCompleteIndependentViews()]
+New independent unit bases: 40/40; complete new atlases: 40/40
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.DirectionalAssetsTest]/[method:everyDeclaredNewDirectionHasValidIndependentPixelsAndCompleteAtlasWhenPresent()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.EightDirectionTest]/[method:changingTargetDirectionDuringPulseDoesNotRestartAttack()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.EightDirectionTest]/[method:allEightVectorsAndAll32CameraMappings()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.EightDirectionTest]/[method:diagonalRetainedWhenServerFourValuedFacingStaysCompatible()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.EightDirectionTest]/[method:observesEveryDiagonalWithoutInventingSharedEnumValues()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.EightDirectionTest]/[method:groupResponsePreservesPartialAcceptance()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.EightDirectionTest]/[method:diagonalAttackUsesNearestFootprintRatherThanWireCardinalOrBuildingCenter()]
+PASS building preview footprint, terrain, entities, cost, builder
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.InteractionRulesTest]/[method:constructionPreviewChecksBothDimensionsTerrainAndOccupancy()]
+PASS faction-specific training, Keep, reserved population and cost
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.InteractionRulesTest]/[method:trainingUsesOfficialFactionBuildingAndPopulationRules()]
+PASS snapshot HP, progress, queue and hidden entity projection
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.InteractionRulesTest]/[method:snapshotPreservesQueueAndFiltersHiddenUnits()]
+PASS 16 facing/camera combinations
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.InteractionRulesTest]/[method:spriteDirectionTracksFacingAndCamera()]
+PASS officialMetadataAndSize
+PASS terrainOverlay
+PASS previewUnitsAndCommanders
+PASS keepFootprints
+PASS initialHudValues
+PASS resourceNodes
+RESULT 6/6 PASS
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.PreviewMapTest]/[method:officialPreview()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.Stage04AssetsTest]/[method:spriteCutoutsHaveTransparencyAndVisibleContent()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.Stage04AssetsTest]/[method:terrainTexturesDecodeAndRepeatAcrossEdges()]
+PASS left/right neutral fallback; actual angle lookup remains separate
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.Stage05AssetsTest]/[method:neutralMirrorFollowsScreenDirectionButNotDirectionalAsset()]
+PASS 32/32 faction-specific unit/building neutral PNGs
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.Stage05AssetsTest]/[method:everyConfiguredFactionUnitAndBuildingHasDistinctTransparentArt()]
+PASS 40/40 unique transparent animation frames, shared 512px canvas and bottom alignment
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.Stage06AssetsTest]/[method:allFortyFramesAreTransparentAlignedAndDistinct()]
+PASS 10 atlases, 160 distinct aligned transparent frames
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.Stage07AtlasTest]/[method:allUnitsHaveSixteenDistinctAlignedCells()]
+PASS no invented route on missed snapshots
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.VisualPolishTest]/[method:noSmoothingThroughUnknownPath()]
+PASS removed and newly appearing units
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.VisualPolishTest]/[method:removedEntityDoesNotRetainMotion()]
+PASS unchanged and older frames
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.VisualPolishTest]/[method:stationaryAndStaleFramesDoNotResetTrack()]
+PASS all 25600 cells covered exactly; 279 regions
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.VisualPolishTest]/[method:regionsCoverOfficialMapExactly()]
+PASS adjacent unit motion without extrapolation
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.VisualPolishTest]/[method:interpolatesOnlyBetweenAuthoritativePositions()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.Stage10CBuildingAssetsTest]/[method:all22BuildingsHaveIndependentFourViewSpritesPreservingOriginalZeroView()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.Stage10CBuildingAssetsTest]/[method:staticDecorDensityBoundedAndResourceNodesNotLost()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.Stage10CBuildingAssetsTest]/[method:commonResourceArtIsTransparentAndDistinct()]
+JUnit Jupiter 5.10.2: passed=79 failed/aborted=0 skipped=0
+
+=== Final asset-specific JUnit (final packed resources and manifest) ===
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:missingOrModifiedDeclaredAssetRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:legacyAndDifferentServerVersionRejected()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:strictModeRejectsIdenticalPixelsAndInvalidPngEvenWhenHashMatches()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:developmentRequiresExplicitOptIn()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:alteredManifestRejectedBeforeFileDecode()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:crlfNormalizationPreservesVersion()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:strictModeRejectsMissingDirectionAndUnreviewedRights()]
+Actual inventory: 128/128 P0; 344 PNG files decoded in 6.19 seconds
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:installedArtMatchesActualHashesAndReadablePng()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:omittedRowsOrDuplicateRowsCannotReduceRequiredRoster()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.assets.AssetManifestTest]/[method:strictModeAcceptsCompleteSyntheticRoster()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.Stage10CBuildingAssetsTest]/[method:all22BuildingsHaveIndependentFourViewSpritesPreservingOriginalZeroView()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.Stage10CBuildingAssetsTest]/[method:staticDecorDensityBoundedAndResourceNodesNotLost()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.rendering.Stage10CBuildingAssetsTest]/[method:commonResourceArtIsTransparentAndDistinct()]
+JUnit Jupiter 5.10.2: passed=13 failed/aborted=0 skipped=0
+
+=== Real local two-peer TCP smoke (final assets and map) ===
+Connected
+Connected
+PASS both HELLO/WELCOME
+PASS sent CREATE_ROOM
+PASS six digit room code
+PASS sent JOIN_ROOM
+PASS sent SELECT_FACTION
+PASS sent SELECT_FACTION
+PASS sent SET_READY
+PASS sent SET_READY
+PASS same faction + both ready
+PASS sent START_GAME
+Verifying map, balance and asset manifest…
+Verifying map, balance and asset manifest…
+DEVELOPMENT assets verified (128/128 P0 directions); not official release. Waiting for both players.
+DEVELOPMENT assets verified (128/128 P0 directions); not official release. Waiting for both players.
+PASS authoritative snapshot preserves distinct ownership
+PASS all 120 live resource nodes synchronized
+PASS 24 wood nodes synchronized
+PASS 24 stone nodes synchronized
+PASS 24 food nodes synchronized
+PASS 24 gold nodes synchronized
+PASS 24 iron nodes synchronized
+PASS all 120 live resource nodes synchronized
+PASS 24 wood nodes synchronized
+PASS 24 stone nodes synchronized
+PASS 24 food nodes synchronized
+PASS 24 gold nodes synchronized
+PASS 24 iron nodes synchronized
+PASS own keep exists
+PASS sent MOVE_UNIT
+PASS diagonal move accepted
+PASS diagonal destination synchronized, wire Facing remains EAST
+PASS diagonal destination synchronized, wire Facing remains EAST
+PASS sent TRAIN
+PASS train worker accepted
+PASS connected after heartbeat interval
+PASS sent SURRENDER
+PASS surrender produces opponent victory
+NETWORK SMOKE PASS
+

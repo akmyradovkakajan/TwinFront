@@ -47,7 +47,10 @@ public final class Task06MovementChecks {
         }return Double.POSITIVE_INFINITY;
     }
     static void diagonalOpenGround()throws Exception{
-        var m=new WorldMap(ConfigLoader.loadMapFromResource("maps/default.json"));
+        // Use the dedicated deterministic pathfinding fixture, not a particular live map layout.
+        var fixture=new MapConfig();
+        fixture.width=160;fixture.height=160;fixture.terrain=List.of();fixture.resources=List.of();
+        var m=new WorldMap(fixture);
         for(int y=30;y<=45;y++)for(int x=30;x<=45;x++)require(m.walkable(p(x,y)),"Test area blocked");
         for(var ends:List.of(List.of(p(30,30),p(45,45)),List.of(p(45,45),p(30,30)),
                 List.of(p(30,45),p(45,30)),List.of(p(45,30),p(30,45)),List.of(p(30,30),p(40,45)))){
