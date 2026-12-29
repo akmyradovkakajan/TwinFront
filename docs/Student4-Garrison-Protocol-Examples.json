@@ -1,0 +1,113 @@
+{
+  "note": "独立契约示例；snapshotFragments仅关键字段并非完整帧；不代表已实现玩法。",
+  "enter": {
+    "protocolVersion": 2,
+    "playerId": "00000000-0000-4000-8000-000000000001",
+    "roomId": "123456",
+    "type": "ENTER_KEEP",
+    "requestId": "enter-1",
+    "payload": {
+      "commanderId": "1003",
+      "keepId": "101"
+    }
+  },
+  "exit": {
+    "protocolVersion": 2,
+    "playerId": "00000000-0000-4000-8000-000000000001",
+    "roomId": "123456",
+    "type": "EXIT_KEEP",
+    "requestId": "exit-1",
+    "payload": {
+      "commanderId": "1003",
+      "keepId": "101"
+    }
+  },
+  "accepted": {
+    "protocolVersion": 2,
+    "playerId": "00000000-0000-4000-8000-000000000001",
+    "roomId": "123456",
+    "type": "COMMAND_RESULT",
+    "requestId": "enter-1",
+    "payload": {
+      "accepted": true,
+      "code": "OK",
+      "message": "Accepted"
+    }
+  },
+  "invalidGarrison": {
+    "protocolVersion": 2,
+    "playerId": "00000000-0000-4000-8000-000000000001",
+    "roomId": "123456",
+    "type": "COMMAND_RESULT",
+    "requestId": "exit-1",
+    "payload": {
+      "accepted": false,
+      "code": "INVALID_GARRISON",
+      "message": "Not garrisoned in this keep"
+    }
+  },
+  "snapshotFragments": {
+    "inside": {
+      "units": [
+        {
+          "unitId": "1003",
+          "type": "sultan",
+          "state": "GARRISONED",
+          "position": null,
+          "targetId": null,
+          "destination": null,
+          "garrisonedInBuildingId": "101"
+        }
+      ],
+      "buildings": [
+        {
+          "buildingId": "101",
+          "type": "keep",
+          "garrisonedCommanderId": "1003"
+        }
+      ]
+    },
+    "outside": {
+      "units": [
+        {
+          "unitId": "1003",
+          "type": "sultan",
+          "state": "ATTACKING",
+          "position": {
+            "x": 19,
+            "y": 16
+          },
+          "targetId": "2001",
+          "destination": null,
+          "garrisonedInBuildingId": null
+        }
+      ],
+      "buildings": [
+        {
+          "buildingId": "101",
+          "type": "keep",
+          "garrisonedCommanderId": null
+        }
+      ]
+    }
+  },
+  "autoDefendEvent": {
+    "protocolVersion": 2,
+    "type": "GAME_EVENT",
+    "roomId": "123456",
+    "serverTick": 240,
+    "eventId": "event-37",
+    "payload": {
+      "eventType": "COMMANDER_EXITED",
+      "playerId": "00000000-0000-4000-8000-000000000001",
+      "entityId": "1003",
+      "detail": "AUTO_DEFEND",
+      "data": {
+        "commanderId": "1003",
+        "keepId": "101",
+        "targetId": "2001",
+        "reason": "AUTO_DEFEND"
+      }
+    }
+  }
+}

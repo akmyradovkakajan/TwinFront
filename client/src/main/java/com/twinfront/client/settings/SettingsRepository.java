@@ -17,6 +17,9 @@ public interface SettingsRepository {
      */
     LocalSettings save(LocalSettings settings) throws IOException;
 
-    /** Deletes the file and creates fresh settings with a NEW Player ID ("user can reset"). */
+    /** Reset preferences but retain identity. Use this for ordinary Settings UI reset. */
+    LocalSettings resetPreferences() throws IOException;
+
+    /** Explicit identity reset, not ordinary preference reset. Creates a NEW Player ID. */
     LocalSettings reset() throws IOException;
 }

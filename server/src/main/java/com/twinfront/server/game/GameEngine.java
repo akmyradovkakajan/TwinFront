@@ -437,11 +437,11 @@ public final class GameEngine {
             case GATHERING -> {R r=nodes.get(u.target);yield r==null||r.remaining==0?null:p->p.distance(r.pos)==1;}
             case BUILDING -> {B b=buildings.get(u.target);yield b==null||complete(b)?null:p->b.distance(p)==1;}
             case ATTACKING -> {Entity e=entity(u.target);yield e==null?null:p->distance(p,e)<=u.cfg.attackRange;}
-            case IDLE -> null;
+            case IDLE, GARRISONED -> null;
         };
     }
     private void moveTick(U u){
-        if(u.state==UnitState.IDLE)return;
+        if(u.state==UnitState.IDLE||u.state==UnitState.GARRISONED)return;
         Predicate<GridCell> goal=goal(u);if(goal==null){idle(u);return;}
         if(goal.test(u.pos)){u.path.clear();u.moveCredit=0;if(u.state==UnitState.MOVING)idle(u);return;}
         if(u.path.isEmpty()||!canStep(u,u.path.peek())||!goal.test(u.path.peekLast())){
@@ -591,7 +591,7 @@ public final class GameEngine {
         for(B b:buildings.values())trainingTick(b);
         combatTick();victoryTick();
         List<GameEvent> emitted=new ArrayList<>();
-        for(GameEvent e:events)emitted.add(new GameEvent(e.eventId(),tick,e.type(),e.entityId(),e.playerId(),e.detail()));
+        for(GameEvent e:events)emitted.add(e.withTick(tick));
         events.clear();
         return new TickUpdate(tick,emitted,(outcome!=null||tick%config.snapshotEveryTicks==0)?snapshot():null);
     }

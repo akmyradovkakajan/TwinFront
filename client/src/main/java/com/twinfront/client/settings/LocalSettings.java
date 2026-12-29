@@ -11,7 +11,7 @@ import java.util.Set;
 public final class LocalSettings {
     public static final Set<String> WINDOW_MODES = Set.of("windowed", "fullscreen", "borderless");
     public static final String DEFAULT_SERVER_HOST = "127.0.0.1";
-    public static final int DEFAULT_SERVER_PORT = 9000;
+    public static final int DEFAULT_SERVER_PORT = 7777;
     public static final int DEFAULT_VOLUME = 80;
     public static final String DEFAULT_WINDOW_MODE = "windowed";
     public static final int MAX_DISPLAY_NAME_LENGTH = 20;

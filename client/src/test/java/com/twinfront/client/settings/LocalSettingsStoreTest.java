@@ -273,4 +273,59 @@ class LocalSettingsStoreTest {
         st.save(st.load());
         assertFalse(Files.exists(file().resolveSibling("settings.json.tmp")));
     }
+    @Test void defaultPortMatchesServerButCustomPortSurvives() throws Exception {
+        LocalSettingsStore st=store();
+        LocalSettings settings=st.load();
+        assertEquals(7777,settings.serverPort);
+        settings.serverPort=9000;
+        st.save(settings);
+        assertEquals(9000,store().load().serverPort);
+    }
+
+    @Test void preferencesResetRetainsIdentityAndPersists() throws Exception {
+        LocalSettingsStore st=store();
+        LocalSettings original=st.load();
+        original.masterVolume=11; original.soundEnabled=false; original.windowMode="fullscreen";
+        original.serverHost="example.org"; original.serverPort=9000;
+        st.save(original);
+        LocalSettings reset=st.resetPreferences();
+        assertEquals(original.playerId,reset.playerId);
+        assertEquals(7777,reset.serverPort); assertEquals(80,reset.masterVolume);
+        assertTrue(reset.soundEnabled); assertEquals("windowed",reset.windowMode);
+        assertEquals(original.playerId,store().load().playerId);
+        assertEquals(80,store().load().masterVolume);
+    }
+
+    @Test void malformedDuplicateAndTrailingJsonAreRecovered() throws Exception {
+        LocalSettingsStore st=store();
+        st.load();
+        Files.writeString(file(),"{\"playerId\":\"a\",\"playerId\":\"b\"}");
+        assertValid(st.load());
+        assertTrue(Files.exists(file().resolveSibling("settings.json.corrupt")));
+        Files.writeString(file(),"{} {}");
+        assertValid(st.load());
+        assertEquals(st.load().playerId,store().load().playerId);
+    }
+
+    @Test void successfulWritesLeaveNoTemporaryFiles() throws Exception {
+        LocalSettingsStore st=store();
+        st.save(st.load()); st.resetPreferences(); st.reset();
+        try(var entries=Files.list(file().getParent())){
+            assertEquals(java.util.List.of("settings.json"),entries.map(x->x.getFileName().toString()).sorted().toList());
+        }
+    }
+
+    @Test void failedDiskWritesKeepTemporaryIdentityUntilRecovery() throws Exception {
+        // A regular file where the directory must be makes writes fail on every OS.
+        Files.writeString(file().getParent(),"not a directory");
+        LocalSettingsStore st=store();
+        String id=st.load().playerId;
+        assertEquals(id,st.load().playerId);
+        assertThrows(java.io.IOException.class,()->st.save(st.load()));
+        Files.delete(file().getParent());
+        assertEquals(id,st.load().playerId);
+        assertEquals(id,store().load().playerId);
+        Files.delete(file());
+        assertNotEquals(id,st.load().playerId);
+    }
 }

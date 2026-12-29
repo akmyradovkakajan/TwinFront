@@ -3,6 +3,7 @@ package com.twinfront.server;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.twinfront.server.net.HeartbeatState;
 import com.twinfront.server.net.ReconnectRegistry;
+import com.twinfront.server.lifecycle.RoomRetention;
 import com.twinfront.server.game.GameEngine;
 import com.twinfront.shared.game.GameCommand;
 import com.twinfront.shared.game.CommandResult;
@@ -43,12 +44,18 @@ class RoomService {
     private final String assetVersion;
     private final long loadingNanos;
     private final ReconnectRegistry reconnect = new ReconnectRegistry();
+    private final RoomRetention retention;
     private static final long TICK_NANOS = 50_000_000L;
     private static final Set<String> COMMANDS = Set.of("MOVE_UNIT","GATHER","BUILD","RESUME_BUILD",
             "TRAIN","ATTACK","STOP","SURRENDER","SET_GATE","ENTER_KEEP","EXIT_KEEP");
 
     RoomService() { this(defaultMetadata(), "TEST_ONLY", TimeUnit.SECONDS.toNanos(30)); }
     RoomService(OfficialMatchMetadata metadata, String assetVersion, long loadingNanos) {
+        this(metadata,assetVersion,loadingNanos,RoomRetention.DEFAULT_RETENTION_NANOS);
+    }
+    // Package-private timing seam for real TCP lifecycle regression; production remains 60 seconds.
+    RoomService(OfficialMatchMetadata metadata, String assetVersion, long loadingNanos,long retentionNanos) {
+        this.retention = new RoomRetention(retentionNanos);
         this.metadata = metadata;
         this.adapter = new GameWireAdapter(metadata);
         if (assetVersion == null || assetVersion.isBlank() || assetVersion.length() > 128 || loadingNanos <= 0)
@@ -261,9 +268,18 @@ class RoomService {
     private void runRoom(Room r,String attempt) {
         try {
             while (true) {
+                boolean finished;
                 synchronized(this) {
-                    if (rooms.get(r.id)!=r || r.finished || !attempt.equals(r.workerId)) return;
-                    if (r.engine==null) {
+                    if (rooms.get(r.id)!=r || !attempt.equals(r.workerId)) return;
+                    if (r.finished) {
+                        // The existing room worker remains alive until the finished room is released.
+                        // All retention checks and closeRoom calls use the RoomService lock.
+                        for (String id:retention.collectDue(System.nanoTime())) {
+                            Room due=rooms.get(id);
+                            if(due!=null&&due.finished)closeRoom(due);
+                        }
+                        if(rooms.get(r.id)!=r)return;
+                    } else if (r.engine==null) {
                         if (!attempt.equals(r.loadingId)) return;
                         if (System.nanoTime()-r.loadDeadline>=0) { cancelLoading(r,"LOAD_TIMEOUT",true); return; }
                     } else if (System.nanoTime()-r.nextTick>=0) {
@@ -273,8 +289,9 @@ class RoomService {
                         // 过载时限制追赶，不伪造逻辑Tick；正式并发性能待实测。
                         if (System.nanoTime()-r.nextTick>4*TICK_NANOS) r.nextTick=System.nanoTime()+TICK_NANOS;
                     }
+                    finished=r.finished;
                 }
-                Thread.sleep(5);
+                Thread.sleep(finished?50:5);
             }
         } catch (InterruptedException ex) { Thread.currentThread().interrupt(); }
         catch (RuntimeException ex) {
@@ -332,20 +349,22 @@ class RoomService {
         for (var item:update.events()) {
             if (item.type()==GameEvent.Type.GAME_OVER) continue; // 终局只发统一GAME_OVER
             ObjectNode e=event(r,"GAME_EVENT");
-            var p=e.withObject("/payload").put("eventType",item.type().name()).put("playerId",item.playerId()).put("detail",item.detail());
-            if (item.entityId()>0) p.put("entityId",GameWireAdapter.entityId(item.entityId()));
+            e.set("payload",adapter.eventData(item));
             r.broadcast(e);
         }
         if (update.snapshot()!=null) {
             sendSnapshot(r,update.snapshot(),null);
             if (update.snapshot().outcome()!=null) {
                 r.finished=true; reconnect.invalidateRoom(r.id);
+                retention.markFinished(r.id,Set.of(r.players.get(0).playerId,r.players.get(1).playerId),System.nanoTime());
                 ObjectNode over=event(r,"GAME_OVER");
                 over.set("payload",adapter.outcomeData(update.snapshot().outcome())); r.broadcast(over);
                 broadcastUpdate(r,r.state());
                 // 终局释放游戏请求缓存；后续新指令仍返回MATCH_ENDED。
                 r.players.forEach(p->{p.responses.entrySet().removeIf(x->COMMANDS.contains(x.getValue().request().path("type").asText()));p.pendingCommands.clear();});
-                if (r.players.stream().allMatch(ClientSession::isClosed)) closeRoom(r);
+                // Disconnect is not a confirmed LEAVE_ROOM. Keep the finished room until
+                // both explicit confirmations or the original 60-second deadline.
+                for (ClientSession p:r.players) if(p.isClosed() && p.room==r) reset(p);
             }
         }
     }
@@ -438,7 +457,7 @@ class RoomService {
         }
         if (s.room != null || reserved(s.playerId)) { complete(s,m,error(s,m,"INVALID_STATE","Already in a room or reserved match slot")); return; }
         Room room=rooms.get(id);
-        String code=room==null?"ROOM_NOT_FOUND":room.players.size()>=2?"ROOM_FULL":room.engine!=null?"ROOM_NOT_FOUND":"OK";
+        String code=room==null||room.finished?"ROOM_NOT_FOUND":room.players.size()>=2?"ROOM_FULL":room.engine!=null?"ROOM_NOT_FOUND":"OK";
         ObjectNode r=response(s,m,"JOIN_RESULT");
         r.withObject("/payload").put("accepted",code.equals("OK")).put("code",code)
                 .put("message",switch(code){case "OK"->"Joined";case "ROOM_FULL"->"Room is full";default->"Room not found";});
@@ -479,7 +498,8 @@ class RoomService {
             reconnect.markDisconnected(key(r,s.playerId),System.nanoTime());
             return;
         }
-        leave(s);
+        if(r!=null && r.finished) reset(s); // transport loss is not explicit confirmation
+        else leave(s);
         s.responses.clear(); s.pendingCommands.clear(); s.requestTimes.clear(); s.heartbeatTimes.clear();
     }
 
@@ -488,11 +508,19 @@ class RoomService {
                 r.players.stream().anyMatch(p->id.equals(p.playerId)));
     }
 
-    /** 大厅失联立即清理；加载失联取消加载；结束后释放整场。 */
+    /** 大厅房主离开立即关闭；终局双方离开或60秒后释放。 */
     private void leave(ClientSession s) {
         Room room=s.room; if(room==null)return;
+        if(room.finished) {
+            // Preserve the other player's result screen and allow this connection to enter a fresh room.
+            // Do not remove/reindex the original finished roster or reset the other player.
+            boolean both=retention.confirmLeave(room.id,s.playerId,System.nanoTime());
+            reset(s);s.pendingCommands.clear();
+            if(both)closeRoom(room);
+            return;
+        }
         if(room.loadingId!=null) cancelLoading(room,"LOAD_FAILED",false);
-        if(room.players.getFirst()==s || room.finished) closeRoom(room);
+        if(room.players.getFirst()==s) closeRoom(room);
         else {
             room.players.remove(s); reset(s);
             room.players.forEach(p->p.ready=false);
@@ -501,12 +529,15 @@ class RoomService {
     }
 
     private void closeRoom(Room room) {
-        rooms.remove(room.id); reconnect.invalidateRoom(room.id); room.commands.clear();
+        if(!rooms.remove(room.id,room))return;
+        retention.forget(room.id); reconnect.invalidateRoom(room.id); room.commands.clear();
         ObjectNode closed=event(room,"ROOM_UPDATE");
         room.putState(closed.withObject("/payload"),"CLOSED");
-        room.broadcast(closed);
-        room.players.forEach(p->{reset(p);p.pendingCommands.clear();});
-        room.players.clear();
+        // A first leaver may already own a NEW room: never broadcast or reset that session here.
+        room.players.stream().filter(p->p.room==room).forEach(p->{
+            p.send(closed);reset(p);p.pendingCommands.clear();
+        });
+        room.players.clear();room.loaded.clear();room.loadingId=null;room.workerId=null;room.engine=null;
     }
 
     private static void reset(ClientSession s){s.room=null;s.faction=null;s.ready=false;}
