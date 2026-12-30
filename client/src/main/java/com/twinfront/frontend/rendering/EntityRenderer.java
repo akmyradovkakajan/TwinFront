@@ -13,7 +13,9 @@ import javafx.scene.image.Image;
 
 public final class EntityRenderer {
     private final AssetManager assets;
-    public EntityRenderer(AssetManager assets) { this.assets = assets; }
+    private final FortificationSprites fortificationSprites;
+    private final java.util.Map<Long,PreviewMap.MapObject> fortificationGrid=new java.util.HashMap<>();
+    public EntityRenderer(AssetManager assets) { this.assets = assets; this.fortificationSprites=new FortificationSprites(assets); }
 
     public record Pose(PreviewMap.MapObject object,double gridX,double gridY,boolean selected,
                        int maxHp,int buildTicks,int requiredBuildTicks,boolean complete,String facing,boolean moving,long timeNanos,
@@ -56,6 +58,12 @@ public final class EntityRenderer {
     public void renderPosed(GraphicsContext gc, Camera camera, List<Pose> objects,
                             double width,double height) {
         List<DrawItem> items = new ArrayList<>();
+        fortificationGrid.clear();
+        for(var pose:objects){
+            var o=pose.object();
+            if(pose.deathProgress()<0&&o.hp()>0&&FortificationVisual.rotatable(o.type()))
+                fortificationGrid.put(FortificationArt.cell(o.x(),o.y()),o);
+        }
 
         Point2D origin = camera.getOrigin(width, height);
 
@@ -104,14 +112,17 @@ public final class EntityRenderer {
             gc.scale(zoom, zoom);
 
             String facing=item.pose().visual()==null?item.pose().facing():item.pose().visual().facing();
-            int view=camera.getDirection()*90;
+            int view=FortificationVisual.angle(item.object().type(),item.object().rotationDegrees(),camera.getDirection());
             if("units".equals(item.object().category())&&facing!=null){
                 var o=item.object();
                 String path=o.category()+"/"+o.faction()+"/"+o.type()+".png";
                 view=assets.resolveUnitAngle(path,SpriteDirection.angleForUnit(facing,camera.getDirection()));
             }
             if(item.pose().deathProgress()<0)drawGroundMarker(gc,item.pose());
-            drawObject(gc,item.object(),view,camera.getDirection(),item.pose());
+            int arms=FortificationVisual.rotatable(item.object().type())&&item.pose().deathProgress()<0?
+                    FortificationArt.screenMask(FortificationArt.connectedMask(item.object(),fortificationGrid),camera.getDirection()):
+                    FortificationArt.straight(view);
+            drawObject(gc,item.object(),view,camera.getDirection(),item.pose(),arms);
             drawEffects(gc,item.pose(),view);
             if(item.pose().deathProgress()<0)drawIndicators(gc,item.pose());
 
@@ -140,6 +151,7 @@ public final class EntityRenderer {
     private void drawGroundMarker(GraphicsContext gc,Pose p){
         var o=p.object();
         if(o.slot()<=0)return;
+        if(FortificationVisual.rotatable(o.type())&&!p.selected())return;
         Color c=p.selected()?Color.web("#FCE18A"):slotColor(o.slot());
         gc.setStroke(c);gc.setLineWidth(p.selected()?2.6:1.8);
         if("buildings".equals(o.category())){
@@ -160,6 +172,13 @@ public final class EntityRenderer {
     private record SpritePart(Image image,AssetManager.AnimationFrame frame,double w,double h,double foot,boolean mirror){}
     /** Retains the exact authored dimensions and anchor for every source cell, including the high-res idle. */
     private SpritePart part(String path,PreviewMap.MapObject object,int direction,AnimationDirector.Visual visual){
+        return part(path,object,direction,visual,FortificationArt.straight(direction));
+    }
+    private SpritePart part(String path,PreviewMap.MapObject object,int direction,AnimationDirector.Visual visual,int arms){
+        if(FortificationVisual.rotatable(object.type())){
+            var aligned=fortificationSprites.image(object,direction,arms);
+            if(aligned!=null)return new SpritePart(aligned,null,FortificationArt.WIDTH,FortificationArt.HEIGHT,FortificationArt.FOOT,false);
+        }
         var exact=assets.getExactAngleImage(path,direction);
         var sprite=exact!=null?exact:assets.getImage(path);
         if(sprite==null)return null;
@@ -186,7 +205,8 @@ public final class EntityRenderer {
             double scale=reference/frame.reference();
             w=frame.size()*scale;h=w;foot+=frame.padding()*scale;
         }
-        boolean mirror=unit&&!(frame!=null?frame.directional():exact!=null)&&SpriteDirection.mirrorNeutralAngle(direction);
+        boolean mirror=(unit&&!(frame!=null?frame.directional():exact!=null)&&SpriteDirection.mirrorNeutralAngle(direction))
+                ||(building&&FortificationVisual.mirror(object.type(),object.faction(),direction));
         return new SpritePart(sprite,frame,w,h,foot,mirror);
     }
     private static void paintPart(GraphicsContext gc,SpritePart p,double alpha){
@@ -198,6 +218,19 @@ public final class EntityRenderer {
             gc.drawImage(f.image(),f.x(),f.y(),f.size(),f.size(),-p.w()/2,p.foot()-p.h(),p.w(),p.h());
         }else gc.drawImage(p.image(),-p.w()/2,p.foot()-p.h(),p.w(),p.h());
         gc.restore();
+    }
+    public void renderPlacementPreview(GraphicsContext gc,Camera camera,double width,double height,InteractionRules.Placement placement){
+        if(placement==null||placement.ghost()==null)return;
+        var o=placement.ghost();
+        int angle=FortificationVisual.angle(o.type(),o.rotationDegrees(),camera.getDirection());
+        int arms=FortificationArt.screenMask(FortificationArt.connectedMask(o,fortificationGrid),camera.getDirection());
+        var sprite=part(o.category()+"/"+o.faction()+"/"+o.type()+".png",o,angle,null,arms);
+        if(sprite==null)return;
+        var origin=camera.getOrigin(width,height);
+        double zoom=camera.getZoom();
+        var pos=IsometricProjection.gridToScreen(o.x(),o.y(),camera.getDirection(),origin.getX(),origin.getY(),zoom);
+        gc.save();gc.translate(pos.getX(),pos.getY());gc.scale(zoom,zoom);
+        paintPart(gc,sprite,placement.valid()?.64:.35);gc.restore();
     }
     private static void paintBlend(GraphicsContext gc,SpritePart from,SpritePart to,double mix){
         if(to==null||mix<=0.002||from.equals(to)){paintPart(gc,from,1);return;}
@@ -211,6 +244,7 @@ public final class EntityRenderer {
         // a contiguous region of that same directional texture at native resolution.
         if(t<.04){paintPart(gc,sprite,1);return;}
         var image=sprite.image();
+        gc.save();if(sprite.mirror())gc.scale(-1,1);
         for(var f:BuildingCollapse.fragments(pose.identity(),t,w,h)){
             if(f.opacity()<=.002)continue;
             double fw=f.width()*w,fh=f.height()*h;
@@ -223,14 +257,15 @@ public final class EntityRenderer {
                     f.width()*image.getWidth(),f.height()*image.getHeight(),-fw/2,-fh/2,fw,fh);
             gc.restore();
         }
+        gc.restore();
     }
-    private void drawObject(GraphicsContext gc,PreviewMap.MapObject object,int direction,int cameraDirection,Pose pose){
+    private void drawObject(GraphicsContext gc,PreviewMap.MapObject object,int direction,int cameraDirection,Pose pose,int arms){
         String path=object.category()+"/"+(object.faction().isBlank()?"":object.faction()+"/")+object.type()+".png";
         boolean building="buildings".equals(object.category()),unit="units".equals(object.category());
-        SpritePart sprite=part(path,object,direction,pose.visual());
+        SpritePart sprite=part(path,object,direction,pose.visual(),arms);
         if(sprite!=null){
             double w=sprite.w(),h=sprite.h(),shadowFoot=building?(object.width()+object.height())*8.0:0;
-            double sw=building?w*.83:unit?Math.min(w,"horseArcher".equals(object.type())?46:"artillery".equals(object.type())?58:28):w*.82;
+            double sw=FortificationVisual.rotatable(object.type())?32:building?w*.83:unit?Math.min(w,"horseArcher".equals(object.type())?46:"artillery".equals(object.type())?58:28):w*.82;
             double sh=building?Math.max(14,w*.16):unit?9:Math.max(8,w*.18);
             double side=SpriteDirection.screenX(direction),vertical=SpriteDirection.screenY(direction);
             boolean dying=pose.deathProgress()>=0;

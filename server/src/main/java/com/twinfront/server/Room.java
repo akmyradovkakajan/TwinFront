@@ -42,10 +42,11 @@ class Room {
         ArrayNode list = payload.putArray("players");
         for (int i = 0; i < players.size(); i++) {
             ClientSession p = players.get(i);
+            if (p.room != this) continue; // 终局已离开者不再显示，保留原槽位编号。
             list.addObject().put("playerId", p.playerId).put("slot", i + 1)
-                    .put("factionId", p.faction).put("ready", p.ready);
+                    .put("factionId", p.faction).put("ready", p.ready).put("connected", !p.isClosed());
         }
     }
 
-    void broadcast(ObjectNode event) { players.forEach(p -> p.send(event)); }
+    void broadcast(ObjectNode event) { players.forEach(p -> { if (p.room == this) p.send(event); }); }
 }

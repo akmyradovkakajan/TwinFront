@@ -13,7 +13,10 @@ import java.util.Map;
 /** Read-only offline rendering preview. The server owns all live entities and values. */
 public final class PreviewMap {
     public record MapObject(String type, int x, int y, int slot, int width, int height,
-                            int amount, String category, String faction, int hp) {
+                            int amount, String category, String faction, int hp, int rotationDegrees, boolean gateOpen) {
+        public MapObject(String type,int x,int y,int slot,int width,int height,int amount,String category,String faction,int hp) {
+            this(type,x,y,slot,width,height,amount,category,faction,hp,0,false);
+        }
         public boolean occupies(int gx, int gy) {
             return gx >= x && gx < x + width && gy >= y && gy < y + height;
         }

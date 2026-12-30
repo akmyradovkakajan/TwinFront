@@ -27,6 +27,8 @@ public class TestClient {
     private static volatile boolean welcomed;
     private static volatile ObjectNode loading;
     private static SnapshotAssembler snapshots;
+    // 仅记录控制台本方驻守关系，完整快照组装后才输出变化。
+    private static final java.util.Map<String,String> garrisonStatus = new java.util.HashMap<>();
     private record Pending(ObjectNode message,long sentAt,boolean warned) {}
 
     public static void main(String[] args) throws IOException {
@@ -44,7 +46,7 @@ public class TestClient {
             hello.withObject("/payload").put("clientVersion",Frames.APP_VERSION);
             request(hello);
             Thread.ofVirtual().start(TestClient::heartbeatAndTimeout);
-            System.out.println("Commands: create | join CODE | faction OTTOMAN|BYZANTINE | ready | unready | start | load-test | load-fail | stop UNIT-ID | move UNIT-ID X Y | train BUILDING-ID WORKER | surrender | leave | retry REQ-ID | quit");
+            System.out.println("Commands: create | join CODE | faction OTTOMAN|BYZANTINE | ready | unready | start | load-test | load-fail | enter-keep COMMANDER-ID KEEP-ID | exit-keep COMMANDER-ID KEEP-ID | attack UNIT-ID[,UNIT-ID...] TARGET-ID | stop UNIT-ID | move UNIT-ID X Y | train BUILDING-ID WORKER | surrender | leave | retry REQ-ID | quit");
             Scanner input=new Scanner(System.in);
             while(input.hasNextLine()){
                 String[] words=input.nextLine().trim().split("\\s+");
@@ -78,14 +80,30 @@ public class TestClient {
                 boolean success=false;
                 if(w[0].equals("load-test")){
                     var local=OfficialMatchMetadata.loadDefault();
-                    success=local.mapId().equals(p.path("mapId").asText()) &&
+                    String expected=System.getenv().getOrDefault("SERVER_ASSET_MANIFEST_VERSION","TEST_ONLY");
+                    success=(expected.equals("TEST_ONLY") || expected.matches("LOK-ASSET-[0-9a-f]{64}")) &&
+                            local.mapId().equals(p.path("mapId").asText()) &&
                             local.mapVersion().equals(p.path("mapVersion").asText()) &&
                             local.mapHash().equals(p.path("mapHash").asText()) &&
                             local.balanceVersion().equals(p.path("balanceVersion").asText()) &&
-                            "TEST_ONLY".equals(p.path("assetManifestVersion").asText());
-                    System.out.println("TEST ONLY: local map/balance checked; no JavaFX asset acceptance.");
+                            expected.equals(p.path("assetManifestVersion").asText());
+                    System.out.println("NETWORK TEST ONLY: local map/balance and manifest version checked; no JavaFX asset acceptance.");
                 }
                 m.set("payload",p.put("success",success));
+            }
+            case "enter-keep","exit-keep"->{
+                if(w.length!=3){System.out.println("Usage: "+w[0]+" COMMANDER-ID KEEP-ID");return;}
+                m=Frames.message(w[0].equals("enter-keep")?"ENTER_KEEP":"EXIT_KEEP");
+                m.withObject("/payload").put("commanderId",w[1]).put("keepId",w[2]);
+            }
+            case "attack"->{
+                if(w.length!=3){System.out.println("Usage: attack UNIT-ID[,UNIT-ID...] TARGET-ID");return;}
+                m=Frames.message("ATTACK");
+                var p=m.withObject("/payload").put("targetId",w[2]);
+                if(w[1].contains(",")){
+                    var ids=p.putArray("unitIds");
+                    for(String id:w[1].split(",",-1))ids.add(id);
+                }else p.put("unitId",w[1]);
             }
             case "stop"->{if(w.length!=2){System.out.println("Usage: stop UNIT-ID");return;}
                 m=Frames.message("STOP");m.withObject("/payload").put("unitId",w[1]);}
@@ -146,12 +164,16 @@ public class TestClient {
                     if(type.equals("ROOM_UPDATE")&&m.path("payload").path("state").asText().equals("CLOSED"))roomId=null;
                 }
                 if(type.equals("GAME_LOADING"))loading=(ObjectNode)m.path("payload").deepCopy();
-                if(type.equals("GAME_STARTED"))snapshots=new SnapshotAssembler(roomId);
+                if(type.equals("GAME_STARTED")){
+                    snapshots=new SnapshotAssembler(roomId);
+                    garrisonStatus.clear();
+                }
                 if(type.equals("GAME_STARTED")||type.equals("ERROR")&&m.path("payload").has("loadingId"))loading=null;
                 if(type.equals("STATE_SNAPSHOT")){
                     var p=snapshots==null?null:snapshots.accept(m);
                     if(p==null)continue;
                     long tick=p.path("matchTick").asLong();
+                    printGarrisonChanges(p,tick);
                     if(tick==0 || tick%20==0 || p.path("status").asText().equals("FINISHED"))
                         System.out.println("<- STATE_SNAPSHOT tick="+tick+" players="+p.path("players").size()+
                                 " units="+p.path("units").size()+" part="+p.path("partIndex").asInt(0)+"/"+p.path("partCount").asInt(1));
@@ -165,6 +187,27 @@ public class TestClient {
                 if(!type.equals("PONG"))System.out.println("<- "+m);
             }
         }catch(IOException e){System.out.println("Connection closed");System.exit(0);}
+    }
+    private static void printGarrisonChanges(ObjectNode snapshot,long tick){
+        var seen=new java.util.HashSet<String>();
+        for(var u:snapshot.path("units")){
+            String type=u.path("type").asText();
+            if(!PLAYER_ID.equals(u.path("ownerPlayerId").asText())||
+                    !("sultan".equals(type)||"emperor".equals(type)))continue;
+            String id=u.path("unitId").asText();seen.add(id);
+            String keep=u.path("garrisonedInBuildingId").asText("");
+            String previous=garrisonStatus.put(id,keep);
+            if(!keep.equals(previous)&&(!keep.isEmpty()||previous!=null))
+                System.out.println("<- GARRISON tick="+tick+" commander="+id+
+                        (keep.isEmpty()?" outside keep; position="+u.path("position"):" inside keep="+keep));
+        }
+        for(var it=garrisonStatus.entrySet().iterator();it.hasNext();){
+            var old=it.next();
+            if(!seen.contains(old.getKey())){
+                System.out.println("<- COMMANDER_REMOVED tick="+tick+" commander="+old.getKey());
+                it.remove();
+            }
+        }
     }
     private static void heartbeatAndTimeout(){
         try{

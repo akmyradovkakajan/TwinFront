@@ -77,7 +77,7 @@ public final class GameRenderer {
         else {
             var poses=new java.util.ArrayList<EntityRenderer.Pose>(staticDecor);
             for(var e:snapshot.entities()){
-                var o=e.sprite();
+                var o=animations==null?e.sprite():animations.displaySprite(e,now);
                 var pos=motion==null?new SnapshotMotion.Position(o.x(),o.y()):motion.position(e,now);
                 var sample=animations==null?null:animations.presentation(e,motion,now);
                 poses.add(new EntityRenderer.Pose(o,pos.x(),pos.y(),selected.contains(e.id()),e.maxHp(),
@@ -86,16 +86,22 @@ public final class GameRenderer {
                         motion!=null&&motion.moving(e,now),now,
                         sample==null?null:sample.current(),-1,e.id(),sample==null?null:sample.previous(),sample==null?1:sample.mix()));
             }
+            if(animations!=null)for(var g:animations.awaitingImpact(now)){
+                var e=g.entity();
+                poses.add(new EntityRenderer.Pose(e.sprite(),g.x(),g.y(),false,e.maxHp(),e.buildTicks(),e.requiredBuildTicks(),
+                        e.complete(),g.facing(),false,now,g.lastPose(),-1,e.id(),null,1));
+            }
             if(animations!=null)for(var g:animations.ghosts(now)){
                 var e=g.entity();
                 poses.add(new EntityRenderer.Pose(e.sprite(),g.x(),g.y(),false,0,0,0,true,
                         g.facing(),false,now,g.lastPose(),g.progress(),e.id(),null,1));
             }
             entityRenderer.renderPosed(gc,camera,poses,width,height);
+            entityRenderer.renderPlacementPreview(gc,camera,width,height,placement);
             if(animations!=null){
                 drawMuzzles(gc,camera,width,height,animations,now);
-                drawProjectiles(gc,camera,width,height,animations,now);
-                drawImpacts(gc,camera,width,height,animations,now);
+                drawProjectiles(gc,camera,width,height,animations,motion,now);
+                drawImpacts(gc,camera,width,height,animations,motion,now);
             }
         }
     }
@@ -120,19 +126,19 @@ public final class GameRenderer {
             gc.restore();
         }
     }
-    // Display-only flight: the server owns HP, impact timing and collision.
+    // Display-only flight: the server owns authoritative damage, positions and collision.
     private void drawProjectiles(GraphicsContext gc,Camera camera,double width,double height,
-                                 AnimationDirector animations,long now){
+                                 AnimationDirector animations,SnapshotMotion motion,long now){
         var origin=camera.getOrigin(width,height);
         double zoom=camera.getZoom();
-        for(var shot:animations.projectiles(now)){
+        for(var shot:animations.projectiles(now,motion)){
             var a=IsometricProjection.gridToScreen(shot.fromX(),shot.fromY(),camera.getDirection(),origin.getX(),origin.getY(),zoom);
             var b=IsometricProjection.gridToScreen(shot.toX(),shot.toY(),camera.getDirection(),origin.getX(),origin.getY(),zoom);
             boolean cannon="artillery".equals(shot.type());
             int angle=shotAngle(shot.fromX(),shot.fromY(),shot.toX(),shot.toY(),camera);
             double side=SpriteDirection.screenX(angle),vertical=SpriteDirection.screenY(angle);
             double sx=a.getX()+(cannon?31:12)*side*zoom;
-            double sy=a.getY()+(cannon?-24+vertical*18:("horseArcher".equals(shot.type())?-43:-34)+vertical*8)*zoom;
+            double sy=a.getY()+(cannon?-24+vertical*18:("tower".equals(shot.type())?-60:"horseArcher".equals(shot.type())?-43:-34)+vertical*8)*zoom;
             var f=CombatParticles.flight(sx,sy,b.getX(),b.getY()-18*zoom,(cannon?18:22)*zoom,shot.progress());
             double x=f.x(),y=f.y();
             if(!visible(x,y,width,height,30*zoom))continue;
@@ -155,9 +161,9 @@ public final class GameRenderer {
         }
     }
     private void drawImpacts(GraphicsContext gc,Camera camera,double width,double height,
-                             AnimationDirector animations,long now){
+                             AnimationDirector animations,SnapshotMotion motion,long now){
         var origin=camera.getOrigin(width,height);double zoom=camera.getZoom();
-        for(var hit:animations.impacts(now)){
+        for(var hit:animations.impacts(now,motion)){
             var b=IsometricProjection.gridToScreen(hit.x(),hit.y(),camera.getDirection(),origin.getX(),origin.getY(),zoom);
             if(!visible(b.getX(),b.getY(),width,height,100*zoom))continue;
             gc.save();gc.translate(b.getX(),b.getY()-18*zoom);gc.scale(zoom,zoom);

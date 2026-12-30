@@ -7,8 +7,8 @@ import java.util.Objects;
 
 /** Presentation-only gate. The server result is already final; gameplay is locked before this starts. */
 final class MatchEndCinematic {
-    static final long SNAPSHOT_WAIT_NS=800_000_000L, DUST_HOLD_NS=400_000_000L;
-    static final long MAX_WAIT_NS=4_200_000_000L;
+    static final long SNAPSHOT_WAIT_NS=2_200_000_000L, DUST_HOLD_NS=400_000_000L;
+    static final long MAX_WAIT_NS=5_700_000_000L;
     record Step(AnimationDirector.Ghost focus,boolean showResult){}
     private long start,finishAt;
     private String reason,winner,own;

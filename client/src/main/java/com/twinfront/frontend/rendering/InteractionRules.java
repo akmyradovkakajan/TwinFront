@@ -10,7 +10,9 @@ import java.util.*;
 public final class InteractionRules {
     public record BuildingOption(String type,int width,int height,int limit,Map<String,Integer> cost){}
     public record UnitOption(String type,int population,Map<String,Integer> cost){}
-    public record Placement(int x,int y,int width,int height,boolean valid,String reason){}
+    public record Placement(int x,int y,int width,int height,boolean valid,String reason,PreviewMap.MapObject ghost){
+        public Placement(int x,int y,int width,int height,boolean valid,String reason){this(x,y,width,height,valid,reason,null);}
+    }
     private final GameConfig config;
     public InteractionRules(){
         try{config=ConfigLoader.loadGameConfigFromResource(OfficialMatchMetadata.BALANCE_RESOURCE);}
@@ -32,7 +34,7 @@ public final class InteractionRules {
     }
     public List<BuildingOption> buildings(String faction){
         List<BuildingOption> result=new ArrayList<>();
-        for(String type:List.of("barracks","wall","tower","stable","siegeWorkshop")){
+        for(String type:List.of("barracks","wall","gate","tower","stable","siegeWorkshop")){
             var b=config.buildings.get(type);
             if(b==null||!allowed(b.faction,faction))continue;
             result.add(new BuildingOption(type,b.footprintW,b.footprintH,b.maxPerPlayer,Map.copyOf(b.cost)));
@@ -64,6 +66,9 @@ public final class InteractionRules {
         return "";
     }
     public Placement placement(PreviewMap map,LiveSnapshot snap,LiveSnapshot.Entity worker,BuildingOption type,int x,int y){
+        return placement(map,snap,worker,type,x,y,0);
+    }
+    public Placement placement(PreviewMap map,LiveSnapshot snap,LiveSnapshot.Entity worker,BuildingOption type,int x,int y,int rotation){
         if(type==null)return null;
         String error="";
         if(snap==null||worker==null||!worker.unit()||!"worker".equals(worker.sprite().type())||
@@ -77,7 +82,10 @@ public final class InteractionRules {
             if(!map.isBuildable(gx,gy)){error="Terrain blocked";break cells;}
             for(var entity:snap.entities()) if(entity.sprite().occupies(gx,gy)){error="Occupied footprint";break cells;}
         }
+        var ghost=snap!=null&&FortificationVisual.rotatable(type.type())?
+                new PreviewMap.MapObject(type.type(),x,y,snap.ownSlot(),type.width(),type.height(),0,
+                        "buildings",snap.ownFaction().toLowerCase(Locale.ROOT),1,rotation,false):null;
         return new Placement(x,y,type.width(),type.height(),error.isEmpty(),
-                error.isEmpty()?"Locally valid; server makes final decision":error);
+                error.isEmpty()?"Locally valid; server makes final decision":error,ghost);
     }
 }

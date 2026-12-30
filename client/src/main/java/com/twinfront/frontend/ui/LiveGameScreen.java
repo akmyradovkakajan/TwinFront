@@ -34,6 +34,7 @@ public final class LiveGameScreen {
     private final Camera camera=new Camera();
     private final LivePerformance performance=new LivePerformance();
     private final GameRenderer renderer=new GameRenderer();
+    private final MinimapView minimap=new MinimapView(renderer.getMap(),camera,()->{canvas.requestFocus();render();});
     private final InteractionRules rules=new InteractionRules();
     private final AnimationDirector animations=new AnimationDirector();
     private final MatchEndCinematic endCinematic=new MatchEndCinematic();
@@ -46,7 +47,8 @@ public final class LiveGameScreen {
             connectionNotice=new Label(), commanderNotice=new Label(), garrisonTitle=new Label("COMMANDER GARRISON"),
             garrisonInfo=new Label(), opponentNotice=new Label("Opponent: connection status unavailable");
     private final Button train=new Button("Train"), build=new Button("Place building"), stop=new Button("Stop [X]"),
-            surrender=new Button("Surrender"), back=new Button("Back to lobby"), exitKeep=new Button("Exit keep");
+            surrender=new Button("Surrender"), back=new Button("Back to lobby"), exitKeep=new Button("Exit keep"),
+            rotatePlacement=new Button("Rotate [R]"),gateToggle=new Button("Open gate");
     private final VBox garrisonPanel=new VBox(6,garrisonTitle,garrisonInfo,exitKeep);
     private final WindowExitFlow windowExit=new WindowExitFlow();
     private Runnable confirmedClose=()->{};
@@ -59,6 +61,7 @@ public final class LiveGameScreen {
     private LiveSnapshot snapshot;
     private StackPane screenLayer;
     private InteractionRules.BuildingOption placementType;
+    private int placementRotation;
     private boolean ended,disconnected,updating,dragging,pressed,wasAnimating;
     private double pressX,pressY,mouseX=-1,mouseY=-1,dragX,dragY;
     private long lastFrame,lastGatherSend;
@@ -85,6 +88,7 @@ public final class LiveGameScreen {
                     send("GATHER",Frames.JSON.createObjectNode().put("unitId",worker.id()).put("resourceNodeId",node.id()));
             }
             boolean active=motion.active(now)|animations.active(now);
+            if(active||wasAnimating)refreshSelectionDetails(now);
             boolean ambient=!ended&&!disconnected&&animations.ambientActive();
             long frameInterval=(active||renderDirty)?15_000_000L:32_000_000L;
             // Coalesce network snapshots and input changes onto the single JavaFX render pulse.
@@ -135,7 +139,8 @@ public final class LiveGameScreen {
         build.setOnAction(e->{
             if(placementType!=null){cancelPlacement();render();return;}
             if(!blocked()&&singleWorker()!=null&&buildingOptions.getValue()!=null){
-                placementType=buildingOptions.getValue();gatherOrders.clear();status.setText("Choose ground for "+InteractionRules.label(placementType.type())+"; Escape or right click cancels.");
+                placementType=buildingOptions.getValue();placementRotation=0;gatherOrders.clear();status.setText("Choose ground for "+InteractionRules.label(placementType.type())+
+                        (rotatingPlacement()?"; R rotates the structure":"")+"; Escape or right click cancels.");
                 canvas.requestFocus();render();
             }
         });
@@ -150,12 +155,43 @@ public final class LiveGameScreen {
         exitKeep.setMaxWidth(Double.MAX_VALUE);
         exitKeep.setOnAction(e->requestExitKeep());
         garrisonPanel.setVisible(false);garrisonPanel.setManaged(false);
-        VBox side=new VBox(8,selectedTitle,details,garrisonPanel,new Separator(),buildTitle,buildingOptions,buildHint,build,
+        rotatePlacement.setMaxWidth(Double.MAX_VALUE);
+        rotatePlacement.setOnAction(e->{rotateConstruction();canvas.requestFocus();});
+        gateToggle.setMaxWidth(Double.MAX_VALUE);
+        gateToggle.setOnAction(e->toggleGate());
+        VBox side=new VBox(8,selectedTitle,details,gateToggle,garrisonPanel,new Separator(),buildTitle,buildingOptions,buildHint,build,rotatePlacement,
                 new Separator(),trainTitle,unitOptions,trainHint,train,queueLabel);
         side.getStyleClass().add("game-panel");side.setPrefWidth(250);
         ScrollPane scroll=new ScrollPane(side);scroll.setFitToWidth(true);scroll.setPrefWidth(260);
         scroll.setMinWidth(224);scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-        root.setRight(scroll);
+        // Permanent minimap below the scrollable actions; never overlaps the battlefield.
+        Label mapTitle=new Label("MINIMAP");mapTitle.getStyleClass().add("game-section-title");
+        HBox legend=new HBox(10);
+        for(String[] entry:new String[][]{{"● You","#9BE9AD"},{"● Opponent","#FF8678"},{"▪ Resources","#D5BC74"}}){
+            Label item=new Label(entry[0]);item.setStyle("-fx-text-fill: "+entry[1]+"; -fx-font-size: 11px;");
+            legend.getChildren().add(item);
+        }
+        legend.setAlignment(Pos.CENTER);
+        // Canvas is not resizable. A width binding to its own VBox can feed the
+        // changing child layout bounds back into the parent's preferred width on
+        // every JavaFX pulse (especially with DPI/CSS rounding). Keep the square
+        // bitmap and its independent holder fixed instead.
+        minimap.setManaged(false);
+        minimap.relocate(0,0);
+        StackPane minimapHolder=new StackPane(minimap);
+        double size=MinimapView.DISPLAY_SIZE;
+        minimapHolder.setMinSize(size,size);
+        minimapHolder.setPrefSize(size,size);
+        minimapHolder.setMaxSize(size,size);
+        VBox mapPanel=new VBox(5,mapTitle,minimapHolder,legend);
+        mapPanel.getStyleClass().add("game-panel");mapPanel.setAlignment(Pos.CENTER);
+        mapPanel.setFillWidth(false);
+        scroll.setMinHeight(0);
+        // Preserve the pre-minimap sidebar width; neither CSS nor child bounds
+        // can expand it and push the battlefield or minimap off screen.
+        VBox right=new VBox(scroll,mapPanel);VBox.setVgrow(scroll,Priority.ALWAYS);
+        right.setMinWidth(260);right.setPrefWidth(260);right.setMaxWidth(260);
+        root.setRight(right);
         canvas.widthProperty().addListener((o,a,b)->render());canvas.heightProperty().addListener((o,a,b)->render());
         input.install();
         // InputController still owns camera rotation/pan/zoom; selection and orders are live-specific.
@@ -190,7 +226,8 @@ public final class LiveGameScreen {
             render();
         });
         canvas.addEventFilter(KeyEvent.KEY_PRESSED,e->{
-            if(e.getCode()==KeyCode.F3){performance.toggle();e.consume();}
+            if(e.getCode()==KeyCode.R&&rotatingPlacement()){rotateConstruction();e.consume();}
+            else if(e.getCode()==KeyCode.F3){performance.toggle();e.consume();}
             else if(e.getCode()==KeyCode.F8){performance.toggleRun(snapshot!=null&&!ended&&!disconnected&&network.isReady(),System.nanoTime());e.consume();}
             else if(e.getCode()==KeyCode.ESCAPE){
                 if(placementType!=null){cancelPlacement();render();}else showMenu();
@@ -326,13 +363,26 @@ public final class LiveGameScreen {
     private void place(int x,int y){
         if(blocked())return;
         var worker=singleWorker();
-        var p=rules.placement(renderer.getMap(),snapshot,worker,placementType,x,y);
+        var p=rules.placement(renderer.getMap(),snapshot,worker,placementType,x,y,placementRotation);
         if(p==null||!p.valid()){status.setText(p==null?"Choose a building":p.reason());return;}
-        send("BUILD",Frames.JSON.createObjectNode().put("unitId",worker.id())
-                .put("buildingType",placementType.type()).put("x",x).put("y",y));
+        var payload=Frames.JSON.createObjectNode().put("unitId",worker.id())
+                .put("buildingType",placementType.type()).put("x",x).put("y",y);
+        if(rotatingPlacement())payload.put("rotationDegrees",placementRotation);
+        send("BUILD",payload);
         cancelPlacement();
     }
-    private void cancelPlacement(){placementType=null;}
+    private boolean rotatingPlacement(){return placementType!=null&&FortificationVisual.rotatable(placementType.type());}
+    private void rotateConstruction(){
+        if(blocked()||!rotatingPlacement())return;
+        placementRotation=FortificationVisual.next(placementRotation);render();
+    }
+    private void toggleGate(){
+        var gate=snapshot==null?null:snapshot.entity(selectedBuilding);
+        if(blocked()||!own(gate)||!gate.complete()||!gate.alive()||!"gate".equals(gate.sprite().type()))return;
+        send("SET_GATE",Frames.JSON.createObjectNode().put("buildingId",gate.id()).put("open",!gate.sprite().gateOpen()));
+        canvas.requestFocus();
+    }
+    private void cancelPlacement(){placementType=null;placementRotation=0;}
     boolean handlesWindowClose(){return !ended||windowExit.busy()||closeDialogOpen||closeScheduled;}
     private Alert exitAlert(String text,ButtonType... buttons){
         var alert=new Alert(Alert.AlertType.CONFIRMATION,text,buttons);
@@ -402,7 +452,7 @@ public final class LiveGameScreen {
         }
         ButtonType resume=new ButtonType("Resume"),audioSettings=new ButtonType("Audio settings"),forfeit=new ButtonType("Surrender");
         var alert=new Alert(Alert.AlertType.INFORMATION,
-                "The match is not paused.\nLeft click: select • Shift: add • Drag: group select\nRight click: move / attack / gather / resume build\nQ/E: rotate • WASD: camera • Scroll: zoom • X: stop",resume,audioSettings,forfeit);
+                "The match is not paused.\nLeft click: select • Shift: add • Drag: group select\nRight click: move / attack / gather / resume build\nQ/E: rotate camera • R: rotate wall/gate during placement • WASD: camera • Scroll: zoom • X: stop",resume,audioSettings,forfeit);
         alert.setTitle("Game menu");alert.setHeaderText("Lords Of Kings");
         ButtonType choice=alert.showAndWait().orElse(resume);
         if(choice==forfeit)confirmSurrender();
@@ -458,7 +508,14 @@ public final class LiveGameScreen {
             }
             case "GAME_EVENT" -> {
                 String eventType=p.path("eventType").asText();
-                animations.event(eventType,p.path("entityId").asText(),motion,System.nanoTime());
+                long now=System.nanoTime();
+                if("COMBAT_HITS".equals(eventType)){
+                    if(!disconnected&&!network.isRecovering())
+                        animations.confirmedHits(p.path("hits"),f.path("serverTick").asLong(-1),network.playerId());
+                    // This batch becomes visible only when its authoritative snapshot arrives.
+                    return;
+                }
+                animations.event(eventType,p.path("entityId").asText(),motion,now);
                 if(!ended&&!disconnected)GarrisonPresentation.notice(p,network.playerId()).ifPresent(this::showCommanderNotice);
                 if(!ended&&!disconnected&&!network.isRecovering())
                     BattleAudioCues.event(eventType,p.path("playerId").asText(),network.playerId()).ifPresent(scenes.audio()::play);
@@ -572,13 +629,15 @@ public final class LiveGameScreen {
     private InteractionRules.Placement preview(){
         if(placementType==null||mouseX<0||mouseY<0||snapshot==null)return null;
         var p=gridAt(mouseX,mouseY);
-        return rules.placement(renderer.getMap(),snapshot,singleWorker(),placementType,(int)Math.floor(p.getX()+0.5),(int)Math.floor(p.getY()+0.5));
+        return rules.placement(renderer.getMap(),snapshot,singleWorker(),placementType,(int)Math.floor(p.getX()+0.5),(int)Math.floor(p.getY()+0.5),placementRotation);
     }
     private void drawMap(long now){
         if(snapshot==null)return;
         if(canvas.getWidth()<=0||canvas.getHeight()<=0)return;
         long drawBegin=System.nanoTime();
-        renderer.render(canvas,camera,-1,-1,snapshot,motion,now,selectedForRender(),preview(),animations);
+        Set<String> selection=selectedForRender();
+        renderer.render(canvas,camera,-1,-1,snapshot,motion,now,selection,preview(),animations);
+        minimap.paint(snapshot,camera,canvas.getWidth(),canvas.getHeight(),selection);
         if(dragging&&placementType==null){
             var gc=canvas.getGraphicsContext2D();
             double x=Math.min(pressX,dragX),y=Math.min(pressY,dragY),w=Math.abs(dragX-pressX),h=Math.abs(dragY-pressY);
@@ -593,22 +652,32 @@ public final class LiveGameScreen {
             if(old!=null&&items.contains(old))combo.setValue(old);else if(!items.isEmpty())combo.setValue(items.getFirst());else combo.setValue(null);
         }
     }
+    private void setDetails(String value){if(!value.equals(details.getText()))details.setText(value);}
+    private void refreshSelectionDetails(long now){
+            var viewed=snapshot==null?null:snapshot.entity(inspected);
+            if(viewed==null&&snapshot!=null)viewed=snapshot.entity(selectedBuilding);
+            if(viewed==null&&snapshot!=null&&selectedUnits.size()==1)viewed=snapshot.entity(selectedUnits.iterator().next());
+            if(viewed!=null){
+                var o=viewed.sprite();
+                setDetails(InteractionRules.label(o.type())+(o.slot()>0?" · Player "+o.slot():"")+
+                        (viewed.maxHp()>0?"\nHP "+animations.displayHp(viewed,now)+"/"+viewed.maxHp():"")+
+                        (viewed.unit()?"\n"+viewed.state():"")+
+                        (!viewed.complete()?"\nBuild "+viewed.buildTicks()+"/"+viewed.requiredBuildTicks()+" ticks":"")+
+                        (FortificationVisual.rotatable(o.type())?"\nOrientation "+o.rotationDegrees()+"°":"")+
+                        ("gate".equals(o.type())&&viewed.complete()?(o.gateOpen()?"\nOPEN · both players can pass":"\nCLOSED · blocks passage"):"")+
+                        (o.amount()>0?"\nRemaining "+o.amount():""));
+            }else setDetails(selectedUnits.isEmpty()?"Select a unit or building":selectedUnits.size()+" owned units selected");
+    }
     private void refreshControls(){
         if(updating)return;updating=true;
         try{
             var worker=singleWorker();
             var b=snapshot==null?null:snapshot.entity(selectedBuilding);
-            var viewed=snapshot==null?null:snapshot.entity(inspected);
-            if(viewed==null&&b!=null)viewed=b;
-            if(viewed==null&&snapshot!=null&&selectedUnits.size()==1)viewed=snapshot.entity(selectedUnits.iterator().next());
-            if(viewed!=null){
-                var o=viewed.sprite();
-                details.setText(InteractionRules.label(o.type())+(o.slot()>0?" · Player "+o.slot():"")+
-                        (viewed.maxHp()>0?"\nHP "+o.hp()+"/"+viewed.maxHp():"")+
-                        (viewed.unit()?"\n"+viewed.state():"")+
-                        (!viewed.complete()?"\nBuild "+viewed.buildTicks()+"/"+viewed.requiredBuildTicks()+" ticks":"")+
-                        (o.amount()>0?"\nRemaining "+o.amount():""));
-            }else details.setText(selectedUnits.isEmpty()?"Select a unit or building":selectedUnits.size()+" owned units selected");
+            refreshSelectionDetails(System.nanoTime());
+            boolean ownGate=own(b)&&"gate".equals(b.sprite().type());
+            gateToggle.setVisible(ownGate);gateToggle.setManaged(ownGate);
+            gateToggle.setDisable(blocked()||!ownGate||!b.complete());
+            gateToggle.setText(ownGate&&b.sprite().gateOpen()?"Close gate":"Open gate");
             boolean ownKeep=GarrisonPresentation.ownKeep(b,network.playerId());
             garrisonPanel.setVisible(ownKeep);garrisonPanel.setManaged(ownKeep);
             var occupant=ownKeep&&snapshot!=null?snapshot.garrisons().get(b.id()):null;
@@ -625,6 +694,8 @@ public final class LiveGameScreen {
                     option==null?"Select one Worker":InteractionRules.costText(option.cost())+" · "+option.width()+"×"+option.height()
                             +("\n"+(rules.affordable(snapshot.resources(),option.cost())?"":"Insufficient resources")));
             build.setText(placementType==null?"Place building":"Cancel placement");
+            rotatePlacement.setVisible(rotatingPlacement());rotatePlacement.setManaged(rotatingPlacement());
+            rotatePlacement.setDisable(blocked());rotatePlacement.setText("Rotate [R] · "+placementRotation+"°");
             buildingOptions.setDisable(blocked()||worker==null||placementType!=null);
             build.setDisable(blocked()||worker==null||option==null);
             var types=b==null||!own(b)?List.<InteractionRules.UnitOption>of():rules.trainable(b.sprite().type(),snapshot.ownFaction());
@@ -652,7 +723,7 @@ public final class LiveGameScreen {
                 "    Food "+r.get("food")+"    Gold "+r.get("gold")+"    Iron "+r.get("iron")+
                 "    |    Population "+snapshot.activePopulation()+" + "+snapshot.reservedPopulation()+" / "+renderer.getMap().maxPopulation()+
                 "    |    "+String.format("%02d:%02d",seconds/60,seconds%60));
-        info.setText("Left select · Shift add · Drag group · Right order · Q/E rotate · WASD pan · Scroll zoom · X stop · Esc menu");
+        info.setText("Left select · Shift add · Drag group · Right order · Q/E rotate camera · R rotate wall/gate · WASD pan · Scroll zoom · X stop · Esc menu");
     }
 }
 

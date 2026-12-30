@@ -63,11 +63,19 @@ public record GameSnapshot(
     public record Building(long buildingId, String ownerPlayerId, FactionType factionId, BuildingType type,
                            GridCell position, GridCell footprintTopLeft, int footprintW, int footprintH,
                            int hp, int maxHp, int buildTicks, int requiredBuildTicks, boolean complete,
-                           boolean gateOpen, List<Training> trainingQueue, Long garrisonedCommanderId) {
+                           boolean gateOpen, List<Training> trainingQueue, Long garrisonedCommanderId, int rotationDegrees) {
         public Building {
             trainingQueue = List.copyOf(trainingQueue);
+            if (!FortificationRotation.valid(type,rotationDegrees)) throw new IllegalArgumentException("Invalid construction rotation");
             if (garrisonedCommanderId!=null && (garrisonedCommanderId<=0 || type!=BuildingType.KEEP || !complete || hp<=0))
                 throw new IllegalArgumentException("Only a living completed keep can contain a commander");
+        }
+        public Building(long buildingId,String ownerPlayerId,FactionType factionId,BuildingType type,
+                        GridCell position,GridCell footprintTopLeft,int footprintW,int footprintH,
+                        int hp,int maxHp,int buildTicks,int requiredBuildTicks,boolean complete,
+                        boolean gateOpen,List<Training> trainingQueue,Long garrisonedCommanderId) {
+            this(buildingId,ownerPlayerId,factionId,type,position,footprintTopLeft,footprintW,footprintH,
+                    hp,maxHp,buildTicks,requiredBuildTicks,complete,gateOpen,trainingQueue,garrisonedCommanderId,0);
         }
         /** Source-compatible constructor for existing buildings without occupants. */
         public Building(long buildingId,String ownerPlayerId,FactionType factionId,BuildingType type,

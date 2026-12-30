@@ -157,10 +157,12 @@ public final class GameLogicChecks {
         ticks(g,20);
         long a=commander(g,A),b=commander(g,B);
         // 将攻击者放置在敌方建筑占地旁，并在同一逻辑帧攻击。
+        // STOP 在测试布置阶段阻止自动迎敌；显式 ATTACK 恢复攻击。
+        ok(g.execute(A,GameCommand.stop(a)));ok(g.execute(B,GameCommand.stop(b)));
         ok(g.execute(A,GameCommand.move(a,new GridCell(16,6))));
-        untilIdle(g,a);
+        untilIdle(g,a);ok(g.execute(A,GameCommand.stop(a)));
         ok(g.execute(B,GameCommand.move(b,new GridCell(9,6))));
-        untilIdle(g,b);
+        untilIdle(g,b);ok(g.execute(B,GameCommand.stop(b)));
         eq(new GridCell(16,6),unit(g,a).position());eq(new GridCell(9,6),unit(g,b).position());
         ok(g.execute(A,GameCommand.attack(a,kb)));ok(g.execute(B,GameCommand.attack(b,ka)));g.advanceTick();
         require(g.snapshot().outcome().draw(),"Double Keep destruction draw");eq(EndReason.DRAW_BOTH_KEEP,g.snapshot().outcome().resultReason());

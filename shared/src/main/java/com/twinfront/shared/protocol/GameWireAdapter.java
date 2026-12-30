@@ -8,6 +8,7 @@ import com.twinfront.shared.game.GameCommand;
 import com.twinfront.shared.game.GameEvent;
 import com.twinfront.shared.game.GameSnapshot;
 import com.twinfront.shared.game.GridCell;
+import com.twinfront.shared.game.FortificationRotation;
 import com.twinfront.shared.model.BuildingType;
 import com.twinfront.shared.model.ResourceType;
 import com.twinfront.shared.model.UnitType;
@@ -54,9 +55,19 @@ public final class GameWireAdapter {
                 commands.add(GameCommand.gather(id(payload, "unitId"), id(payload, "resourceNodeId")));
             }
             case BUILD -> {
-                fields(payload, "unitId", "buildingType", "x", "y");
-                commands.add(GameCommand.build(id(payload, "unitId"), buildingType(payload, "buildingType"),
-                        cell(payload, "x", "y")));
+                boolean rotated=payload.has("rotationDegrees");
+                if(rotated)fields(payload,"unitId","buildingType","x","y","rotationDegrees");
+                else fields(payload,"unitId","buildingType","x","y");
+                BuildingType building=buildingType(payload,"buildingType");
+                int rotation=0;
+                if(rotated){
+                    var value=payload.get("rotationDegrees");
+                    if(!value.isIntegralNumber()||!value.canConvertToInt())
+                        throw invalid("Invalid rotationDegrees");
+                    rotation=value.intValue();
+                }
+                if(!FortificationRotation.valid(building,rotation))throw invalid("Invalid rotationDegrees");
+                commands.add(GameCommand.build(id(payload,"unitId"),building,cell(payload,"x","y"),rotation));
             }
             case RESUME_BUILD -> {
                 fields(payload, "workerId", "buildingId");
@@ -143,6 +154,16 @@ public final class GameWireAdapter {
             if(d.targetId()==null)data.putNull("targetId");else data.put("targetId",entityId(d.targetId()));
             data.put("reason",d.reason().name());
         }
+        if(!event.hits().isEmpty()){
+            var hits=out.putArray("hits");
+            for(var hit:event.hits()){
+                var row=hits.addObject().put("sourceId",entityId(hit.sourceId()))
+                        .put("targetId",entityId(hit.targetId())).put("sourceType",hit.sourceType())
+                        .put("sourceOwner",hit.sourceOwner()).put("targetOwner",hit.targetOwner())
+                        .put("cooldownTicks",hit.cooldownTicks()).put("damage",hit.effectiveDamage());
+                putCell(row,"from",hit.from());putCell(row,"to",hit.to());
+            }
+        }
         return out;
     }
 
@@ -198,6 +219,7 @@ public final class GameWireAdapter {
                     .put("hp", b.hp()).put("maxHp", b.maxHp()).put("buildTicks", b.buildTicks())
                     .put("requiredBuildTicks", b.requiredBuildTicks()).put("complete", b.complete())
                     .put("gateOpen", b.gateOpen());
+            if(FortificationRotation.rotatable(b.type()))row.put("rotationDegrees",b.rotationDegrees());
             if(b.garrisonedCommanderId()==null)row.putNull("garrisonedCommanderId");
             else row.put("garrisonedCommanderId",entityId(b.garrisonedCommanderId()));
             ArrayNode queue = row.putArray("trainingQueue");

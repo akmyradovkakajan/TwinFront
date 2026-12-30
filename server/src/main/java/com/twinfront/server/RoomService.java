@@ -45,6 +45,11 @@ class RoomService {
     private final long loadingNanos;
     private final ReconnectRegistry reconnect = new ReconnectRegistry();
     private final RoomRetention retention;
+    @FunctionalInterface
+    interface EngineFactory {
+        GameEngine create(String roomId, GameEngine.PlayerSpec first, GameEngine.PlayerSpec second) throws IOException;
+    }
+    private final EngineFactory engineFactory;
     private static final long TICK_NANOS = 50_000_000L;
     private static final Set<String> COMMANDS = Set.of("MOVE_UNIT","GATHER","BUILD","RESUME_BUILD",
             "TRAIN","ATTACK","STOP","SURRENDER","SET_GATE","ENTER_KEEP","EXIT_KEEP");
@@ -55,6 +60,12 @@ class RoomService {
     }
     // Package-private timing seam for real TCP lifecycle regression; production remains 60 seconds.
     RoomService(OfficialMatchMetadata metadata, String assetVersion, long loadingNanos,long retentionNanos) {
+        this(metadata,assetVersion,loadingNanos,retentionNanos,GameEngine::createDefault);
+    }
+    // 仅包内测试注入确定性场景，正式启动路径始终加载官方地图。
+    RoomService(OfficialMatchMetadata metadata, String assetVersion, long loadingNanos,long retentionNanos,
+                EngineFactory engineFactory) {
+        this.engineFactory = java.util.Objects.requireNonNull(engineFactory);
         this.retention = new RoomRetention(retentionNanos);
         this.metadata = metadata;
         this.adapter = new GameWireAdapter(metadata);
@@ -228,7 +239,7 @@ class RoomService {
         if (r.loaded.size()!=2) { complete(s,m,action(s,m)); return; }
         try {
             var a=r.players.get(0); var b=r.players.get(1);
-            GameEngine engine=GameEngine.createDefault(r.id,new GameEngine.PlayerSpec(a.playerId,1,FactionType.valueOf(a.faction)),
+            GameEngine engine=engineFactory.create(r.id,new GameEngine.PlayerSpec(a.playerId,1,FactionType.valueOf(a.faction)),
                     new GameEngine.PlayerSpec(b.playerId,2,FactionType.valueOf(b.faction)));
             // 初始化可能耗时；不得在截止后开始。
             if (System.nanoTime()-r.loadDeadline>=0) {
@@ -348,9 +359,7 @@ class RoomService {
         var update=r.engine.advanceTick(); r.tick=update.tick();
         for (var item:update.events()) {
             if (item.type()==GameEvent.Type.GAME_OVER) continue; // 终局只发统一GAME_OVER
-            ObjectNode e=event(r,"GAME_EVENT");
-            e.set("payload",adapter.eventData(item));
-            r.broadcast(e);
+            r.broadcast(gameEventFrame(r,item));
         }
         if (update.snapshot()!=null) {
             sendSnapshot(r,update.snapshot(),null);
@@ -367,6 +376,11 @@ class RoomService {
                 for (ClientSession p:r.players) if(p.isClosed() && p.room==r) reset(p);
             }
         }
+    }
+
+    // 统一事件投影，保留Shared类型化驻守数据，不重定义Student 2规则。
+    synchronized ObjectNode gameEventFrame(Room room, GameEvent item) {
+        return event(room,"GAME_EVENT").set("payload",adapter.eventData(item));
     }
 
     private void sendSnapshot(Room r,com.twinfront.shared.game.GameSnapshot snap,ClientSession target) {
@@ -417,7 +431,21 @@ class RoomService {
         // 不缓存或日志输出明文令牌；旧令牌立即失效。
         send(s,reply);
         sendSnapshot(r,r.engine.snapshot(),s);
+        notifyOpponent(r,s,"PLAYER_RECONNECTED");
     }
+
+    private void notifyOpponent(Room r,ClientSession subject,String type) {
+        ObjectNode notice=event(r,"GAME_EVENT");
+        var payload=notice.withObject("/payload").put("eventType",type).put("playerId",subject.playerId)
+                .put("detail","PLAYER_DISCONNECTED".equals(type)?"Player disconnected":"Player reconnected");
+        if ("PLAYER_DISCONNECTED".equals(type)) payload.put("reconnectWindowSeconds",30);
+        for (ClientSession peer:r.players)
+            if (peer!=subject && peer.room==r && !peer.isClosed()) peer.send(notice);
+        broadcastUpdate(r,r.state()); // FR-059：同步双方连接状态，不公开令牌。
+    }
+
+
+
 
 
     private void hello(ClientSession s,ObjectNode m,ObjectNode p) {
@@ -495,13 +523,16 @@ class RoomService {
         Room r=s.room;
         if (r!=null && r.engine!=null && !r.finished) {
             // 保留槽位及玩法请求缓存；重复回调不延长30秒期限。
-            reconnect.markDisconnected(key(r,s.playerId),System.nanoTime());
+            if(reconnect.markDisconnected(key(r,s.playerId),System.nanoTime()))
+                notifyOpponent(r,s,"PLAYER_DISCONNECTED");
             return;
         }
         if(r!=null && r.finished) reset(s); // transport loss is not explicit confirmation
         else leave(s);
         s.responses.clear(); s.pendingCommands.clear(); s.requestTimes.clear(); s.heartbeatTimes.clear();
     }
+
+    synchronized boolean roomExists(String id) { return rooms.containsKey(id); }
 
     private boolean reserved(String id) {
         return rooms.values().stream().anyMatch(r->r.engine!=null && !r.finished &&
@@ -517,6 +548,7 @@ class RoomService {
             boolean both=retention.confirmLeave(room.id,s.playerId,System.nanoTime());
             reset(s);s.pendingCommands.clear();
             if(both)closeRoom(room);
+            else broadcastUpdate(room,"FINISHED");
             return;
         }
         if(room.loadingId!=null) cancelLoading(room,"LOAD_FAILED",false);

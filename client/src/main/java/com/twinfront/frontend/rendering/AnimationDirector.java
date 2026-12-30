@@ -1,10 +1,11 @@
 package com.twinfront.frontend.rendering;
 
 import java.util.*;
+import com.fasterxml.jackson.databind.JsonNode;
 
 /**
  * Presentation only. Uses accepted snapshots and explicit game events, never changes
- * coordinates, HP, commands, cooldowns, or server timing.
+ * authoritative coordinates, HP, commands, cooldowns, or server timing.
  */
 public final class AnimationDirector {
     public static final int FRAMES=8;
@@ -31,13 +32,15 @@ public final class AnimationDirector {
     }
     public void discardSounds(){sounds.clear();}
     private void startDeath(Death death,long now){
-        deaths.put(death.entity().id(),new Death(death.entity(),death.x(),death.y(),death.eventAt(),now,death.facing(),death.lastPose()));
-        if(death.entity().building())scheduleSound(now,SoundKind.COLLAPSE);
+        long impact=now;
+        for(var hit:pendingDamage.getOrDefault(death.entity().id(),List.of()))impact=Math.max(impact,hit.due());
+        deaths.put(death.entity().id(),new Death(death.entity(),death.x(),death.y(),death.eventAt(),impact,death.facing(),death.lastPose()));
+        if(death.entity().building())scheduleSound(impact,SoundKind.COLLAPSE);
     }
     private static final long SERVER_TICK_NS=50_000_000L; // SRS V1.4: 20 Hz
     static long attackDurationNanos(String type,int cooldownTicks){
         long desired=switch(type){
-            case "archer","horseArcher" -> 1_200_000_000L;
+            case "archer","horseArcher","tower" -> 1_200_000_000L;
             case "artillery" -> 2_400_000_000L;
             default -> ATTACK_NS;
         };
@@ -61,7 +64,7 @@ public final class AnimationDirector {
     }
     public record Projectile(String type,double fromX,double fromY,double toX,double toY,double progress) {}
     public record Muzzle(String seed,double fromX,double fromY,double toX,double toY,double progress){}
-    private record Pulse(long start,long duration,String facing,String type,double fromX,double fromY,double toX,double toY){}
+    private record Pulse(long start,long duration,String facing,String type,double fromX,double fromY,double toX,double toY,String targetId){}
     public enum ImpactKind { MELEE, ARROW, CANNON }
     public record Impact(ImpactKind kind,double x,double y,double progress,String seed){}
     private record Shot(String seed,Pulse pulse,ImpactKind kind,long releaseAt,long flight,long impactDuration){}
@@ -78,11 +81,21 @@ public final class AnimationDirector {
     private final Map<String,Long> hits=new HashMap<>();
     private final Map<String,Death> deaths=new HashMap<>();
     private final Map<String,Recent> recent=new HashMap<>();
+    private record PendingDamage(long tick,long due,int amount){}
+    private final Map<String,List<PendingDamage>> pendingDamage=new HashMap<>();
+    private final Map<String,Long> confirmedSources=new HashMap<>();
+    private final Map<String,SnapshotMotion.Position> impactPositions=new HashMap<>();
+    private record QueuedStrike(String source,String target,String type,int cooldown,int damage,
+                                double ax,double ay,double bx,double by,long tick,boolean audible){}
+    private final ArrayDeque<QueuedStrike> waitingStrikes=new ArrayDeque<>();
+    private static final Set<String> COMBAT_TYPES=Set.of("swordsman","archer","horseArcher","artillery","sultan","emperor","tower");
+    private boolean confirmedCombat;
     private long tick=-1;
     private boolean inGame=true;
 
     public void accept(LiveSnapshot snapshot,long now){
         if(snapshot.tick()<=tick)return;
+        activateConfirmed(snapshot.tick(),now);
         Map<String,LiveSnapshot.Entity> next=new HashMap<>();
         for(var e:snapshot.entities())next.put(e.id(),e);
         for(var e:current.values())if(!next.containsKey(e.id())&&!snapshot.hiddenCommanderIds().contains(e.id())){
@@ -101,16 +114,16 @@ public final class AnimationDirector {
         }
         // A commander entering a keep is not a death; never leave a stale body or attack pulse outside.
         for(String id:snapshot.hiddenCommanderIds()){
-            recent.remove(id);deaths.remove(id);attacks.remove(id);hits.remove(id);gaits.remove(id);workStarts.remove(id);transitions.remove(id);
+            recent.remove(id);deaths.remove(id);attacks.remove(id);hits.remove(id);pendingDamage.remove(id);gaits.remove(id);workStarts.remove(id);transitions.remove(id);
         }
         for(var e:next.values()){
             var old=current.get(e.id());
             if(old==null||!old.owner().equals(e.owner())||!old.sprite().type().equals(e.sprite().type()))continue;
-            if(e.sprite().hp()>0&&e.maxHp()>0&&e.sprite().hp()<old.sprite().hp())hits.put(e.id(),now);
+            if(!confirmedCombat&&e.sprite().hp()>0&&e.maxHp()>0&&e.sprite().hp()<old.sprite().hp())hits.put(e.id(),now);
             // A reset of the authoritative attack cooldown indicates an actual attack.
             // First snapshot, ordinary countdown, and movement orders never invent a hit.
             long expected=Math.max(0,old.cooldownRemaining()-(snapshot.tick()-tick));
-            if(e.unit()&&e.cooldownTicks()>0&&e.cooldownRemaining()>0&&e.cooldownRemaining()>expected
+            if(!confirmedCombat&&e.unit()&&e.cooldownTicks()>0&&e.cooldownRemaining()>0&&e.cooldownRemaining()>expected
                     &&("ATTACKING".equals(e.state())||"ATTACKING".equals(old.state()))){
                 var target=next.get(e.targetId());
                 if(target==null)target=current.get(old.targetId());
@@ -118,7 +131,7 @@ public final class AnimationDirector {
                     var a=e.sprite();var b=target.sprite();
                     var pulse=new Pulse(now,attackDurationNanos(a.type(),e.cooldownTicks()),face(e,target),a.type(),a.x(),a.y(),
                             Math.max(b.x(),Math.min(a.x(),b.x()+b.width()-1)),
-                            Math.max(b.y(),Math.min(a.y(),b.y()+b.height()-1)));
+                            Math.max(b.y(),Math.min(a.y(),b.y()+b.height()-1)),null);
                     attacks.put(e.id(),pulse);
                     addShot(e.id()+":"+snapshot.tick(),pulse);
                     // Both clients hear a confirmed combat release when either participant owns it.
@@ -134,7 +147,89 @@ public final class AnimationDirector {
         current.clear();current.putAll(next);tick=snapshot.tick();inGame="IN_GAME".equals(snapshot.status());
         workStarts.keySet().removeIf(id -> !current.containsKey(id) || !working(current.get(id)));
         gaits.keySet().retainAll(current.keySet());transitions.retain(current.keySet());
-        prune(now);
+        advanceDamage(now);prune(now);
+    }
+
+    /**
+     * The server has already applied every strike. Only confirmed events create exact
+     * shot/impact timelines; snapshots still own all HP, selection and game rules.
+     * The TCP stream delivers the batch before the snapshot containing its damage.
+     */
+    public void confirmedHits(JsonNode rows,long serverTick,String playerId){
+        if(serverTick<=tick||!rows.isArray()||rows.size()>64)return;
+        for(var row:rows){
+            String source=row.path("sourceId").asText(),target=row.path("targetId").asText(),type=row.path("sourceType").asText();
+            int cd=row.path("cooldownTicks").asInt(),damage=row.path("damage").asInt(-1);
+            if(source.isBlank()||target.isBlank()||source.equals(target)||cd<=0||damage<0||
+                    !COMBAT_TYPES.contains(type)||
+                    !row.path("from").path("x").isIntegralNumber()||!row.path("from").path("y").isIntegralNumber()||
+                    !row.path("to").path("x").isIntegralNumber()||!row.path("to").path("y").isIntegralNumber())continue;
+            if(confirmedSources.getOrDefault(source,-1L)>=serverTick)continue;
+            confirmedSources.put(source,serverTick);confirmedCombat=true;
+            double ax=row.path("from").path("x").asInt(),ay=row.path("from").path("y").asInt();
+            double bx=row.path("to").path("x").asInt(),by=row.path("to").path("y").asInt();
+            // No damage or effect is shown before the snapshot that contains the hit.
+            boolean audible=Objects.equals(playerId,row.path("sourceOwner").asText())||Objects.equals(playerId,row.path("targetOwner").asText());
+            waitingStrikes.addLast(new QueuedStrike(source,target,type,cd,damage,ax,ay,bx,by,serverTick,audible));
+        }
+    }
+    private void activateConfirmed(long snapshotTick,long now){
+        var it=waitingStrikes.iterator();
+        while(it.hasNext()){
+            var hit=it.next();
+            if(hit.tick()>snapshotTick)continue;
+            it.remove();
+            var pulse=new Pulse(now,attackDurationNanos(hit.type(),hit.cooldown()),
+                    SpriteDirection.fromVector(hit.bx()-hit.ax(),hit.by()-hit.ay(),"SOUTH"),
+                    hit.type(),hit.ax(),hit.ay(),hit.bx(),hit.by(),hit.target());
+            if(!"tower".equals(hit.type()))attacks.put(hit.source(),pulse);
+            var shot=addShot(hit.source()+":"+hit.tick(),pulse);
+            long due=now+shot.releaseAt()+shot.flight();
+            if(hit.damage()>0)pendingDamage.computeIfAbsent(hit.target(),k->new ArrayList<>()).add(new PendingDamage(hit.tick(),due,hit.damage()));
+            if(hit.audible())scheduleSound(now+shot.releaseAt(),switch(shot.kind()){
+                case CANNON -> SoundKind.CANNON;case ARROW -> SoundKind.ARROW;case MELEE -> SoundKind.MELEE;
+            });
+        }
+    }
+    /** Undo only confirmed damage that is already present in the received snapshot but not yet shown. */
+    private int displayHp(String id,int hp,int maxHp,long now){
+        long value=hp;
+        for(var hit:pendingDamage.getOrDefault(id,List.of()))if(hit.tick()<=tick&&hit.due()>now)value+=hit.amount();
+        return (int)Math.min(maxHp,Math.max(0L,value));
+    }
+    public int displayHp(LiveSnapshot.Entity entity,long now){
+        return entity.maxHp()>0?displayHp(entity.id(),entity.sprite().hp(),entity.maxHp(),now):entity.sprite().hp();
+    }
+    public PreviewMap.MapObject displaySprite(LiveSnapshot.Entity e,long now){
+        return spriteWithHp(e.sprite(),displayHp(e,now));
+    }
+    private static PreviewMap.MapObject spriteWithHp(PreviewMap.MapObject o,int hp){
+        return o.hp()==hp?o:new PreviewMap.MapObject(o.type(),o.x(),o.y(),o.slot(),o.width(),o.height(),o.amount(),o.category(),o.faction(),hp,o.rotationDegrees(),o.gateOpen());
+    }
+    private void advanceDamage(long now){
+        var it=pendingDamage.entrySet().iterator();
+        while(it.hasNext()){
+            var entry=it.next();
+            entry.getValue().removeIf(hit->{
+                if(hit.tick()>tick||hit.due()>now)return false;
+                if(current.containsKey(entry.getKey()))hits.merge(entry.getKey(),hit.due(),Math::max);
+                return true;
+            });
+            if(entry.getValue().isEmpty())it.remove();
+        }
+    }
+    /** Still-standing presentation of entities already removed by authority; never selectable. */
+    public List<Ghost> awaitingImpact(long now){
+        var list=new ArrayList<Ghost>();
+        for(var d:deaths.values())if(d.start()!=Long.MIN_VALUE&&now<d.start()&&!current.containsKey(d.entity().id())){
+            var e=d.entity();int hp=displayHp(e.id(),0,e.maxHp(),now);
+            if(hp>0){
+                var sprite=spriteWithHp(e.sprite(),hp);
+                var held=new LiveSnapshot.Entity(e.id(),e.owner(),sprite,e.maxHp(),e.state(),e.facing(),e.buildTicks(),e.requiredBuildTicks(),e.complete(),e.queue(),e.targetId(),e.range(),e.cooldownTicks(),e.cooldownRemaining());
+                list.add(new Ghost(held,d.x(),d.y(),-1,d.facing(),visual(held,null,now)));
+            }
+        }
+        return list;
     }
 
     public void event(String type,String id,SnapshotMotion motion,long now){
@@ -153,18 +248,19 @@ public final class AnimationDirector {
         recent.remove(id);
     }
     /** Attack confirmation owns the effect timeline even when the shooter disappears. */
-    private void addShot(String seed,Pulse p){
+    private Shot addShot(String seed,Pulse p){
         ImpactKind kind=switch(p.type()){
             case "artillery" -> ImpactKind.CANNON;
-            case "archer","horseArcher" -> ImpactKind.ARROW;
+            case "archer","horseArcher","tower" -> ImpactKind.ARROW;
             default -> ImpactKind.MELEE;
         };
         long release=Math.round(p.duration()*RELEASE);
         long flight=kind==ImpactKind.MELEE?0:Math.max(1,Math.min(p.duration()-release,
                 kind==ImpactKind.CANNON?380_000_000L:300_000_000L));
         long impact=kind==ImpactKind.CANNON?850_000_000L:kind==ImpactKind.ARROW?270_000_000L:240_000_000L;
-        if(shots.size()>=MAX_SHOTS)shots.removeFirst();
-        shots.addLast(new Shot(seed,p,kind,release,flight,impact));
+        if(shots.size()>=MAX_SHOTS)impactPositions.remove(shots.removeFirst().seed());
+        var shot=new Shot(seed,p,kind,release,flight,impact);
+        shots.addLast(shot);return shot;
     }
     public AnimationQuality.PoseBlend presentation(LiveSnapshot.Entity e,SnapshotMotion motion,long now){
         var v=visual(e,motion,now);
@@ -200,6 +296,13 @@ public final class AnimationDirector {
         String facing=motion==null?e.facing():motion.facing(e,now);
         var hit=hits.get(e.id());
         double hitProgress=hit!=null&&now-hit<HIT_NS?Math.max(0,(now-hit)/(double)HIT_NS):1;
+        var confirmed=attacks.get(e.id());
+        // A confirmed swing/shot wins over the residual interpolation of the last step.
+        if(confirmed!=null&&confirmed.targetId()!=null&&now-confirmed.start()<confirmed.duration()*RELEASE){
+            double progress=Math.max(0,(now-confirmed.start())/(double)confirmed.duration());
+            gaits.remove(e.id());workStarts.remove(e.id());
+            return new Visual(Clip.ATTACK,frame(progress),confirmed.facing(),progress,hitProgress);
+        }
         if(e.unit()&&motion!=null&&motion.moving(e,now)){
             // Advance the gait by displayed travel distance, not server packets or repaint count.
             // Turns retain phase; large authoritative corrections do not fabricate a walk.
@@ -226,7 +329,7 @@ public final class AnimationDirector {
         if(pulse!=null&&now-pulse.start()<pulse.duration()){
             gaits.remove(e.id());workStarts.remove(e.id());
             double progress=Math.max(0,(now-pulse.start())/(double)pulse.duration());
-            return new Visual(Clip.ATTACK,frame(progress),aiming&&progress<RELEASE?facing:pulse.facing(),progress,hitProgress);
+            return new Visual(Clip.ATTACK,frame(progress),pulse.targetId()==null&&aiming&&progress<RELEASE?facing:pulse.facing(),progress,hitProgress);
         }
         if(working(e)){
             gaits.remove(e.id());
@@ -260,14 +363,25 @@ public final class AnimationDirector {
     static double loop(double phase){return phase-Math.floor(phase);}
     static int frame(double phase){return Math.max(0,Math.min(FRAMES-1,(int)(phase*FRAMES)));}
 
-    public List<Projectile> projectiles(long now){
+    private SnapshotMotion.Position aim(Pulse p,SnapshotMotion motion,long now){
+        if(p.targetId()!=null){
+            var e=current.get(p.targetId());
+            if(e!=null&&e.unit())return motion==null?new SnapshotMotion.Position(e.sprite().x(),e.sprite().y()):motion.position(e,now);
+            var d=deaths.get(p.targetId());
+            if(d!=null&&d.entity().unit())return new SnapshotMotion.Position(d.x(),d.y());
+        }
+        return new SnapshotMotion.Position(p.toX(),p.toY());
+    }
+    public List<Projectile> projectiles(long now){return projectiles(now,null);}
+    public List<Projectile> projectiles(long now,SnapshotMotion motion){
         var list=new ArrayList<Projectile>();
         for(var shot:shots){
             if(shot.flight()==0)continue;
             var p=shot.pulse();
             long elapsed=now-p.start()-shot.releaseAt();
             if(elapsed<0||elapsed>=shot.flight())continue;
-            list.add(new Projectile(p.type(),p.fromX(),p.fromY(),p.toX(),p.toY(),elapsed/(double)shot.flight()));
+            var to=aim(p,motion,now);
+            list.add(new Projectile(p.type(),p.fromX(),p.fromY(),to.x(),to.y(),elapsed/(double)shot.flight()));
         }
         return list;
     }
@@ -283,34 +397,40 @@ public final class AnimationDirector {
         }
         return list;
     }
-    public List<Impact> impacts(long now){
+    public List<Impact> impacts(long now){return impacts(now,null);}
+    public List<Impact> impacts(long now,SnapshotMotion motion){
         var list=new ArrayList<Impact>();
         for(var shot:shots){
             var p=shot.pulse();
             long elapsed=now-p.start()-shot.releaseAt()-shot.flight();
             if(elapsed<0||elapsed>=shot.impactDuration())continue;
-            list.add(new Impact(shot.kind(),p.toX(),p.toY(),elapsed/(double)shot.impactDuration(),shot.seed()));
+            var to=impactPositions.computeIfAbsent(shot.seed(),k->aim(p,motion,now));
+            list.add(new Impact(shot.kind(),to.x(),to.y(),elapsed/(double)shot.impactDuration(),shot.seed()));
         }
         return list;
     }
     public List<Ghost> ghosts(long now){
         var list=new ArrayList<Ghost>();
-        for(var d:deaths.values())if(d.start()!=Long.MIN_VALUE&&!current.containsKey(d.entity().id())&&now-d.start()<destructionDuration(d.entity()))
+        for(var d:deaths.values())if(d.start()!=Long.MIN_VALUE&&now>=d.start()&&!current.containsKey(d.entity().id())&&now-d.start()<destructionDuration(d.entity()))
             list.add(new Ghost(d.entity(),d.x(),d.y(),Math.max(0,(now-d.start())/(double)destructionDuration(d.entity())),d.facing(),d.lastPose()));
         return list;
     }
     public boolean active(long now){
-        prune(now);
-        return !gaits.isEmpty()||!attacks.isEmpty()||!hits.isEmpty()||!deaths.isEmpty()||!shots.isEmpty()
+        advanceDamage(now);prune(now);
+        return !pendingDamage.isEmpty()||!gaits.isEmpty()||!attacks.isEmpty()||!hits.isEmpty()||!deaths.isEmpty()||!shots.isEmpty()
                 ||transitions.active(now)||current.values().stream().anyMatch(this::working);
     }
     private void prune(long now){
-        attacks.entrySet().removeIf(x->now-x.getValue().start()>=x.getValue().duration()||!current.containsKey(x.getKey()));
+        attacks.entrySet().removeIf(x->now-x.getValue().start()>=x.getValue().duration());
         hits.entrySet().removeIf(x->now-x.getValue()>=HIT_NS||!current.containsKey(x.getKey()));
         deaths.entrySet().removeIf(x->x.getValue().start()==Long.MIN_VALUE
                 ?now-x.getValue().eventAt()>=5_000_000_000L:now-x.getValue().start()>=destructionDuration(x.getValue().entity()));
         recent.entrySet().removeIf(x->now-x.getValue().time()>=2_000_000_000L);
-        shots.removeIf(x->now-x.pulse().start()>=x.releaseAt()+x.flight()+x.impactDuration());
+        shots.removeIf(x->{
+            if(now-x.pulse().start()<x.releaseAt()+x.flight()+x.impactDuration())return false;
+            impactPositions.remove(x.seed());return true;
+        });
+        confirmedSources.entrySet().removeIf(x->x.getValue()<tick-120&&!current.containsKey(x.getKey()));
     }
-    public void clear(){current.clear();attacks.clear();hits.clear();deaths.clear();recent.clear();gaits.clear();workStarts.clear();shots.clear();sounds.clear();transitions.clear();tick=-1;inGame=true;}
+    public void clear(){current.clear();attacks.clear();hits.clear();deaths.clear();recent.clear();gaits.clear();workStarts.clear();shots.clear();sounds.clear();transitions.clear();pendingDamage.clear();confirmedSources.clear();waitingStrikes.clear();impactPositions.clear();confirmedCombat=false;tick=-1;inGame=true;}
 }

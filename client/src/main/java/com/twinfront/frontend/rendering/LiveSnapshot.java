@@ -74,7 +74,8 @@ public record LiveSnapshot(long tick,int ownSlot,int activePopulation,int reserv
         List<Training> queue=new ArrayList<>();
         for(JsonNode t:n.path("trainingQueue"))queue.add(new Training(t.path("unitType").asText(),t.path("remainingTicks").asInt(),t.path("reservedPopulation").asInt()));
         return new Entity(n.path(id).asText(),owner,new PreviewMap.MapObject(n.path("type").asText(),
-                xy.path("x").asInt(),xy.path("y").asInt(),slot,w,h,0,category,faction,n.path("hp").asInt()),
+                xy.path("x").asInt(),xy.path("y").asInt(),slot,w,h,0,category,faction,n.path("hp").asInt(),
+                FortificationVisual.readRotation(n), "gate".equals(n.path("type").asText())&&n.path("gateOpen").asBoolean()),
                 n.path("maxHp").asInt(),n.path("state").asText("IDLE"),n.path("facing").asText("SOUTH"),
                 n.path("buildTicks").asInt(),n.path("requiredBuildTicks").asInt(),
                 n.path("complete").asBoolean(true),queue,n.path("targetId").asText(""),n.path("range").asInt(),

@@ -39,21 +39,26 @@ public final class GameEngine {
     private static final class U extends Entity {
         final UnitType type; final UnitConfig cfg;
         UnitState state=UnitState.IDLE; Facing facing=Facing.SOUTH;
-        Long target; GridCell destination, groupAnchor;
+        Long target, pendingKeep, garrisonedIn; GridCell destination, groupAnchor;
         final Deque<GridCell> path=new ArrayDeque<>();
         double moveCredit;
         int gatherTicks, cooldown, groupRadius;
-        long retryPathAt, blockedSince;
+        long retryPathAt, blockedSince, autoScanAt;
+        GridCell autoOrigin;
+        boolean autoHold;
         U(long id,PlayerData owner,GridCell p,UnitType t,UnitConfig cfg) {
             super(id,owner,p,cfg.hp);type=t;this.cfg=cfg;
         }
     }
     private static final class B extends Entity {
-        final BuildingType type; final BuildingConfig cfg;
-        int progress, cooldown; Long builder; boolean open;
+        final BuildingType type; final BuildingConfig cfg; final int rotationDegrees;
+        int progress, cooldown; Long builder, garrisonedCommander; boolean open;
         final Deque<TrainingReservation> queue=new ArrayDeque<>();
         B(long id,PlayerData owner,GridCell p,BuildingType t,BuildingConfig cfg) {
-            super(id,owner,p,cfg.hp);type=t;this.cfg=cfg;
+            this(id,owner,p,t,cfg,0);
+        }
+        B(long id,PlayerData owner,GridCell p,BuildingType t,BuildingConfig cfg,int rotationDegrees) {
+            super(id,owner,p,cfg.hp);type=t;this.cfg=cfg;this.rotationDegrees=rotationDegrees;
         }
         GridCell topLeft() { return pos; }
         List<GridCell> cells() {
@@ -215,7 +220,7 @@ public final class GameEngine {
     private BuildingConfig bc(BuildingType t){return config.buildings.get(key(t));}
     private int duration(B b){return b.cfg.buildTimeSeconds*config.tickRate;}
     private boolean complete(B b){return b.progress>=duration(b);}
-    private int cooldown(int ms){return (ms+config.tickMs-1)/config.tickMs;}
+    private int cooldown(int ms){return (int)(((long)ms+config.tickMs-1)/config.tickMs);}
     private void add(B b){buildings.put(b.id,b);for(GridCell p:b.cells())buildingAt.put(p,b);}
     private U spawn(PlayerData p,UnitType t,GridCell pos){U u=new U(++lastId,p,pos,t,uc(t));units.put(u.id,u);unitAt.put(pos,u);return u;}
     private boolean passable(GridCell p,U self){
@@ -262,13 +267,13 @@ public final class GameEngine {
         if(u.state==UnitState.BUILDING && u.target!=null){
             B b=buildings.get(u.target);if(b!=null&&Objects.equals(b.builder,u.id))b.builder=null;
         }
-        u.state=UnitState.IDLE;u.path.clear();u.target=null;u.destination=null;u.groupAnchor=null;u.groupRadius=0;u.blockedSince=0;u.moveCredit=0;u.gatherTicks=0;u.retryPathAt=0;
+        u.autoOrigin=null;u.autoScanAt=Math.max(u.autoScanAt,tick+1);u.pendingKeep=null;u.state=UnitState.IDLE;u.path.clear();u.target=null;u.destination=null;u.groupAnchor=null;u.groupRadius=0;u.blockedSince=0;u.moveCredit=0;u.gatherTicks=0;u.retryPathAt=0;
     }
     private void order(U u,UnitState state,Long target,GridCell goal,List<GridCell> path){
-        idle(u);u.state=state;u.target=target;u.destination=goal;u.path.addAll(path);
+        idle(u);u.autoHold=false;u.state=state;u.target=target;u.destination=goal;u.path.addAll(path);
     }
     private List<GridCell> find(U u,Predicate<GridCell> goal){return Pathfinder.find(world,u.pos,goal,p->passable(p,u));}
-    private Entity entity(long id){Entity e=units.get(id);return e!=null?e:buildings.get(id);}
+    private Entity entity(long id){Entity e=units.get(id);return e instanceof U u&&u.state==UnitState.GARRISONED?null:e!=null?e:buildings.get(id);}
     private int distance(GridCell p,Entity e){return e instanceof B b?b.distance(p):p.distance(e.pos);}
     private CommandResult ownerError(Entity e,PlayerData p){return p==null?reject(BAD_REQUEST,"Invalid player"):e==null?reject(BAD_REQUEST,"Entity no longer exists"):e.owner!=p?reject(NOT_OWNER,"Entity belongs to another player"):null;}
 
@@ -283,13 +288,17 @@ public final class GameEngine {
             return c.type()==GameCommand.Type.TRAIN?train(b,c.unitType()):gate(b,c.open());
         }
         U u=units.get(c.actorId());CommandResult err=ownerError(u,p);if(err!=null)return err;
+        if(u.state==UnitState.GARRISONED&&c.type()!=GameCommand.Type.EXIT_KEEP)
+            return reject(INVALID_GARRISON,"Commander is inside Keep");
         return switch(c.type()){
+            case ENTER_KEEP -> enterKeep(u,c.targetId());
+            case EXIT_KEEP -> exitKeep(u,c.targetId());
             case MOVE_UNIT -> move(u,c.position());
             case GATHER -> gather(u,c.targetId());
-            case BUILD -> build(u,c.buildingType(),c.position(),false);
+            case BUILD -> build(u,c.buildingType(),c.position(),c.rotationDegrees(),false);
             case RESUME_BUILD -> resume(u,c.targetId());
             case ATTACK -> attack(u,c.targetId());
-            case STOP -> {idle(u);yield CommandResult.ok();}
+            case STOP -> {idle(u);u.autoHold=true;yield CommandResult.ok();}
             default -> reject(BAD_REQUEST,"Unsupported command");
         };
     }
@@ -324,13 +333,14 @@ public final class GameEngine {
         // 规划阶段允许经过同一批合法成员当前所在格（这些单位将移动）。
         // 实际每一步仍必须通过 passable 检查，不能穿过任何占位。
         Set<U> selected=new HashSet<>();
-        for(Long id:sorted){U member=units.get(id);if(member!=null&&member.owner==players.get(playerId))selected.add(member);}
+        for(Long id:sorted){U member=units.get(id);if(member!=null&&member.state!=UnitState.GARRISONED&&member.owner==players.get(playerId))selected.add(member);}
         // 目标区域随有效成员数扩大，区域外可达格不作为命令成功的依据。
         int targetRadius=Math.max(4,(int)Math.ceil(Math.sqrt(selected.size()))+2);
         for(Long id:sorted){
             U u=units.get(id);
             CommandResult err=outcome!=null?reject(MATCH_ENDED,"Match finished"):ownerError(u,players.get(playerId));
             if(err!=null){results.put(id,err);continue;}
+            if(u.state==UnitState.GARRISONED){results.put(id,reject(INVALID_GARRISON,"Commander is inside Keep"));continue;}
             if(!world.contains(target)){results.put(id,reject(INVALID_POSITION,"Destination outside map"));continue;}
             Set<GridCell> reservedGoals=new HashSet<>();
             for(U other:units.values())if(other!=u&&other.state==UnitState.MOVING&&other.destination!=null)reservedGoals.add(other.destination);
@@ -362,9 +372,10 @@ public final class GameEngine {
     }
     public synchronized CommandResult previewBuild(String playerId,long worker,BuildingType type,GridCell p){
         if(outcome!=null)return reject(MATCH_ENDED,"Match finished");
-        U u=units.get(worker);CommandResult err=ownerError(u,players.get(playerId));return err!=null?err:build(u,type,p,true);
+        U u=units.get(worker);CommandResult err=ownerError(u,players.get(playerId));return err!=null?err:u.state==UnitState.GARRISONED?reject(INVALID_GARRISON,"Commander is inside Keep"):build(u,type,p,0,true);
     }
-    private CommandResult build(U u,BuildingType type,GridCell p,boolean preview){
+    private CommandResult build(U u,BuildingType type,GridCell p,int rotationDegrees,boolean preview){
+        if(!FortificationRotation.valid(type,rotationDegrees))return reject(BAD_REQUEST,"Invalid construction rotation");
         if(u.type!=UnitType.WORKER)return reject(BAD_REQUEST,"Only workers build");
         if(u.state!=UnitState.IDLE)return reject(INVALID_STATE,"Worker must be idle");
         if(type==null||type==BuildingType.KEEP||bc(type)==null)return reject(BAD_REQUEST,"Keep cannot be rebuilt");
@@ -375,7 +386,7 @@ public final class GameEngine {
         // 在创建占地列表前确认完整矩形位于地图内，避免错误配置或坐标溢出。
         if(p.x()>world.width()-cfg.footprintW||p.y()>world.height()-cfg.footprintH)
             return reject(INVALID_POSITION,"Footprint outside map");
-        B b=new B(lastId+1,u.owner,p,type,cfg);Set<GridCell> footprint=new HashSet<>(b.cells());
+        B b=new B(lastId+1,u.owner,p,type,cfg,rotationDegrees);Set<GridCell> footprint=new HashSet<>(b.cells());
         for(GridCell cell:footprint){
             if(!world.contains(cell))return reject(INVALID_POSITION,"Footprint outside map");
             if(!world.buildable(cell)||buildingAt.containsKey(cell)||unitAt.containsKey(cell))return reject(INVALID_POSITION,"Footprint blocked");
@@ -431,7 +442,106 @@ public final class GameEngine {
         order(u,UnitState.ATTACKING,id,null,path);faceTarget(u,e);return CommandResult.ok();
     }
 
+    /** 入堡接受后由权威路径移动到己方完工主堡相邻格，驻守关系在同一 Tick 内更新。 */
+    private CommandResult enterKeep(U u,long id){
+        B b=buildings.get(id);
+        if(b!=null&&b.owner!=u.owner)return reject(NOT_OWNER,"Keep belongs to another player");
+        if(!config.commanderGarrison||!isCommander(u.type)||b==null||b.type!=BuildingType.KEEP
+                ||!complete(b)||b.garrisonedCommander!=null)
+            return reject(INVALID_GARRISON,"Invalid commander or Keep");
+        List<GridCell> path=find(u,p->b.distance(p)==1);
+        if(path==null)return reject(NO_PATH,"No route to Keep");
+        order(u,UnitState.MOVING,null,path.isEmpty()?u.pos:path.getLast(),path);
+        u.pendingKeep=b.id;
+        return CommandResult.ok();
+    }
+    private CommandResult exitKeep(U u,long id){
+        B b=buildings.get(id);
+        if(b!=null&&b.owner!=u.owner)return reject(NOT_OWNER,"Keep belongs to another player");
+        if(b==null||u.state!=UnitState.GARRISONED||!Objects.equals(u.garrisonedIn,id)
+                ||!Objects.equals(b.garrisonedCommander,u.id))
+            return reject(INVALID_GARRISON,"Commander is not inside this Keep");
+        GridCell exit=exitCell(b,null);
+        if(exit==null)return reject(NO_PATH,"No free Keep exit");
+        leaveKeep(u,b,exit,null);
+        return CommandResult.ok();
+    }
+    /** 只允许空闲且不被建筑占用的正交相邻格；距离并列时固定 x、y 顺序。 */
+    private GridCell exitCell(B b,U enemy){
+        Set<GridCell> perimeter=new HashSet<>();
+        for(GridCell c:b.cells())for(GridCell n:Pathfinder.neighbors(c))if(b.distance(n)==1)perimeter.add(n);
+        return perimeter.stream().filter(p->passable(p,null)&&!buildingAt.containsKey(p)&&!destinationReserved(p,null))
+                .min(Comparator.comparingInt((GridCell p)->enemy==null?0:p.distance(enemy.pos))
+                        .thenComparingInt(GridCell::x).thenComparingInt(GridCell::y)).orElse(null);
+    }
+    private void leaveKeep(U u,B b,GridCell exit,U enemy){
+        u.garrisonedIn=null;b.garrisonedCommander=null;idle(u);
+        u.pos=exit;unitAt.put(exit,u);
+        if(enemy!=null){
+            // 自动迎敌使用普通追击和攻击规则，不改变射程、冷却及伤害。
+            var path=find(u,p->distance(p,enemy)<=u.cfg.attackRange);
+            if(path!=null){order(u,UnitState.ATTACKING,enemy.id,null,path);faceTarget(u,enemy);}
+            else {order(u,UnitState.ATTACKING,enemy.id,null,List.of());faceTarget(u,enemy);}
+        }
+        events.add(GameEvent.commanderExited(++lastEventId,tick,u.owner.spec.playerId(),u.id,b.id,
+                enemy==null?null:enemy.id,enemy==null?GameEvent.ExitReason.MANUAL:GameEvent.ExitReason.AUTO_DEFEND));
+    }
+    private void enterArrived(U u,B b){
+        idle(u);unitAt.remove(u.pos,u);u.pos=null;
+        u.state=UnitState.GARRISONED;u.garrisonedIn=b.id;b.garrisonedCommander=u.id;
+    }
+    private void autoDefendTick(){
+        for(B b:buildings.values()){
+            if(b.garrisonedCommander==null)continue;
+            U u=units.get(b.garrisonedCommander);
+            U enemy=units.values().stream().filter(v->v.owner!=b.owner&&v.pos!=null&&
+                    b.distance(v.pos)<=config.commanderAutoExitRange)
+                    .min(Comparator.comparingInt((U v)->b.distance(v.pos)).thenComparingLong(v->v.id)).orElse(null);
+            if(enemy==null)continue;
+            GridCell exit=exitCell(b,enemy);
+            if(exit!=null)leaveKeep(u,b,exit,enemy);
+        }
+    }
+    /** Automatic orders are local, bounded and never replace player-issued work/movement/attack. */
+    private static final int AUTO_NOTICE=4, AUTO_SCAN_INTERVAL=5;
+    private int autoLeash(U u){return Math.max(9,u.cfg.attackRange+4);}
+    private boolean autoEligible(U u){
+        return u.state==UnitState.IDLE&&!u.autoHold&&u.hp>0&&u.pos!=null&&u.cfg.attack>0;
+    }
+    private List<GridCell> autoRoute(U u,Entity enemy,GridCell origin){
+        if(distance(u.pos,enemy)<=u.cfg.attackRange)return List.of();
+        return Pathfinder.find(world,u.pos,p->distance(p,enemy)<=u.cfg.attackRange,
+                p->origin.distance(p)<=autoLeash(u)&&passable(p,u));
+    }
+    private boolean startAutoAttack(U defender,Entity enemy){
+        if(!autoEligible(defender)||enemy==null||enemy.hp<=0||enemy.pos==null||enemy.owner==defender.owner)return false;
+        GridCell origin=defender.pos;
+        if(distance(origin,enemy)>autoLeash(defender)+defender.cfg.attackRange)return false;
+        var route=autoRoute(defender,enemy,origin);
+        if(route==null)return false;
+        order(defender,UnitState.ATTACKING,enemy.id,null,route);
+        defender.autoOrigin=origin;faceTarget(defender,enemy);return true;
+    }
+    private void autoEngageTick(){
+        for(U u:units.values()){
+            if(!autoEligible(u)||tick<u.autoScanAt)continue;
+            u.autoScanAt=tick+AUTO_SCAN_INTERVAL;
+            int radius=Math.max(AUTO_NOTICE,u.cfg.attackRange);
+            // Deterministic closest enemy, only living armed ground units. No automatic worker harassment or building siege.
+            U best=null;int closest=Integer.MAX_VALUE;
+            for(U v:units.values()){
+                if(v.owner==u.owner||v.pos==null||v.hp<=0||v.cfg.attack<=0)continue;
+                int d=u.pos.distance(v.pos);
+                if(d<=radius&&(d<closest||d==closest&&(best==null||v.id<best.id))){best=v;closest=d;}
+            }
+            if(best!=null)startAutoAttack(u,best);
+        }
+    }
     private Predicate<GridCell> goal(U u){
+        if(u.pendingKeep!=null){
+            B b=buildings.get(u.pendingKeep);
+            return b==null||b.garrisonedCommander!=null?null:p->b.distance(p)==1;
+        }
         return switch(u.state){
             case MOVING -> u.destination::equals;
             case GATHERING -> {R r=nodes.get(u.target);yield r==null||r.remaining==0?null:p->p.distance(r.pos)==1;}
@@ -442,14 +552,25 @@ public final class GameEngine {
     }
     private void moveTick(U u){
         if(u.state==UnitState.IDLE||u.state==UnitState.GARRISONED)return;
+        if(u.autoOrigin!=null){
+            Entity enemy=entity(u.target);
+            if(enemy==null||enemy.pos==null||distance(u.autoOrigin,enemy)>autoLeash(u)+u.cfg.attackRange){
+                idle(u);return;
+            }
+        }
         Predicate<GridCell> goal=goal(u);if(goal==null){idle(u);return;}
-        if(goal.test(u.pos)){u.path.clear();u.moveCredit=0;if(u.state==UnitState.MOVING)idle(u);return;}
+        if(goal.test(u.pos)){
+            if(u.pendingKeep!=null){enterArrived(u,buildings.get(u.pendingKeep));return;}
+            u.path.clear();u.moveCredit=0;if(u.state==UnitState.MOVING)idle(u);return;
+        }
         if(u.path.isEmpty()||!canStep(u,u.path.peek())||!goal.test(u.path.peekLast())){
             u.path.clear();
             if(tick<u.retryPathAt)return;
-            List<GridCell> path=u.state==UnitState.MOVING
-                    ?Pathfinder.to(world,u.pos,u.destination,p->passable(p,u)):find(u,goal);
+            List<GridCell> path=u.state==UnitState.MOVING&&u.pendingKeep==null
+                    ?Pathfinder.to(world,u.pos,u.destination,p->passable(p,u))
+                    :u.autoOrigin!=null?autoRoute(u,entity(u.target),u.autoOrigin):find(u,goal);
             if(path==null){
+                if(u.autoOrigin!=null){idle(u);return;}
                 // 群体目标在密集队形中可能被已到位成员完全围住。
                 // 先等待临时阻挡；持续5秒不可达时，重新选择靠近原群体锚点的独立可达格。
                 if(u.blockedSince==0)u.blockedSince=tick;
@@ -480,7 +601,10 @@ public final class GameEngine {
             u.path.remove();u.moveCredit-=cost;
             face(u,n);
             unitAt.remove(u.pos);u.pos=n;unitAt.put(n,u);
-            if(goal.test(n)){u.path.clear();u.moveCredit=0;if(u.state==UnitState.MOVING)idle(u);break;}
+            if(goal.test(n)){
+                if(u.pendingKeep!=null){enterArrived(u,buildings.get(u.pendingKeep));break;}
+                u.path.clear();u.moveCredit=0;if(u.state==UnitState.MOVING)idle(u);break;
+            }
         }
     }
     private boolean alternativeStopAllowed(U u){
@@ -530,8 +654,22 @@ public final class GameEngine {
             emit(GameEvent.Type.UNIT_TRAINED,u.id,b.owner.spec.playerId(),t.type.name());
         }
     }
+    private void confirmedStrike(Entity source,Entity target,int attack,int cooldownTicks,
+                                 Map<Entity,Long> damage,List<GameEvent.CombatStrike> hits){
+        int effective=(int)Math.min(attack,Math.max(0L,target.hp-damage.getOrDefault(target,0L)));
+        damage.merge(target,(long)attack,Long::sum);
+        GridCell from=source.pos;
+        if(source instanceof B b)from=new GridCell(b.pos.x()+b.cfg.footprintW/2,b.pos.y()+b.cfg.footprintH/2);
+        GridCell to=target.pos;
+        if(target instanceof B b)to=new GridCell(Math.clamp(from.x(),b.pos.x(),b.pos.x()+b.cfg.footprintW-1),
+                Math.clamp(from.y(),b.pos.y(),b.pos.y()+b.cfg.footprintH-1));
+        hits.add(new GameEvent.CombatStrike(source.id,target.id,source instanceof U u?key(u.type):key(((B)source).type),
+                source.owner.spec.playerId(),target.owner.spec.playerId(),from,to,cooldownTicks,effective));
+    }
     private void combatTick(){
-        Map<Entity,Integer> damage=new LinkedHashMap<>();
+        Map<Entity,Long> damage=new LinkedHashMap<>();
+        List<GameEvent.CombatStrike> strikes=new ArrayList<>();
+        Map<U,Entity> retaliate=new LinkedHashMap<>();
         for(U u:units.values()){
             if(u.cooldown>0)u.cooldown--;
             if(u.state!=UnitState.ATTACKING)continue;
@@ -539,26 +677,46 @@ public final class GameEngine {
             if(target==null||target.owner==u.owner){idle(u);continue;}
             faceTarget(u,target);
             if(u.cooldown==0&&u.cfg.attack>0&&distance(u.pos,target)<=u.cfg.attackRange){
-                damage.merge(target,u.cfg.attack,Integer::sum);u.cooldown=cooldown(u.cfg.attackCooldownMs);
+                u.cooldown=cooldown(u.cfg.attackCooldownMs);
+                confirmedStrike(u,target,u.cfg.attack,Math.max(1,u.cooldown),damage,strikes);
+                if(target instanceof U victim&&autoEligible(victim))retaliate.putIfAbsent(victim,u);
             }
         }
         for(B b:buildings.values()){
             if(b.cooldown>0)b.cooldown--;
             if(b.type!=BuildingType.TOWER||!complete(b)||b.cooldown!=0)continue;
-            U target=units.values().stream().filter(u->u.owner!=b.owner&&b.distance(u.pos)<=b.cfg.attackRange)
+            U target=units.values().stream().filter(u->u.owner!=b.owner&&u.pos!=null&&b.distance(u.pos)<=b.cfg.attackRange)
                     .min(Comparator.comparingInt((U u)->b.distance(u.pos)).thenComparingLong(u->u.id)).orElse(null);
-            if(target!=null){damage.merge(target,b.cfg.attack,Integer::sum);b.cooldown=cooldown(b.cfg.attackCooldownMs);}
+            if(target!=null){
+                b.cooldown=cooldown(b.cfg.attackCooldownMs);
+                confirmedStrike(b,target,b.cfg.attack,Math.max(1,b.cooldown),damage,strikes);
+                if(autoEligible(target))retaliate.putIfAbsent(target,b);
+            }
         }
-        damage.forEach((e,d)->e.hp=Math.max(0,e.hp-d));
+        // Emit bounded batches BEFORE death events and snapshots. No mutation of combat timing.
+        for(int i=0;i<strikes.size();i+=64)
+            events.add(GameEvent.combatHits(++lastEventId,tick,strikes.subList(i,Math.min(i+64,strikes.size()))));
+        damage.forEach((e,d)->e.hp=(int)Math.max(0L,e.hp-d));
         for(U u:new ArrayList<>(units.values()))if(u.hp==0){
             idle(u);units.remove(u.id);unitAt.remove(u.pos);emit(GameEvent.Type.UNIT_DIED,u.id,u.owner.spec.playerId(),u.type.name());
         }
         for(B b:new ArrayList<>(buildings.values()))if(b.hp==0){
             // 建筑毁灭使所有未出生的预约失效，不返还训练费用。
             b.queue.clear();
+            // 主堡被摧毁时仍驻守的统帅同步死亡，不能复活或残留无效快照关系。
+            if(b.garrisonedCommander!=null){
+                U commander=units.remove(b.garrisonedCommander);
+                if(commander!=null){commander.hp=0;emit(GameEvent.Type.UNIT_DIED,commander.id,commander.owner.spec.playerId(),commander.type.name());}
+                b.garrisonedCommander=null;
+            }
             buildings.remove(b.id);for(GridCell c:b.cells())buildingAt.remove(c,b);
             emit(GameEvent.Type.BUILDING_DESTROYED,b.id,b.owner.spec.playerId(),b.type.name());
         }
+        // Surviving idle defenders retaliate next combat tick, including against a firing tower.
+        // Apply all simultaneous damage first; dead/hidden attackers and victims cannot engage.
+        retaliate.forEach((victim,attacker)->{
+            if(units.containsKey(victim.id)&&entity(attacker.id)!=null)startAutoAttack(victim,attacker);
+        });
         for(U u:units.values())if((u.state==UnitState.ATTACKING&&entity(u.target)==null)
                 ||(u.state==UnitState.BUILDING&&!buildings.containsKey(u.target)))idle(u);
     }
@@ -589,7 +747,7 @@ public final class GameEngine {
         for(U u:units.values())moveTick(u);
         for(U u:units.values())workTick(u);
         for(B b:buildings.values())trainingTick(b);
-        combatTick();victoryTick();
+        autoDefendTick();autoEngageTick();combatTick();victoryTick();
         List<GameEvent> emitted=new ArrayList<>();
         for(GameEvent e:events)emitted.add(e.withTick(tick));
         events.clear();
@@ -599,8 +757,8 @@ public final class GameEngine {
         List<Player> ps=players.values().stream().map(p->new Player(p.spec.playerId(),p.spec.slot(),p.spec.faction(),p.resources,population(p),reserved(p),
                 (int)units.values().stream().filter(u->u.owner==p&&isCommander(u.type)).count(),
                 (int)buildings.values().stream().filter(b->b.owner==p).flatMap(b->b.queue.stream()).filter(t->isCommander(t.type)).count())).toList();
-        List<Unit> us=units.values().stream().map(u->new Unit(u.id,u.owner.spec.playerId(),u.owner.spec.faction(),u.type,u.pos,u.hp,u.maxHp,u.cfg.attack,u.cfg.attackRange,u.cfg.moveSpeed,cooldown(u.cfg.attackCooldownMs),u.cooldown,u.state,u.facing,u.target,u.destination)).toList();
-        List<Building> bs=buildings.values().stream().map(b->new Building(b.id,b.owner.spec.playerId(),b.owner.spec.faction(),b.type,b.pos,b.topLeft(),b.cfg.footprintW,b.cfg.footprintH,b.hp,b.maxHp,b.progress,duration(b),complete(b),b.open,b.queue.stream().map(t->new Training(t.type,t.remaining,t.populationCost)).toList())).toList();
+        List<Unit> us=units.values().stream().map(u->new Unit(u.id,u.owner.spec.playerId(),u.owner.spec.faction(),u.type,u.pos,u.hp,u.maxHp,u.cfg.attack,u.cfg.attackRange,u.cfg.moveSpeed,cooldown(u.cfg.attackCooldownMs),u.cooldown,u.state,u.facing,u.target,u.destination,u.garrisonedIn)).toList();
+        List<Building> bs=buildings.values().stream().map(b->new Building(b.id,b.owner.spec.playerId(),b.owner.spec.faction(),b.type,b.pos,b.topLeft(),b.cfg.footprintW,b.cfg.footprintH,b.hp,b.maxHp,b.progress,duration(b),complete(b),b.open,b.queue.stream().map(t->new Training(t.type,t.remaining,t.populationCost)).toList(),b.garrisonedCommander,b.rotationDegrees)).toList();
         List<ResourceNode> rs=nodes.values().stream().map(r->new ResourceNode(r.id,r.type,r.pos,r.remaining,r.initial)).toList();
         return new GameSnapshot(gameId,mapId,mapVersion,mapHash,config.version,tick,outcome==null?Status.IN_GAME:Status.FINISHED,world.width(),world.height(),ps,us,bs,rs,outcome);
     }
