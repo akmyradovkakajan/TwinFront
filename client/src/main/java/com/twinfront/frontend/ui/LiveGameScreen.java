@@ -805,9 +805,11 @@ public final class LiveGameScreen {
             updateItems(unitOptions,types);var u=unitOptions.getValue();
             String why=rules.trainingBlock(snapshot,b,u);
             String whyTrain=hints.trainingReason(snapshot,b,u);
-            trainHint.setText(u==null?"Select your production building":InteractionRules.costText(u.cost())+(whyTrain.isEmpty()?"":"\n"+whyTrain));
+            boolean auxiliary=own(b)&&InteractionRules.isAuxiliary(b.sprite().type());
+            trainHint.setText(auxiliary?"Auxiliary building · No unit production or bonuses":
+                    u==null?"Select your production building":InteractionRules.costText(u.cost())+(whyTrain.isEmpty()?"":"\n"+whyTrain));
             unitOptions.setDisable(blocked()||types.isEmpty());train.setDisable(blocked()||!why.isEmpty());
-            if(b!=null&&own(b)){
+            if(b!=null&&own(b)&&!auxiliary){
                 StringBuilder q=new StringBuilder("Queue: "+b.queue().size()+"/"+rules.maxTrainingQueue());
                 for(var t:b.queue())q.append("\n").append(InteractionRules.label(t.type())).append(" · ").append(String.format(Locale.ROOT,"%.1fs",t.remainingTicks()/(double)renderer.getMap().tickRate()));
                 queueLabel.setText(q.toString());

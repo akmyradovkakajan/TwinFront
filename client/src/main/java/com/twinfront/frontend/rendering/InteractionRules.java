@@ -13,6 +13,11 @@ public final class InteractionRules {
     public record Placement(int x,int y,int width,int height,boolean valid,String reason,PreviewMap.MapObject ghost){
         public Placement(int x,int y,int width,int height,boolean valid,String reason){this(x,y,width,height,valid,reason,null);}
     }
+    // FR-093: keep the existing build order, followed by faction-specific auxiliary buildings.
+    // The Keep is an initial building, not a player construction choice.
+    private static final List<String> BUILD_MENU=List.of("barracks","wall","gate","tower","stable","siegeWorkshop",
+            "mosque","church","blacksmith","marketplace","residentialHouse");
+    private static final Set<String> AUXILIARY=Set.of("mosque","church","blacksmith","marketplace","residentialHouse");
     private final GameConfig config;
     public InteractionRules(){
         try{config=ConfigLoader.loadGameConfigFromResource(OfficialMatchMetadata.BALANCE_RESOURCE);}
@@ -34,11 +39,20 @@ public final class InteractionRules {
             values.add(label(key)+" "+cost.get(key));
         return values.isEmpty()?"Free":String.join(" · ",values);
     }
+    public static boolean isAuxiliary(String type){return type!=null&&AUXILIARY.contains(type);}
+    private boolean knownFaction(String faction){
+        return faction!=null&&config.factions.containsKey(faction.toUpperCase(Locale.ROOT));
+    }
+    private boolean canConstruct(String type,String faction){
+        if(type==null||!knownFaction(faction)||!BUILD_MENU.contains(type))return false;
+        var b=config.buildings.get(type);
+        return b!=null&&allowed(b.faction,faction);
+    }
     public List<BuildingOption> buildings(String faction){
         List<BuildingOption> result=new ArrayList<>();
-        for(String type:List.of("barracks","wall","gate","tower","stable","siegeWorkshop")){
+        for(String type:BUILD_MENU){
             var b=config.buildings.get(type);
-            if(b==null||!allowed(b.faction,faction))continue;
+            if(!canConstruct(type,faction))continue;
             result.add(new BuildingOption(type,b.footprintW,b.footprintH,b.maxPerPlayer,Map.copyOf(b.cost)));
         }
         return List.copyOf(result);
@@ -62,6 +76,7 @@ public final class InteractionRules {
         if(snap==null||b==null||u==null)return "Select a training building and unit";
         if(b.sprite().slot()!=snap.ownSlot()||!b.building())return "Not your building";
         if(!b.complete())return "Building under construction";
+        if(isAuxiliary(b.sprite().type()))return "Auxiliary building does not train units";
         if(b.queue().size()>=config.maxTrainingQueue)return "Queue full";
         if(snap.activePopulation()+snap.reservedPopulation()+u.population()>config.maxPopulation)return "Population limit";
         if(!affordable(snap.resources(),u.cost()))return "Insufficient resources";
@@ -72,6 +87,7 @@ public final class InteractionRules {
         if(type==null||snap==null||worker==null||!worker.unit()||!"worker".equals(worker.sprite().type())||
                 worker.sprite().slot()!=snap.ownSlot()||!worker.alive())return "Select your worker";
         if(!"IDLE".equals(worker.state()))return "Worker must be idle";
+        if(!canConstruct(type.type(),snap.ownFaction()))return "Building not available to your faction";
         if(!affordable(snap.resources(),type.cost()))return "Insufficient resources";
         if(type.limit()>=0&&snap.entities().stream().filter(e->e.building()&&e.sprite().slot()==snap.ownSlot()
                 &&type.type().equals(e.sprite().type())).count()>=type.limit())return "Building limit reached";

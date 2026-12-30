@@ -7,6 +7,7 @@ import java.util.*;
  * Never estimates the opponent's inventory or changes command validation. */
 public final class InteractionHints {
     public static final List<String> RESOURCES=List.of("wood","stone","food","gold","iron");
+    private static final String AUXILIARY_INFO="Auxiliary building · No unit production, trade, research, religious or population bonus";
     private final InteractionRules rules;
     public InteractionHints(InteractionRules rules){this.rules=Objects.requireNonNull(rules);}
     private static String name(String type){return InteractionRules.label(type);}
@@ -74,6 +75,7 @@ public final class InteractionHints {
                     &&e.sprite().slot()==snapshot.ownSlot()&&option.type().equals(e.sprite().type())).count();
             text+="\nBuilding limit: "+(snapshot==null?"":count+" / ")+b.maxPerPlayer;
         }else text+="\nBuilding limit: unlimited";
+        if(InteractionRules.isAuxiliary(option.type()))text+="\n"+AUXILIARY_INFO;
         String why=rules.constructionBlock(snapshot,worker,option);
         return why.isEmpty()?text:text+"\n"+why;
     }
@@ -105,6 +107,7 @@ public final class InteractionHints {
         }else if(entity.building()){
             var b=rules.config().buildings.get(o.type());
             if(b!=null)text+="\nCost: "+InteractionRules.costText(b.cost)+"\nBuild time: "+b.buildTimeSeconds+" s";
+            if(InteractionRules.isAuxiliary(o.type()))text+="\n"+AUXILIARY_INFO;
             if(!entity.complete())text+="\nUnder construction";
             if("gate".equals(o.type())&&entity.complete())text+="\nGate: "+(o.gateOpen()?"Open":"Closed");
         }
