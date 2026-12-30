@@ -318,6 +318,11 @@ public class ConfigLoader {
             require(b.maxPerPlayer == -1 || b.maxPerPlayer >= 1, "Invalid maxPerPlayer for building " + id);
             require(b.attack >= 0 && b.attackRange >= 0 && b.attackCooldownMs >= 0, "Invalid attack values for building " + id);
             require(b.faction == null || "OTTOMAN".equals(b.faction) || "BYZANTINE".equals(b.faction), "Invalid faction for building " + id);
+            // SRS V1.4 section 7.3: each side has 11 building types. The Mosque belongs to the Ottomans, the Church
+            // to the Byzantines, every other building can be built by both sides (so it has no faction at all).
+            if ("mosque".equals(id)) require("OTTOMAN".equals(b.faction), "mosque must be OTTOMAN, was " + b.faction);
+            else if ("church".equals(id)) require("BYZANTINE".equals(b.faction), "church must be BYZANTINE, was " + b.faction);
+            else require(b.faction == null, "Building " + id + " must be available to both factions, was " + b.faction);
             validateCost("building " + id, b.cost, resources);
             if (b.trains != null) {
                 for (String t : b.trains) {
@@ -507,6 +512,9 @@ public class ConfigLoader {
             require(r.type != null && !r.type.isBlank(), "Missing resource type at " + r.x + "," + r.y);
             require(valid.contains(r.type), "Invalid resource type: " + r.type);
             checkBounds(map, r.x, r.y, "resource");
+            // a node in the water can never be gathered; forest, rock and the mine terrains stay allowed because
+            // the SRS does not say where the map maker may put a node (only the neighbour-reachability rule applies)
+            require(!"water".equals(g.type[r.x][r.y]), "Resource " + r.type + " at " + r.x + "," + r.y + " is on water");
             require(r.amount > 0, "Invalid resource amount at " + r.x + "," + r.y);
             String k = key(r.x, r.y);
             require(nodes.put(k, r) == null, "Resource overlap at " + k);

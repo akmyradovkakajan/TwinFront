@@ -77,6 +77,22 @@ class ConfigNegativeTest {
     @Test void archerMustBeByzantine() throws Exception { assertConfigRejected(c -> c.units.get("archer").faction = "OTTOMAN", "archer must be BYZANTINE"); }
     @Test void invalidUnitFactionRejected() throws Exception { assertConfigRejected(c -> c.units.get("swordsman").faction = "MARS", "Invalid faction for unit swordsman"); }
     @Test void invalidBuildingFactionRejected() throws Exception { assertConfigRejected(c -> c.buildings.get("mosque").faction = "MARS", "Invalid faction for building mosque"); }
+    // SRS V1.4 section 7.3: Mosque = Ottoman, Church = Byzantine, the other ten buildings are common
+    @Test void mosqueMustBeOttoman() throws Exception { assertConfigRejected(c -> c.buildings.get("mosque").faction = "BYZANTINE", "mosque must be OTTOMAN"); }
+    @Test void mosqueWithoutFactionRejected() throws Exception { assertConfigRejected(c -> c.buildings.get("mosque").faction = null, "mosque must be OTTOMAN"); }
+    @Test void churchMustBeByzantine() throws Exception { assertConfigRejected(c -> c.buildings.get("church").faction = "OTTOMAN", "church must be BYZANTINE"); }
+    @Test void commonBuildingsMustBeAvailableToBothFactions() throws Exception {
+        for (String b : new String[]{"keep", "barracks", "wall", "tower", "stable", "siegeWorkshop", "blacksmith", "marketplace", "residentialHouse", "gate"}) {
+            assertConfigRejected(c -> c.buildings.get(b).faction = "OTTOMAN", "Building " + b + " must be available to both factions");
+            assertConfigRejected(c -> c.buildings.get(b).faction = "BYZANTINE", "Building " + b + " must be available to both factions");
+        }
+    }
+    @Test void shippedBuildingFactionsFollowTheSrs() throws Exception {
+        GameConfig c = TestSupport.cfg();
+        assertEquals("OTTOMAN", c.buildings.get("mosque").faction);
+        assertEquals("BYZANTINE", c.buildings.get("church").faction);
+        c.buildings.forEach((id, b) -> { if (!id.equals("mosque") && !id.equals("church")) assertNull(b.faction, id); });
+    }
     @Test void wrongFactionCommanderRejected() throws Exception { assertConfigRejected(c -> c.factions.get("OTTOMAN").commander = "emperor", "Faction OTTOMAN must use commander sultan"); }
     @Test void byzantineMustNotListHorseArcher() throws Exception { assertConfigRejected(c -> c.factions.get("BYZANTINE").units.add("horseArcher"), "BYZANTINE must not list horseArcher"); }
     @Test void buildingTrainsUnitOfAnotherBuildingRejected() throws Exception { assertConfigRejected(c -> c.buildings.get("barracks").trains.add("artillery"), "Building barracks trains artillery"); }

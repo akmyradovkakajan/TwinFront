@@ -58,6 +58,28 @@ class MapValidationTest {
     @Test void resourceOnWorkerRejected() throws Exception {
         assertMapRejected(m -> { m.resources.get(0).x = m.initialUnits.get(0).x; m.resources.get(0).y = m.initialUnits.get(0).y; }, "overlaps a unit or commander");
     }
+    @Test void resourceOnWaterRejected() throws Exception {
+        // A node AND its mirror node are moved onto a pair of mirrored water cells, so the mirror rule stays satisfied
+        // and only the water rule can fire (before edition 13 such a map was accepted).
+        assertMapRejected(m -> {
+            String[][] t = new String[m.width][m.height];
+            for (MapConfig.TerrainArea a : m.terrain)   // later areas override earlier ones
+                for (int x = a.x; x < a.x + a.w; x++) for (int y = a.y; y < a.y + a.h; y++) t[x][y] = a.type;
+            int[] water = null;
+            for (int x = 0; x < m.width && water == null; x++)
+                for (int y = 0; y < m.height; y++)
+                    if ("water".equals(t[x][y]) && "water".equals(t[m.width - 1 - x][m.height - 1 - y])) { water = new int[]{x, y}; break; }
+            assertNotNull(water, "the shipped map must have a pair of mirrored water cells for this test");
+            MapConfig.ResourceNode a = m.resources.get(0), b = null;
+            for (MapConfig.ResourceNode r : m.resources)
+                if (r != a && r.x == m.width - 1 - a.x && r.y == m.height - 1 - a.y) b = r;
+            assertNotNull(b, "mirror node of resource 0");
+            a.x = water[0];
+            a.y = water[1];
+            b.x = m.width - 1 - water[0];
+            b.y = m.height - 1 - water[1];
+        }, "is on water");
+    }
     @Test void resourceInsideKeepRejected() throws Exception {
         // (17,17) lies inside the 3x3 Keep at (16,16); mirror node moved too so only the footprint rule fires
         assertMapRejectedWithConfig(m -> {

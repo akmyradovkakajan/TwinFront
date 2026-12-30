@@ -13,7 +13,7 @@ public class SharedMain {
         System.out.println("Buildings: " + cfg.buildings.keySet());
         System.out.println("Map: " + map.name + " (" + map.width + "x" + map.height + "), symmetry=" + map.symmetry);
         System.out.println("Spawn points: " + map.spawnPoints.size() + ", resources: " + map.resources.size());
-        System.out.println("Public interfaces: FactionType, UnitType, BuildingType, ResourceType, UnitConfig, BuildingConfig, MapConfig, Position");
+        System.out.println("Public interfaces: FactionType, UnitType, BuildingType, ResourceType, UnitConfig, BuildingConfig, MapConfig, GridCell (grid coordinate)");
         ConfigLoader.validateAll(cfg, map);
         ConfigLoader.verifyMapDigest("maps/default.json", "maps/default.sha256");
         System.out.println("Map version: " + map.version + ", digest verified");
