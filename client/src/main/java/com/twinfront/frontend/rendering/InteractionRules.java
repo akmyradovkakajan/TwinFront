@@ -18,6 +18,8 @@ public final class InteractionRules {
         try{config=ConfigLoader.loadGameConfigFromResource(OfficialMatchMetadata.BALANCE_RESOURCE);}
         catch(IOException ex){throw new IllegalStateException("Cannot load official game configuration",ex);}
     }
+    GameConfig config(){return config;}
+    public int maxTrainingQueue(){return config.maxTrainingQueue;}
     public boolean affordable(Map<String,Integer> balance,Map<String,Integer> cost){
         return cost.entrySet().stream().allMatch(e->balance.getOrDefault(e.getKey(),0)>=e.getValue());
     }
@@ -65,22 +67,28 @@ public final class InteractionRules {
         if(!affordable(snap.resources(),u.cost()))return "Insufficient resources";
         return "";
     }
+    /** Advisory preflight shared by the construction panel and tile preview. */
+    public String constructionBlock(LiveSnapshot snap,LiveSnapshot.Entity worker,BuildingOption type){
+        if(type==null||snap==null||worker==null||!worker.unit()||!"worker".equals(worker.sprite().type())||
+                worker.sprite().slot()!=snap.ownSlot()||!worker.alive())return "Select your worker";
+        if(!"IDLE".equals(worker.state()))return "Worker must be idle";
+        if(!affordable(snap.resources(),type.cost()))return "Insufficient resources";
+        if(type.limit()>=0&&snap.entities().stream().filter(e->e.building()&&e.sprite().slot()==snap.ownSlot()
+                &&type.type().equals(e.sprite().type())).count()>=type.limit())return "Building limit reached";
+        return "";
+    }
     public Placement placement(PreviewMap map,LiveSnapshot snap,LiveSnapshot.Entity worker,BuildingOption type,int x,int y){
         return placement(map,snap,worker,type,x,y,0);
     }
     public Placement placement(PreviewMap map,LiveSnapshot snap,LiveSnapshot.Entity worker,BuildingOption type,int x,int y,int rotation){
         if(type==null)return null;
-        String error="";
-        if(snap==null||worker==null||!worker.unit()||!"worker".equals(worker.sprite().type())||
-                worker.sprite().slot()!=snap.ownSlot()||!worker.alive()) error="Select your worker";
-        else if(!"IDLE".equals(worker.state()))error="Worker must be idle";
-        else if(!affordable(snap.resources(),type.cost()))error="Insufficient resources";
-        else if(type.limit()>=0&&snap.entities().stream().filter(e->e.building()&&e.sprite().slot()==snap.ownSlot()
-                &&type.type().equals(e.sprite().type())).count()>=type.limit())error="Building limit reached";
-        else if(x<0||y<0||x+type.width()>map.width()||y+type.height()>map.height())error="Footprint outside map";
-        else cells: for(int gx=x;gx<x+type.width();gx++)for(int gy=y;gy<y+type.height();gy++){
-            if(!map.isBuildable(gx,gy)){error="Terrain blocked";break cells;}
-            for(var entity:snap.entities()) if(entity.sprite().occupies(gx,gy)){error="Occupied footprint";break cells;}
+        String error=constructionBlock(snap,worker,type);
+        if(error.isEmpty()){
+            if(x<0||y<0||x+type.width()>map.width()||y+type.height()>map.height())error="Footprint outside map";
+            else cells: for(int gx=x;gx<x+type.width();gx++)for(int gy=y;gy<y+type.height();gy++){
+                if(!map.isBuildable(gx,gy)){error="Terrain blocked";break cells;}
+                for(var entity:snap.entities()) if(entity.sprite().occupies(gx,gy)){error="Occupied footprint";break cells;}
+            }
         }
         var ghost=snap!=null&&FortificationVisual.rotatable(type.type())?
                 new PreviewMap.MapObject(type.type(),x,y,snap.ownSlot(),type.width(),type.height(),0,

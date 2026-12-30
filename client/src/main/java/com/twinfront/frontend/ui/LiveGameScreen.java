@@ -36,6 +36,12 @@ public final class LiveGameScreen {
     private final GameRenderer renderer=new GameRenderer();
     private final MinimapView minimap=new MinimapView(renderer.getMap(),camera,()->{canvas.requestFocus();render();});
     private final InteractionRules rules=new InteractionRules();
+    private final InteractionHints hints=new InteractionHints(rules);
+    private final ContextTooltips tooltips=new ContextTooltips();
+    private final Tooltip mapTooltip=ContextTooltips.styled();
+    private final Map<String,Label> stockLabels=new LinkedHashMap<>();
+    private final Label populationHud=new Label(), clockHud=new Label();
+    private long hoverSince,lastHoverCheck;
     private final AnimationDirector animations=new AnimationDirector();
     private final MatchEndCinematic endCinematic=new MatchEndCinematic();
     private OutcomePresentation pendingOutcome,finalOutcome;
@@ -73,6 +79,7 @@ public final class LiveGameScreen {
         @Override public void handle(long ignored){
             long now=System.nanoTime();
             refreshConnectionNotice();
+            refreshMapTooltip(now);
             advanceEndCinematic(now);
             performance.pulse(now,snapshot!=null&&!ended&&!disconnected&&network.isReady(),canvas,renderer.lastStats());
             if((!disconnected||ended)&&(pendingOutcome!=null||!ended)){
@@ -116,7 +123,18 @@ public final class LiveGameScreen {
         matchResult.setOnAction(e->showResultOverlay());
         FlowPane actions=new FlowPane(8,6,base,reset,stop,menu,surrender,back,matchResult);
         hud.getStyleClass().add("game-hud");hud.setWrapText(true);
-        VBox top=new VBox(8,hud,actions);top.getStyleClass().add("game-panel");root.setTop(top);
+        // Individual HUD labels make every resource independently hoverable.
+        FlowPane hudRow=new FlowPane(14,4);hudRow.setAlignment(Pos.CENTER_LEFT);
+        hudRow.getChildren().add(hud);
+        for(String key:InteractionHints.RESOURCES){
+            Label label=new Label(InteractionRules.label(key)+" —");
+            label.getStyleClass().add("game-hud");stockLabels.put(key,label);
+            tooltips.install(label,()->hints.resource(key,snapshot));
+            hudRow.getChildren().add(label);
+        }
+        populationHud.getStyleClass().add("game-hud");clockHud.getStyleClass().add("game-hud");
+        hudRow.getChildren().addAll(populationHud,clockHud);
+        VBox top=new VBox(8,hudRow,actions);top.getStyleClass().add("game-panel");root.setTop(top);
         StackPane viewport=new StackPane(canvas);viewport.setMinSize(0,0);
         canvas.setManaged(false);canvas.widthProperty().bind(viewport.widthProperty());canvas.heightProperty().bind(viewport.heightProperty());
         root.setCenter(viewport);
@@ -139,6 +157,14 @@ public final class LiveGameScreen {
         buildingOptions.valueProperty().addListener((o,a,b)->{if(!updating){cancelPlacement();refreshControls();renderDirty=true;}});
         unitOptions.valueProperty().addListener((o,a,b)->{if(!updating)refreshControls();});
         build.setMaxWidth(Double.MAX_VALUE);train.setMaxWidth(Double.MAX_VALUE);
+        buildingOptions.setCellFactory(list->hintCell(o->InteractionRules.label(o.type()),this::buildingTooltip));
+        unitOptions.setCellFactory(list->hintCell(o->InteractionRules.label(o.type()),this::trainingTooltip));
+        // The wrappers remain hoverable even when a child control is disabled.
+        // Inline hints also expose the reason without requiring a popup.
+        StackPane buildingChoice=hintTarget(buildingOptions,()->buildingTooltip(buildingOptions.getValue()));
+        StackPane buildingAction=hintTarget(build,()->buildingTooltip(buildingOptions.getValue()));
+        StackPane trainingChoice=hintTarget(unitOptions,()->trainingTooltip(unitOptions.getValue()));
+        StackPane trainingAction=hintTarget(train,()->trainingTooltip(unitOptions.getValue()));
         build.setOnAction(e->{
             if(placementType!=null){cancelPlacement();render();return;}
             if(!blocked()&&singleWorker()!=null&&buildingOptions.getValue()!=null){
@@ -162,8 +188,8 @@ public final class LiveGameScreen {
         rotatePlacement.setOnAction(e->{rotateConstruction();canvas.requestFocus();});
         gateToggle.setMaxWidth(Double.MAX_VALUE);
         gateToggle.setOnAction(e->toggleGate());
-        VBox side=new VBox(8,selectedTitle,details,gateToggle,garrisonPanel,new Separator(),buildTitle,buildingOptions,buildHint,build,rotatePlacement,
-                new Separator(),trainTitle,unitOptions,trainHint,train,queueLabel);
+        VBox side=new VBox(8,selectedTitle,details,gateToggle,garrisonPanel,new Separator(),buildTitle,buildingChoice,buildHint,buildingAction,rotatePlacement,
+                new Separator(),trainTitle,trainingChoice,trainHint,trainingAction,queueLabel);
         side.getStyleClass().add("game-panel");side.setPrefWidth(250);
         ScrollPane scroll=new ScrollPane(side);scroll.setFitToWidth(true);scroll.setPrefWidth(260);
         scroll.setMinWidth(224);scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
@@ -199,13 +225,15 @@ public final class LiveGameScreen {
         input.install();
         // InputController still owns camera rotation/pan/zoom; selection and orders are live-specific.
         canvas.setOnMouseClicked(null);
-        canvas.setOnMouseMoved(e->{mouseX=e.getX();mouseY=e.getY();if(placementType!=null)render();});
-        canvas.setOnMouseExited(e->{mouseX=-1;mouseY=-1;if(placementType!=null)render();});
+        canvas.setOnMouseMoved(e->{mouseX=e.getX();mouseY=e.getY();hoverSince=System.nanoTime();mapTooltip.hide();if(placementType!=null)render();});
+        canvas.setOnMouseExited(e->{mouseX=-1;mouseY=-1;mapTooltip.hide();if(placementType!=null)render();});
         canvas.setOnMousePressed(e->{
+            mapTooltip.hide();hoverSince=0;
             canvas.requestFocus();mouseX=e.getX();mouseY=e.getY();
             if(e.getButton()==MouseButton.PRIMARY){pressed=true;dragging=false;pressX=mouseX;pressY=mouseY;dragX=mouseX;dragY=mouseY;}
         });
         canvas.setOnMouseDragged(e->{
+            mapTooltip.hide();hoverSince=0;
             mouseX=e.getX();mouseY=e.getY();
             if(pressed&&placementType==null){
                 dragX=mouseX;dragY=mouseY;
@@ -228,7 +256,9 @@ public final class LiveGameScreen {
             }
             render();
         });
+        canvas.addEventFilter(javafx.scene.input.ScrollEvent.SCROLL,e->{mapTooltip.hide();hoverSince=0;});
         canvas.addEventFilter(KeyEvent.KEY_PRESSED,e->{
+            mapTooltip.hide();hoverSince=0;
             if(e.getCode()==KeyCode.R&&rotatingPlacement()){rotateConstruction();e.consume();}
             else if(e.getCode()==KeyCode.F3){performance.toggle();e.consume();}
             else if(e.getCode()==KeyCode.F8){performance.toggleRun(snapshot!=null&&!ended&&!disconnected&&network.isReady(),System.nanoTime());e.consume();}
@@ -238,11 +268,68 @@ public final class LiveGameScreen {
             }else if(e.getCode()==KeyCode.X){stopSelection();render();e.consume();}
         });
         canvas.sceneProperty().addListener((o,oldScene,newScene)->{
-            if(newScene==null){performance.finish("SCENE_DETACHED",System.nanoTime());animator.stop();gatherOrders.clear();animations.clear();endCinematic.clear();pendingOutcome=null;finalOutcome=null;}else animator.start();
+            if(newScene==null){mapTooltip.hide();tooltips.hide();performance.finish("SCENE_DETACHED",System.nanoTime());animator.stop();gatherOrders.clear();animations.clear();endCinematic.clear();pendingOutcome=null;finalOutcome=null;}else animator.start();
         });
         Platform.runLater(()->{canvas.requestFocus();render();});
         screenLayer=new StackPane(root);
         render();return screenLayer;
+    }
+    private StackPane hintTarget(Control control,java.util.function.Supplier<String> description){
+        StackPane wrapper=new StackPane(control);
+        wrapper.setPickOnBounds(true);wrapper.setMinWidth(0);
+        tooltips.install(wrapper,description);
+        return wrapper;
+    }
+    private <T> ListCell<T> hintCell(Function<T,String> label,Function<T,String> description){
+        return new ListCell<>(){
+            final Tooltip tip=tooltips.create(()->getItem()==null?"":description.apply(getItem()));
+            @Override protected void updateItem(T item,boolean empty){
+                super.updateItem(item,empty);
+                if(tip.isShowing())tip.hide();
+                setText(empty||item==null?null:label.apply(item));
+                if(empty||item==null)setTooltip(null);
+                else{tip.setText(description.apply(item));setTooltip(tip);}
+            }
+        };
+    }
+    private String buildingTooltip(InteractionRules.BuildingOption option){
+        return hints.building(option,snapshot,singleWorker());
+    }
+    private String trainingTooltip(InteractionRules.UnitOption option){
+        return hints.training(option,snapshot,snapshot==null?null:snapshot.entity(selectedBuilding));
+    }
+    private void refreshMapTooltip(long now){
+        // Only do a hit test after a deliberate hover, at most 10 times per second.
+        // It never mutates selection, camera, server requests or renderer state.
+        if(hoverSince==0||blocked()||placementType!=null||pressed||dragging||!canvas.isHover()||
+                canvas.getScene()==null||canvas.getScene().getWindow()==null||!canvas.getScene().getWindow().isFocused()){
+            if(mapTooltip.isShowing())mapTooltip.hide();
+            return;
+        }
+        if(now-hoverSince<400_000_000L||now-lastHoverCheck<100_000_000L)return;
+        lastHoverCheck=now;
+        var grid=gridAt(mouseX,mouseY);
+        var entity=hit((int)Math.floor(grid.getX()+.5),(int)Math.floor(grid.getY()+.5),grid,mouseX,mouseY);
+        // The visible part of a tall tree is outside its one-tile ground footprint.
+        // Match the renderer's resource sprite bounds for hover only.
+        if(entity==null){
+            double best=Double.MAX_VALUE,z=camera.getZoom();
+            for(var candidate:snapshot.entities()){
+                var o=candidate.sprite();
+                if(!"resources".equals(o.category()))continue;
+                var p=screenAt(o.x(),o.y());boolean tree="wood".equals(o.type());
+                if(Math.abs(p.getX()-mouseX)>(tree?41:28)*z||mouseY<p.getY()-(tree?112:48)*z||mouseY>p.getY()+2*z)continue;
+                double d=p.distance(mouseX,mouseY);
+                if(d<best){entity=candidate;best=d;}
+            }
+        }
+        String value=hints.entity(entity,snapshot);
+        if(value.isEmpty()){mapTooltip.hide();return;}
+        if(!value.equals(mapTooltip.getText()))mapTooltip.setText(value);
+        if(!mapTooltip.isShowing()){
+            var p=canvas.localToScreen(mouseX,mouseY);
+            if(p!=null)mapTooltip.show(canvas,p.getX()+16,p.getY()+18);
+        }
     }
     private static <T> StringConverter<T> converter(Function<T,String> f){
         return new StringConverter<>(){
@@ -441,11 +528,13 @@ public final class LiveGameScreen {
         render();
     }
     private void confirmSurrender(){
+        mapTooltip.hide();tooltips.hide();hoverSince=0;
         if(blocked())return;
         var alert=new Alert(Alert.AlertType.CONFIRMATION,"Surrender this match? The server will determine the result.",ButtonType.YES,ButtonType.NO);
         if(alert.showAndWait().orElse(ButtonType.NO)==ButtonType.YES&&!blocked())send("SURRENDER",Frames.JSON.createObjectNode());
     }
     private void showMenu(){
+        mapTooltip.hide();tooltips.hide();hoverSince=0;
         if(endCinematic.pending())return;
         if(windowExit.busy()||closeScheduled)return;
         if(ended||(disconnected&&network.isClosed())){scenes.showLobbyMenu();return;}
@@ -577,6 +666,7 @@ public final class LiveGameScreen {
         showResultOverlay();
     }
     private void showResultOverlay(){
+        mapTooltip.hide();tooltips.hide();hoverSince=0;
         // Reopen the same frozen result after inspecting the final battlefield, without replaying audio.
         if(finalOutcome!=null&&screenLayer!=null&&screenLayer.getChildren().size()==1&&!endCinematic.pending()){
             String faction=snapshot==null?"":snapshot.ownFaction();
@@ -698,9 +788,14 @@ public final class LiveGameScreen {
             updateItems(buildingOptions,choices);
             var option=buildingOptions.getValue();
             var placement=preview();
-            buildHint.setText(placementType!=null?(placement==null?"Move cursor over map":placement.reason()):
-                    option==null?"Select one Worker":InteractionRules.costText(option.cost())+" · "+option.width()+"×"+option.height()
-                            +("\n"+(rules.affordable(snapshot.resources(),option.cost())?"":"Insufficient resources")));
+            if(placementType!=null){
+                buildHint.setText(hints.explain(placement==null?"Move cursor over map":placement.reason(),snapshot,placementType.cost()));
+            }else if(option==null)buildHint.setText("Select one Worker");
+            else{
+                String whyBuild=hints.explain(rules.constructionBlock(snapshot,worker,option),snapshot,option.cost());
+                buildHint.setText(InteractionRules.costText(option.cost())+" · "+option.width()+"×"+option.height()+
+                        (whyBuild.isEmpty()?"":"\n"+whyBuild));
+            }
             build.setText(placementType==null?"Place building":"Cancel placement");
             rotatePlacement.setVisible(rotatingPlacement());rotatePlacement.setManaged(rotatingPlacement());
             rotatePlacement.setDisable(blocked());rotatePlacement.setText("Rotate [R] · "+placementRotation+"°");
@@ -709,14 +804,16 @@ public final class LiveGameScreen {
             var types=b==null||!own(b)?List.<InteractionRules.UnitOption>of():rules.trainable(b.sprite().type(),snapshot.ownFaction());
             updateItems(unitOptions,types);var u=unitOptions.getValue();
             String why=rules.trainingBlock(snapshot,b,u);
-            trainHint.setText(u==null?"Select your production building":InteractionRules.costText(u.cost())+(why.isEmpty()?"":"\n"+why));
+            String whyTrain=hints.trainingReason(snapshot,b,u);
+            trainHint.setText(u==null?"Select your production building":InteractionRules.costText(u.cost())+(whyTrain.isEmpty()?"":"\n"+whyTrain));
             unitOptions.setDisable(blocked()||types.isEmpty());train.setDisable(blocked()||!why.isEmpty());
             if(b!=null&&own(b)){
-                StringBuilder q=new StringBuilder("Queue: "+b.queue().size()+"/5");
+                StringBuilder q=new StringBuilder("Queue: "+b.queue().size()+"/"+rules.maxTrainingQueue());
                 for(var t:b.queue())q.append("\n").append(InteractionRules.label(t.type())).append(" · ").append(String.format(Locale.ROOT,"%.1fs",t.remainingTicks()/(double)renderer.getMap().tickRate()));
                 queueLabel.setText(q.toString());
             }else queueLabel.setText("");
             stop.setDisable(blocked()||selectedUnits.isEmpty());surrender.setDisable(blocked());back.setDisable(endCinematic.pending()||closeScheduled||windowExit.busy()||(!ended&&!(disconnected&&network.isClosed())));
+            tooltips.refresh();
         }finally{updating=false;}
     }
     private void render(){
@@ -727,10 +824,12 @@ public final class LiveGameScreen {
         renderDirty=true;
         var r=snapshot.resources();int rate=renderer.getMap().tickRate();
         long seconds=Math.max(0,renderer.getMap().maxMatchMinutes()*60L-snapshot.tick()/rate);
-        hud.setText("PLAYER "+snapshot.ownSlot()+" · "+snapshot.ownFaction()+"    |    Wood "+r.get("wood")+"    Stone "+r.get("stone")+
-                "    Food "+r.get("food")+"    Gold "+r.get("gold")+"    Iron "+r.get("iron")+
-                "    |    Population "+snapshot.activePopulation()+" + "+snapshot.reservedPopulation()+" / "+renderer.getMap().maxPopulation()+
-                "    |    "+String.format("%02d:%02d",seconds/60,seconds%60));
+        hud.setText("PLAYER "+snapshot.ownSlot()+" · "+snapshot.ownFaction()+"    |");
+        for(var entry:stockLabels.entrySet()){
+            String key=entry.getKey();entry.getValue().setText(InteractionRules.label(key)+" "+r.getOrDefault(key,0));
+        }
+        populationHud.setText("|  Population "+snapshot.activePopulation()+" + "+snapshot.reservedPopulation()+" / "+renderer.getMap().maxPopulation());
+        clockHud.setText("|  "+String.format(Locale.ROOT,"%02d:%02d",seconds/60,seconds%60));
         info.setText("Left select · Shift add · Drag group · Right order · Q/E rotate camera · R rotate wall/gate · WASD pan · Scroll zoom · X stop · Esc menu");
     }
 }

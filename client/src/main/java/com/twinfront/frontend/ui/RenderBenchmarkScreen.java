@@ -9,6 +9,9 @@ import javafx.scene.canvas.Canvas;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.geometry.Pos;
+import javafx.geometry.Insets;
 import javafx.stage.Stage;
 import java.nio.file.Path;
 import java.util.Set;
@@ -24,6 +27,7 @@ public final class RenderBenchmarkScreen {
     private final Camera camera=new Camera();
     private final GameRenderer renderer;
     private final BenchmarkFixture fixture;
+    private final MinimapView minimap;
     private final SnapshotMotion motion;
     private final AnimationDirector animations=new AnimationDirector();
     private LiveSnapshot snapshot;
@@ -33,24 +37,33 @@ public final class RenderBenchmarkScreen {
     private boolean finished;
     public RenderBenchmarkScreen(Stage stage,boolean smoke)throws Exception{
         this.stage=stage;seconds=smoke?15:PerformanceRun.ACCEPTANCE_SECONDS;
-        output=Path.of(System.getenv().getOrDefault("LOK_BENCHMARK_OUTPUT","evidence/stage12b/fixture-"+System.currentTimeMillis()));
+        output=Path.of(System.getenv().getOrDefault("LOK_BENCHMARK_OUTPUT","evidence/stage14/fixture-"+System.currentTimeMillis()));
         AssetManifest manifest=new AssetManifest();
         manifest.verify(manifest.localVersion(),false);
         renderer=new GameRenderer();fixture=new BenchmarkFixture(renderer.getMap());
         motion=new SnapshotMotion(renderer.getMap()::moveSpeed);
+        minimap=new MinimapView(renderer.getMap(),camera,()->{});
+        minimap.setMouseTransparent(true);
     }
     private final AnimationTimer timer=new AnimationTimer(){
         @Override public void handle(long ignored){pulse();}
     };
     public void show(){
-        stage.setTitle("Lords Of Kings — Stage12B controlled renderer benchmark");
-        stage.setMinWidth(1120);stage.setMinHeight(650);
+        stage.setTitle("Lords Of Kings — Stage14 renderer + minimap benchmark");
+        stage.setMinWidth(1344);stage.setMinHeight(650);
         status.setStyle("-fx-background-color:#20282a;-fx-text-fill:#f3d799;-fx-padding:10;-fx-font-size:15px;");
         status.setMaxWidth(Double.MAX_VALUE);
         StackPane viewport=new StackPane(canvas);canvas.setManaged(false);
         canvas.widthProperty().bind(viewport.widthProperty());canvas.heightProperty().bind(viewport.heightProperty());
         BorderPane root=new BorderPane(viewport);root.setTop(status);
-        stage.setScene(new Scene(root,1280,760));stage.show();
+        // Same production minimap used in LiveGameScreen, including its snapshot
+        // marker updates. Keep the battlefield viewport width from Stage12B.
+        Label title=new Label("MINIMAP");title.setStyle("-fx-text-fill:#f3d799;-fx-font-weight:bold;");
+        VBox side=new VBox(8,title,minimap);side.setAlignment(Pos.BOTTOM_CENTER);side.setPadding(new Insets(12));
+        side.setMinWidth(216);side.setPrefWidth(216);side.setMaxWidth(216);
+        side.setStyle("-fx-background-color:#20282a;");
+        root.setRight(side);
+        stage.setScene(new Scene(root,1496,760));stage.show();
         camera.zoomAt(-0.25,canvas.getWidth()/2,canvas.getHeight()/2,canvas.getWidth(),canvas.getHeight());
         camera.focusOn(fixture.centerX(),fixture.centerY());renderer.preloadAnimations();
         stage.setOnCloseRequest(e->finish("WINDOW_CLOSED"));
@@ -82,6 +95,7 @@ public final class RenderBenchmarkScreen {
         if(now-lastFrame>=15_000_000L){
             long begin=System.nanoTime();
             renderer.render(canvas,camera,-1,-1,snapshot,motion,now,Set.of(),null,animations);
+            minimap.paint(snapshot,camera,canvas.getWidth(),canvas.getHeight(),Set.of());
             long end=System.nanoTime();lastFrame=now;
             if(run!=null){var s=renderer.lastStats();var rt=Runtime.getRuntime();
                 run.frame(end,end-begin,s.visibleUnits(),s.submittedUnits(),(int)canvas.getWidth(),(int)canvas.getHeight(),rt.totalMemory()-rt.freeMemory());}
@@ -89,7 +103,7 @@ public final class RenderBenchmarkScreen {
                 lastStatus=now;var s=renderer.lastStats();
                 status.setText(run==null?"Warm-up: "+Math.min(10,elapsed/1_000_000_000)+" / 10 s — 400 synthetic units":
                     String.format(Locale.ROOT,"%s  |  %d / %d s  |  %.1f FPS  |  %d / 400 visible  |  Faction 200 + 200  |  View %d°",
-                        seconds==15?"SMOKE (not acceptance)":"LOCAL RENDER FIXTURE",run.elapsed(now),seconds,run.fps(now),s.visibleUnits(),cameraDirection*90));
+                        seconds==15?"SMOKE (not acceptance)":"LOCAL RENDER + MINIMAP FIXTURE",run.elapsed(now),seconds,run.fps(now),s.visibleUnits(),cameraDirection*90));
             }
         }
     }
@@ -97,7 +111,7 @@ public final class RenderBenchmarkScreen {
         if(finished)return;finished=true;timer.stop();
         if(run==null){status.setText("Aborted during warm-up; no acceptance result.");return;}
         run.finish(System.nanoTime(),reason);
-        try{Path dir=run.write(output);status.setText(run.outcome()+" — "+dir);System.out.println("STAGE12B "+run.outcome()+" "+dir);}
+        try{Path dir=run.write(output);status.setText(run.outcome()+" — "+dir);System.out.println("STAGE14 "+run.outcome()+" "+dir);}
         catch(Exception ex){status.setText("Report write failed: "+ex.getMessage());ex.printStackTrace();}
     }
 }

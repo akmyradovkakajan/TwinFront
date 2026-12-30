@@ -1,0 +1,69 @@
+﻿Test mode: fixture
+Benchmark profile: Stage14 renderer plus production minimap; live mode uses normal multiplayer UI.
+Start: 2026-12-30T15:50:07.7264890+08:00
+Git HEAD: 6b43c7a0a1cfc95c106d2e4187f3220301b6ab37
+Git status:
+A  client/src/main/java/com/twinfront/frontend/rendering/InteractionHints.java
+M  client/src/main/java/com/twinfront/frontend/rendering/InteractionRules.java
+A  client/src/main/java/com/twinfront/frontend/ui/ContextTooltips.java
+M  client/src/main/java/com/twinfront/frontend/ui/LiveGameScreen.java
+M  client/src/main/java/com/twinfront/frontend/ui/LivePerformance.java
+M  client/src/main/java/com/twinfront/frontend/ui/RenderBenchmarkScreen.java
+A  client/src/test/java/com/twinfront/frontend/rendering/InteractionHintsTest.java
+A  client/tools/Run-Stage14-Benchmark.ps1
+Asset manifest: LOK-ASSET-b0dce20775915759d1558f039a2cdcd88dbe27ffad040083954aa7e606300922
+
+
+Algorithm : SHA256
+Hash      : CEAACCFFFA740C76A1A3CB9A0EE55C00408CA03D93CFAF77A505829F5FAF1FFF
+Path      : D:\TwinFront\shared\src\main\resources\config\game-config.json
+
+Algorithm : SHA256
+Hash      : EBCC43CDFFB107AEB8FF523163594A31F1B95F7899AC06A2CE6BCC45B66D779F
+Path      : D:\TwinFront\shared\src\main\resources\maps\default.json
+
+
+
+
+
+
+Caption                : Microsoft Windows 11 Pro
+Version                : 10.0.26300
+OSArchitecture         : 64-bit
+TotalVisibleMemorySize : 15987804
+
+
+
+
+
+
+Name                      : AMD Ryzen 7 6800H with Radeon Graphics         
+NumberOfCores             : 8
+NumberOfLogicalProcessors : 16
+
+
+
+
+
+
+Name                        : AMD Radeon(TM) Graphics
+DriverVersion               : 31.0.12024.2005
+AdapterRAM                  : 536870912
+CurrentHorizontalResolution : 1920
+CurrentVerticalResolution   : 1080
+CurrentRefreshRate          : 144
+
+Name                        : NVIDIA GeForce RTX 3050 Laptop GPU
+DriverVersion               : 32.0.15.7688
+AdapterRAM                  : 4293918720
+CurrentHorizontalResolution : 
+CurrentVerticalResolution   : 
+CurrentRefreshRate          : 
+
+
+
+
+Java:
+java version "21.0.12" 2026-07-21 LTS
+Java(TM) SE Runtime Environment (build 21.0.12+7-LTS-205)
+Java HotSpot(TM) 64-Bit Server VM (build 21.0.12+7-LTS-205, mixed mode, sharing)
