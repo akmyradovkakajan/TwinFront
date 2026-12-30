@@ -14,6 +14,13 @@ public class Main extends Application {
         stage.setMinWidth(960);
         stage.setMinHeight(540);
 
+        String benchmark=System.getenv("LOK_RENDER_BENCHMARK");
+        if("1".equals(benchmark)||"smoke".equals(benchmark)){
+            try{new com.twinfront.frontend.ui.RenderBenchmarkScreen(stage,"smoke".equals(benchmark)).show();}
+            catch(Exception ex){throw new IllegalStateException("Stage12B official render benchmark could not start",ex);}
+            return;
+        }
+
         SceneManager sceneManager =
                 new SceneManager(stage);
 

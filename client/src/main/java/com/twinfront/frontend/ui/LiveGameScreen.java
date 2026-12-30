@@ -32,6 +32,7 @@ public final class LiveGameScreen {
     private final OpponentConnection opponent=new OpponentConnection();
     private final Canvas canvas=new Canvas();
     private final Camera camera=new Camera();
+    private final LivePerformance performance=new LivePerformance();
     private final GameRenderer renderer=new GameRenderer();
     private final InteractionRules rules=new InteractionRules();
     private final AnimationDirector animations=new AnimationDirector();
@@ -69,6 +70,7 @@ public final class LiveGameScreen {
             long now=System.nanoTime();
             refreshConnectionNotice();
             advanceEndCinematic(now);
+            performance.pulse(now,snapshot!=null&&!ended&&!disconnected&&network.isReady(),canvas,renderer.lastStats());
             if((!disconnected||ended)&&(pendingOutcome!=null||!ended)){
                 for(var cue:animations.drainSounds(now))scenes.audio().play(switch(cue){
                     case MELEE -> AudioCue.SWORD; case ARROW -> AudioCue.ARROW;
@@ -118,7 +120,7 @@ public final class LiveGameScreen {
         connectionNotice.setVisible(false);connectionNotice.setManaged(false);
         commanderNotice.setStyle("-fx-text-fill: #E6C78C;");
         commanderNotice.setVisible(false);commanderNotice.setManaged(false);
-        VBox bottom=new VBox(4,info,opponentNotice,connectionNotice,commanderNotice,status);
+        VBox bottom=new VBox(4,info,opponentNotice,connectionNotice,commanderNotice,status,performance.label);
         if(network.developmentAssets()){
             Label assetWarning=new Label(network.assetNotice());
             assetWarning.setStyle("-fx-text-fill: #E6C78C; -fx-font-weight: bold;");
@@ -188,13 +190,15 @@ public final class LiveGameScreen {
             render();
         });
         canvas.addEventFilter(KeyEvent.KEY_PRESSED,e->{
-            if(e.getCode()==KeyCode.ESCAPE){
+            if(e.getCode()==KeyCode.F3){performance.toggle();e.consume();}
+            else if(e.getCode()==KeyCode.F8){performance.toggleRun(snapshot!=null&&!ended&&!disconnected&&network.isReady(),System.nanoTime());e.consume();}
+            else if(e.getCode()==KeyCode.ESCAPE){
                 if(placementType!=null){cancelPlacement();render();}else showMenu();
                 e.consume();
             }else if(e.getCode()==KeyCode.X){stopSelection();render();e.consume();}
         });
         canvas.sceneProperty().addListener((o,oldScene,newScene)->{
-            if(newScene==null){animator.stop();gatherOrders.clear();animations.clear();endCinematic.clear();pendingOutcome=null;}else animator.start();
+            if(newScene==null){performance.finish("SCENE_DETACHED",System.nanoTime());animator.stop();gatherOrders.clear();animations.clear();endCinematic.clear();pendingOutcome=null;}else animator.start();
         });
         Platform.runLater(()->{canvas.requestFocus();render();});
         screenLayer=new StackPane(root);
@@ -438,7 +442,7 @@ public final class LiveGameScreen {
                         disconnected=false;
                     }
                     long now=System.nanoTime();
-                    animations.accept(next,now);motion.accept(next,now);snapshot=next;
+                    animations.accept(next,now);motion.accept(next,now);snapshot=next;performance.snapshot(next,now);
                 }catch(RuntimeException ex){
                     network.close();disconnected=true;garrisonRequest=null;gatherOrders.clear();status.setText("Invalid live snapshot; disconnected.");handleExit(windowExit.lost());render();return;
                 }
@@ -572,12 +576,16 @@ public final class LiveGameScreen {
     }
     private void drawMap(long now){
         if(snapshot==null)return;
+        if(canvas.getWidth()<=0||canvas.getHeight()<=0)return;
+        long drawBegin=System.nanoTime();
         renderer.render(canvas,camera,-1,-1,snapshot,motion,now,selectedForRender(),preview(),animations);
         if(dragging&&placementType==null){
             var gc=canvas.getGraphicsContext2D();
             double x=Math.min(pressX,dragX),y=Math.min(pressY,dragY),w=Math.abs(dragX-pressX),h=Math.abs(dragY-pressY);
             gc.setFill(Color.web("#E8C979",0.12));gc.fillRect(x,y,w,h);gc.setStroke(Color.web("#E8C979"));gc.setLineWidth(1.5);gc.strokeRect(x,y,w,h);
         }
+        long drawEnd=System.nanoTime();
+        performance.frame(drawEnd,drawEnd-drawBegin,canvas,renderer.lastStats());
     }
     private static <T> void updateItems(ComboBox<T> combo,List<T> items){
         if(!combo.getItems().equals(items)){

@@ -34,7 +34,19 @@ public final class TerrainRenderer {
                 py.getX()-p0.getX(),py.getY()-p0.getY(),p0.getX(),p0.getY());
         gc.setFill(paint("grass"));
         gc.fillRect(-0.5,-0.5,map.width(),map.height());
+        // The inverse projection is affine. A conservative world bounding box
+        // rejects only rectangles wholly outside the viewport, retaining edge pixels.
+        var a=camera.screenToGrid(-2,-2,width,height);
+        var b=camera.screenToGrid(width+2,-2,width,height);
+        var c=camera.screenToGrid(-2,height+2,width,height);
+        var d=camera.screenToGrid(width+2,height+2,width,height);
+        double minX=Math.min(Math.min(a.getX(),b.getX()),Math.min(c.getX(),d.getX()));
+        double maxX=Math.max(Math.max(a.getX(),b.getX()),Math.max(c.getX(),d.getX()));
+        double minY=Math.min(Math.min(a.getY(),b.getY()),Math.min(c.getY(),d.getY()));
+        double maxY=Math.max(Math.max(a.getY(),b.getY()),Math.max(c.getY(),d.getY()));
         for(var r:regions){
+            if(r.x()-0.5>maxX||r.x()+r.width()-0.5<minX||
+               r.y()-0.5>maxY||r.y()+r.height()-0.5<minY)continue;
             if("grass".equals(r.type()))continue;
             gc.setFill(paint(r.type()));
             gc.fillRect(r.x()-0.5,r.y()-0.5,r.width(),r.height());

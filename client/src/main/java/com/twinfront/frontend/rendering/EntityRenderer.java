@@ -33,6 +33,9 @@ public final class EntityRenderer {
             this(object,gridX,gridY,false,0,0,0,true,null,false,0L);
         }
     }
+    public record RenderStats(int submittedUnits,int visibleUnits,int submittedObjects) {}
+    private RenderStats lastStats=new RenderStats(0,0,0);
+    public RenderStats lastStats(){return lastStats;}
     private record DrawItem(
             PreviewMap.MapObject object,
             double x,
@@ -59,36 +62,35 @@ public final class EntityRenderer {
         double zoom = camera.getZoom();
 
         double margin=320*zoom;
+        int submitted=0,visible=0;
+        int direction=camera.getDirection();
+        double max=IsometricProjection.MAP_SIZE-1;
         for (Pose pose : objects) {
             var object=pose.object();
             double centerX=pose.gridX()+(object.width()-1)/2.0;
             double centerY=pose.gridY()+(object.height()-1)/2.0;
 
-            Point2D screen =
-                    IsometricProjection.gridToScreen(
-                            centerX, centerY,
-                            camera.getDirection(),
-                            origin.getX(),
-                            origin.getY(),
-                            zoom
-                    );
-
-            // Avoid sorting or drawing off-screen decorations/units.
-            if(screen.getX()<-margin||screen.getX()>width+margin
-                    ||screen.getY()<-margin||screen.getY()>height+margin)continue;
-            double depth = screen.getY()
-                    + (object.width() + object.height())
-                    * IsometricProjection.TILE_HEIGHT
-                    * zoom / 4.0;
+            // Same arithmetic as IsometricProjection; avoid two temporary points per object.
+            double u=switch(direction){case 0->centerX;case 1->max-centerY;case 2->max-centerX;default->centerY;};
+            double v=switch(direction){case 0->centerY;case 1->centerX;case 2->max-centerY;default->max-centerX;};
+            double sx=origin.getX()+(u-v)*IsometricProjection.TILE_WIDTH/2*zoom;
+            double sy=origin.getY()+(u+v)*IsometricProjection.TILE_HEIGHT/2*zoom;
+            if(sx<-margin||sx>width+margin||sy<-margin||sy>height+margin)continue;
+            if("units".equals(object.category())&&object.hp()>0&&pose.deathProgress()<0){
+                submitted++;
+                if(sx>=0&&sx<=width&&sy>=0&&sy<=height)visible++;
+            }
+            double depth=sy+(object.width()+object.height())*IsometricProjection.TILE_HEIGHT*zoom/4.0;
 
             items.add(new DrawItem(
                     object,
-                    screen.getX(),
-                    screen.getY(),
+                    sx,
+                    sy,
                     depth, pose
             ));
         }
 
+        lastStats=new RenderStats(submitted,visible,items.size());
         items.sort(
                 Comparator.comparingDouble(DrawItem::depth)
                         .thenComparingDouble(DrawItem::x)

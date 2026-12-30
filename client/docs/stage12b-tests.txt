@@ -1,0 +1,33 @@
+Stage12B verification, 2026-12-29
+Java 21 headless JUnit: 12 new performance/fixture tests, using real official map and existing shared/client models. Synthetic time inputs exercise acceptance decision logic; they are NOT actual FPS measurements.
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.performance.PerformanceRunTest]/[method:fixtureMissingVisible()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.performance.PerformanceRunTest]/[method:realMapFixture()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.performance.PerformanceRunTest]/[method:smokeNotAcceptance()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.performance.PerformanceRunTest]/[method:invalidPopulation()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.performance.PerformanceRunTest]/[method:partialRun()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.performance.PerformanceRunTest]/[method:outputIncludesActualBins(java.nio.file.Path)]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.performance.PerformanceRunTest]/[method:fixtureEachMoveAtMostOneTile()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.performance.PerformanceRunTest]/[method:staleSnapshots()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.performance.PerformanceRunTest]/[method:slowFails()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.performance.PerformanceRunTest]/[method:garrisonedAndDeadExcluded()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.performance.PerformanceRunTest]/[method:livePass()]
+SUCCESSFUL [engine:junit-jupiter]/[class:com.twinfront.frontend.performance.PerformanceRunTest]/[method:fullFixturePass()]
+JUnit Jupiter 5.10.2: passed=12 failed/aborted=0 skipped=0
+
+Existing headless frontend regression classes (unchanged runtime classes from Stage12A, not a rebuilt JavaFX module):
+JUnit Jupiter 5.10.2: passed=143 failed/aborted=0 skipped=0
+
+Java syntax parse (all changed/new Java sources):
+Parsed stage12b/package/client/src/main/java/com/twinfront/Main.java
+Parsed stage12b/package/client/src/main/java/com/twinfront/frontend/rendering/GameRenderer.java
+Parsed stage12b/package/client/src/main/java/com/twinfront/frontend/rendering/EntityRenderer.java
+Parsed stage12b/package/client/src/main/java/com/twinfront/frontend/rendering/TerrainRenderer.java
+Parsed stage12b/package/client/src/main/java/com/twinfront/frontend/performance/PopulationLoad.java
+Parsed stage12b/package/client/src/main/java/com/twinfront/frontend/performance/BenchmarkFixture.java
+Parsed stage12b/package/client/src/main/java/com/twinfront/frontend/performance/PerformanceRun.java
+Parsed stage12b/package/client/src/main/java/com/twinfront/frontend/ui/RenderBenchmarkScreen.java
+Parsed stage12b/package/client/src/main/java/com/twinfront/frontend/ui/LiveGameScreen.java
+Parsed stage12b/package/client/src/main/java/com/twinfront/frontend/ui/LivePerformance.java
+Parsed stage12b/package/client/src/test/java/com/twinfront/frontend/performance/PerformanceRunTest.java
+
+PENDING — Windows Maven full JavaFX compilation/build, OFFICIAL package audit, actual 15s renderer smoke, actual 600s 400-unit Windows measurement, full-load multiplayer and any GPU present-timing corroboration. No measured FPS claimed. No server/Shared changes. No Huawei Cloud tests executed.

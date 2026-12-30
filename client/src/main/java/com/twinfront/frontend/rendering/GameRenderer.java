@@ -165,6 +165,8 @@ public final class GameRenderer {
         }
     }
 
+    public EntityRenderer.RenderStats lastStats(){return entityRenderer.lastStats();}
+
     public PreviewMap getMap() { return map; }
 
     public void focusBase(int slot, Camera camera) {
