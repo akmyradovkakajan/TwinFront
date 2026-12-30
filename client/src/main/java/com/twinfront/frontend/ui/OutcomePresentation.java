@@ -4,7 +4,10 @@ import com.fasterxml.jackson.databind.JsonNode;
 import java.util.Locale;
 
 /** Interpret only authoritative outcome data; no local win/lose inference. */
-record OutcomePresentation(Kind kind,String reason,String duration) {
+record OutcomePresentation(Kind kind,String reason,String duration,MatchStatisticsPresentation statistics) {
+    OutcomePresentation(Kind kind,String reason,String duration){
+        this(kind,reason,duration,MatchStatisticsPresentation.unavailable());
+    }
     enum Kind {
         VICTORY("Victory"),DEFEAT("Defeat"),DRAW("Draw"),UNAVAILABLE("Result unavailable");
         final String label;
@@ -34,6 +37,7 @@ record OutcomePresentation(Kind kind,String reason,String duration) {
             default -> "Server result: "+raw;
         };
         long seconds=end.asLong()/tickRate;
-        return new OutcomePresentation(kind,description,String.format(Locale.ROOT,"%02d:%02d",seconds/60,seconds%60));
+        return new OutcomePresentation(kind,description,String.format(Locale.ROOT,"%02d:%02d",seconds/60,seconds%60),
+                MatchStatisticsPresentation.from(result.path("statistics"),ownPlayerId));
     }
 }

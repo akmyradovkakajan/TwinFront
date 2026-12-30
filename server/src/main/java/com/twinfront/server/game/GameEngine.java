@@ -27,8 +27,13 @@ public final class GameEngine {
     private static final class PlayerData {
         final PlayerSpec spec;
         final EnumMap<ResourceType,Integer> resources=new EnumMap<>(ResourceType.class);
+        final EnumMap<ResourceType,Long> gathered=new EnumMap<>(ResourceType.class);
+        long unitsTrained,unitsLost,buildingsCompleted,buildingsLost,damageDealt;
+        int peakPopulation;
         PlayerData(PlayerSpec s, Map<String,Integer> start) {
-            spec=s; for(var r:ResourceType.values()) resources.put(r,start.get(r.name().toLowerCase(Locale.ROOT)));
+            spec=s; for(var r:ResourceType.values()){
+                resources.put(r,start.get(r.name().toLowerCase(Locale.ROOT)));gathered.put(r,0L);
+            }
         }
     }
     private abstract static class Entity {
@@ -174,6 +179,7 @@ public final class GameEngine {
         }
         for(PlayerData p:players.values())if(keepCount(p)!=1 || units.values().stream().filter(u->u.owner==p&&u.type==UnitType.WORKER).count()!=2
                 || population(p)!=3 || units.values().stream().filter(u->u.owner==p&&isCommander(u.type)).count()!=1)throw new IllegalArgumentException("Expected one Keep, two Workers and one Commander per player");
+        for(PlayerData p:players.values())p.peakPopulation=population(p);
     }
     /** 先校验全部资源键和值，避免扣费途中才发现非法配置造成半完成事务。 */
     private static void validateEconomy(GameConfig cfg) {
@@ -624,6 +630,7 @@ public final class GameEngine {
                 if(n==0){idle(u);return;}
                 r.remaining-=n;
                 u.owner.resources.put(r.type,balance+n);
+                u.owner.gathered.merge(r.type,(long)n,Long::sum);
                 emit(GameEvent.Type.RESOURCE_GATHERED,r.id,u.owner.spec.playerId(),r.type.name()+":"+n);
                 if(r.remaining==0){
                     emit(GameEvent.Type.RESOURCE_DEPLETED,r.id,u.owner.spec.playerId(),r.type.name());
@@ -634,6 +641,7 @@ public final class GameEngine {
             B b=buildings.get(u.target);
             if(b==null||complete(b)||!Objects.equals(b.builder,u.id)){idle(u);return;}
             if(b.distance(u.pos)==1&&++b.progress>=duration(b)){
+                b.owner.buildingsCompleted++;
                 emit(GameEvent.Type.BUILD_COMPLETED,b.id,b.owner.spec.playerId(),b.type.name());idle(u);
             }
         }
@@ -651,6 +659,8 @@ public final class GameEngine {
             // 预约只转换一次，禁止在开放城门等仍被建筑占用的格子出生。
             U u=spawn(b.owner,t.type,pos);
             b.queue.removeFirst();
+            b.owner.unitsTrained++;
+            b.owner.peakPopulation=Math.max(b.owner.peakPopulation,population(b.owner));
             emit(GameEvent.Type.UNIT_TRAINED,u.id,b.owner.spec.playerId(),t.type.name());
         }
     }
@@ -658,6 +668,7 @@ public final class GameEngine {
                                  Map<Entity,Long> damage,List<GameEvent.CombatStrike> hits){
         int effective=(int)Math.min(attack,Math.max(0L,target.hp-damage.getOrDefault(target,0L)));
         damage.merge(target,(long)attack,Long::sum);
+        source.owner.damageDealt+=effective;
         GridCell from=source.pos;
         if(source instanceof B b)from=new GridCell(b.pos.x()+b.cfg.footprintW/2,b.pos.y()+b.cfg.footprintH/2);
         GridCell to=target.pos;
@@ -698,6 +709,7 @@ public final class GameEngine {
             events.add(GameEvent.combatHits(++lastEventId,tick,strikes.subList(i,Math.min(i+64,strikes.size()))));
         damage.forEach((e,d)->e.hp=(int)Math.max(0L,e.hp-d));
         for(U u:new ArrayList<>(units.values()))if(u.hp==0){
+            u.owner.unitsLost++;
             idle(u);units.remove(u.id);unitAt.remove(u.pos);emit(GameEvent.Type.UNIT_DIED,u.id,u.owner.spec.playerId(),u.type.name());
         }
         for(B b:new ArrayList<>(buildings.values()))if(b.hp==0){
@@ -706,9 +718,10 @@ public final class GameEngine {
             // 主堡被摧毁时仍驻守的统帅同步死亡，不能复活或残留无效快照关系。
             if(b.garrisonedCommander!=null){
                 U commander=units.remove(b.garrisonedCommander);
-                if(commander!=null){commander.hp=0;emit(GameEvent.Type.UNIT_DIED,commander.id,commander.owner.spec.playerId(),commander.type.name());}
+                if(commander!=null){commander.owner.unitsLost++;commander.hp=0;emit(GameEvent.Type.UNIT_DIED,commander.id,commander.owner.spec.playerId(),commander.type.name());}
                 b.garrisonedCommander=null;
             }
+            b.owner.buildingsLost++;
             buildings.remove(b.id);for(GridCell c:b.cells())buildingAt.remove(c,b);
             emit(GameEvent.Type.BUILDING_DESTROYED,b.id,b.owner.spec.playerId(),b.type.name());
         }
@@ -722,7 +735,13 @@ public final class GameEngine {
     }
     private void finish(Set<String> losers,EndReason reason){
         String winner=losers.size()==1?players.keySet().stream().filter(id->!losers.contains(id)).findFirst().orElse(null):null;
-        outcome=new Outcome(winner,reason,tick);
+        // All work, training, simultaneous combat and garrison losses for this tick are already settled.
+        List<PlayerStatistics> statistics=players.values().stream().map(p->new PlayerStatistics(
+                p.spec.playerId(),p.spec.slot(),p.spec.faction(),p.unitsTrained,p.unitsLost,
+                units.values().stream().filter(u->u.owner==p).count(),p.buildingsCompleted,p.buildingsLost,
+                buildings.values().stream().filter(b->b.owner==p).count(),p.damageDealt,p.peakPopulation,
+                population(p),p.gathered,p.resources)).toList();
+        outcome=new Outcome(winner,reason,tick,statistics);
         for(B b:buildings.values())b.queue.clear(); // 比赛结束释放预约，不退款。
         emit(GameEvent.Type.GAME_OVER,0,winner,reason.name());
     }

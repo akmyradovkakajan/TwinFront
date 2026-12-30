@@ -26,9 +26,17 @@ final class ResultScreen {
         var lobby=MenuTheme.button("Return to lobby","front-primary");
         var battlefield=MenuTheme.button("View battlefield","front-secondary");
         lobby.setOnAction(e->toLobby.run());battlefield.setOnAction(e->viewBattlefield.run());
+        StackPane content=new StackPane(panel);
+        if(outcome.statistics().available()){
+            var statistics=MenuTheme.button("Match statistics","front-secondary");
+            statistics.setOnAction(e->content.getChildren().setAll(StatisticsScreen.create(outcome,
+                    ()->content.getChildren().setAll(panel),toLobby,viewBattlefield)));
+            panel.getChildren().add(statistics);
+        }else{
+            panel.getChildren().add(MenuTheme.label("Match statistics unavailable from server.","front-muted"));
+        }
         panel.getChildren().addAll(lobby,battlefield);
         if(assetNotice!=null&&!assetNotice.isBlank())panel.getChildren().add(MenuTheme.label(assetNotice,"front-warning"));
-        StackPane content=new StackPane(panel);
         content.setPadding(new Insets(20));
         return MenuTheme.shell(content,false);
     }

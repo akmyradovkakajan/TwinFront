@@ -138,6 +138,22 @@ public final class GameWireAdapter {
         o.put("winnerPlayerId", result.winnerPlayerId());
         o.put("resultReason", result.resultReason().name());
         o.put("endTick", result.endTick());
+        // Additive terminal metadata only: no per-tick traffic and old result readers remain valid.
+        if(!result.statistics().isEmpty()){
+            var rows=o.putArray("statistics");
+            for(var p:result.statistics()){
+                var row=rows.addObject().put("playerId",p.playerId()).put("slot",p.slot()).put("factionId",p.factionId().name())
+                        .put("unitsTrained",p.unitsTrained()).put("unitsLost",p.unitsLost()).put("unitsRemaining",p.unitsRemaining())
+                        .put("buildingsCompleted",p.buildingsCompleted()).put("buildingsLost",p.buildingsLost())
+                        .put("buildingsRemaining",p.buildingsRemaining()).put("damageDealt",p.damageDealt())
+                        .put("peakPopulation",p.peakPopulation()).put("finalPopulation",p.finalPopulation());
+                var gathered=row.putObject("gathered");var stock=row.putObject("finalResources");
+                for(var resource:com.twinfront.shared.model.ResourceType.values()){
+                    gathered.put(resource.json(),p.gathered().getOrDefault(resource,0L));
+                    stock.put(resource.json(),p.finalResources().getOrDefault(resource,0));
+                }
+            }
+        }
         return o;
     }
 

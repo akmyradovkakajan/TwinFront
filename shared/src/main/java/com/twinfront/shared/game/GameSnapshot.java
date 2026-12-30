@@ -88,8 +88,22 @@ public record GameSnapshot(
     }
     public record Training(UnitType unitType, int remainingTicks, int reservedPopulation) {}
     public record ResourceNode(long nodeId, ResourceType type, GridCell position, int remaining, int initialStock) {}
+    /** Frozen, authoritative per-player counters. Training/building counts exclude starting entities. */
+    public record PlayerStatistics(String playerId,int slot,FactionType factionId,
+                                   long unitsTrained,long unitsLost,long unitsRemaining,
+                                   long buildingsCompleted,long buildingsLost,long buildingsRemaining,
+                                   long damageDealt,int peakPopulation,int finalPopulation,
+                                   Map<ResourceType,Long> gathered,Map<ResourceType,Integer> finalResources) {
+        public PlayerStatistics {
+            gathered=Map.copyOf(gathered);finalResources=Map.copyOf(finalResources);
+        }
+    }
     /** 平局时 winnerPlayerId 为 null，reason 表示触发结果的规则。 */
-    public record Outcome(String winnerPlayerId, EndReason resultReason, long endTick) {
+    public record Outcome(String winnerPlayerId, EndReason resultReason, long endTick,List<PlayerStatistics> statistics) {
+        public Outcome { statistics=List.copyOf(statistics); }
+        public Outcome(String winnerPlayerId,EndReason resultReason,long endTick){
+            this(winnerPlayerId,resultReason,endTick,List.of());
+        }
         public boolean draw() { return winnerPlayerId == null; }
     }
 }

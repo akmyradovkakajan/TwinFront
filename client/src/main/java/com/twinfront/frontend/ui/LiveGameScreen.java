@@ -38,7 +38,7 @@ public final class LiveGameScreen {
     private final InteractionRules rules=new InteractionRules();
     private final AnimationDirector animations=new AnimationDirector();
     private final MatchEndCinematic endCinematic=new MatchEndCinematic();
-    private OutcomePresentation pendingOutcome;
+    private OutcomePresentation pendingOutcome,finalOutcome;
     private final SnapshotMotion motion=new SnapshotMotion(renderer.getMap()::moveSpeed);
     private final InputController input=new InputController(canvas,camera,this::render);
     private final Label hud=new Label("Waiting for server snapshot…"), info=new Label(),
@@ -48,7 +48,8 @@ public final class LiveGameScreen {
             garrisonInfo=new Label(), opponentNotice=new Label("Opponent: connection status unavailable");
     private final Button train=new Button("Train"), build=new Button("Place building"), stop=new Button("Stop [X]"),
             surrender=new Button("Surrender"), back=new Button("Back to lobby"), exitKeep=new Button("Exit keep"),
-            rotatePlacement=new Button("Rotate [R]"),gateToggle=new Button("Open gate");
+            rotatePlacement=new Button("Rotate [R]"),gateToggle=new Button("Open gate"),
+            matchResult=new Button("Match result");
     private final VBox garrisonPanel=new VBox(6,garrisonTitle,garrisonInfo,exitKeep);
     private final WindowExitFlow windowExit=new WindowExitFlow();
     private Runnable confirmedClose=()->{};
@@ -111,7 +112,9 @@ public final class LiveGameScreen {
         menu.setOnAction(e->showMenu());
         stop.setOnAction(e->stopSelection());surrender.setOnAction(e->confirmSurrender());
         back.setOnAction(e->scenes.showLobbyMenu());
-        FlowPane actions=new FlowPane(8,6,base,reset,stop,menu,surrender,back);
+        matchResult.setVisible(false);matchResult.managedProperty().bind(matchResult.visibleProperty());
+        matchResult.setOnAction(e->showResultOverlay());
+        FlowPane actions=new FlowPane(8,6,base,reset,stop,menu,surrender,back,matchResult);
         hud.getStyleClass().add("game-hud");hud.setWrapText(true);
         VBox top=new VBox(8,hud,actions);top.getStyleClass().add("game-panel");root.setTop(top);
         StackPane viewport=new StackPane(canvas);viewport.setMinSize(0,0);
@@ -235,7 +238,7 @@ public final class LiveGameScreen {
             }else if(e.getCode()==KeyCode.X){stopSelection();render();e.consume();}
         });
         canvas.sceneProperty().addListener((o,oldScene,newScene)->{
-            if(newScene==null){performance.finish("SCENE_DETACHED",System.nanoTime());animator.stop();gatherOrders.clear();animations.clear();endCinematic.clear();pendingOutcome=null;}else animator.start();
+            if(newScene==null){performance.finish("SCENE_DETACHED",System.nanoTime());animator.stop();gatherOrders.clear();animations.clear();endCinematic.clear();pendingOutcome=null;finalOutcome=null;}else animator.start();
         });
         Platform.runLater(()->{canvas.requestFocus();render();});
         screenLayer=new StackPane(root);
@@ -570,12 +573,17 @@ public final class LiveGameScreen {
         status.setText(outcome.kind().label+" | "+outcome.reason());
         status.getStyleClass().add("game-result");
         refreshConnectionNotice();
-        if(screenLayer!=null){
+        finalOutcome=outcome;matchResult.setVisible(true);
+        showResultOverlay();
+    }
+    private void showResultOverlay(){
+        // Reopen the same frozen result after inspecting the final battlefield, without replaying audio.
+        if(finalOutcome!=null&&screenLayer!=null&&screenLayer.getChildren().size()==1&&!endCinematic.pending()){
             String faction=snapshot==null?"":snapshot.ownFaction();
             int slot=snapshot==null?0:snapshot.ownSlot();
             String warning=network.developmentAssets()?network.assetNotice():"";
             var battlefield=screenLayer.getChildren().get(0);
-            Parent overlay=ResultScreen.create(outcome,faction,slot,warning,
+            Parent overlay=ResultScreen.create(finalOutcome,faction,slot,warning,
                     scenes::showLobbyMenu,()->{
                         if(screenLayer.getChildren().size()>1)
                             screenLayer.getChildren().remove(screenLayer.getChildren().size()-1);
