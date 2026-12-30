@@ -39,6 +39,25 @@ public final class Pathfinder {
         }
         return true;
     }
+    // The terrain and occupancy predicates are stable throughout a synchronous search.
+    // Cache their combined result per cell, only for this search; never reuse after movement.
+    private static final class SearchPassability {
+        final WorldMap map;
+        final Predicate<GridCell> predicate;
+        final byte[] known;
+        SearchPassability(WorldMap map,Predicate<GridCell> predicate){
+            this.map=map;this.predicate=predicate;known=new byte[map.width()*map.height()];
+        }
+        boolean pass(int i){
+            byte state=known[i];
+            if(state==0){
+                GridCell p=map.coordinate(i);
+                state=(byte)(map.walkable(p)&&predicate.test(p)?1:2);
+                known[i]=state;
+            }
+            return state==1;
+        }
+    }
     private record Node(int index,double g,double f,long deviation){}
     private static long deviation(GridCell start,GridCell end,GridCell p){
         return Math.abs((long)(end.x()-start.x())*(p.y()-start.y())-(long)(end.y()-start.y())*(p.x()-start.x()));
@@ -48,10 +67,15 @@ public final class Pathfinder {
         if(!map.contains(start)||!map.walkable(target))return null;
         if(start.equals(target))return List.of();
         if(!passable.test(target))return null;
-        return search(map,start,target::equals,passable,target,null,null,0);
+        // Reject small disconnected target components before searching the entire
+        // reachable map from the moving unit. The bounded check is conclusive only
+        // if the component is exhausted; otherwise ordinary A* still runs.
+        SearchPassability accessible=new SearchPassability(map,passable);
+        if(isolatedTarget(map,start,target,accessible))return null;
+        return search(map,start,target::equals,target,accessible);
     }
     public static List<GridCell> find(WorldMap map,GridCell start,Predicate<GridCell> goal,Predicate<GridCell> passable){
-        return search(map,start,goal,passable,null,null,null,0);
+        return search(map,start,goal,null,new SearchPassability(map,passable));
     }
     /** 按锚点曼哈顿半径、格索引分配目标；移动路径本身采用八方向加权距离。 */
     public static List<GridCell> closest(WorldMap map,GridCell start,GridCell target,
@@ -80,11 +104,60 @@ public final class Pathfinder {
         if(best==null)return null;
         var direct=to(map,start,best,passable);
         if(direct!=null)return direct;
-        return search(map,start,null,passable,null,target,eligible,maxRadius);
+        // Reachability does not need a priority queue: every legal diagonal has
+        // a legal two-cardinal-step route. Find the nearest reachable candidate
+        // with the original radius/index ordering, then run the original
+        // zero-heuristic weighted shortest-path search to that exact cell.
+        SearchPassability accessible=new SearchPassability(map,passable);
+        GridCell reachable=reachableGroupGoal(map,start,target,eligible,maxRadius,accessible);
+        return reachable==null?null:search(map,start,reachable::equals,null,accessible);
+    }
+    private static int index(GridCell p,int w){return p.y()*w+p.x();}
+    private static boolean inside(int x,int y,int w,int h){return x>=0&&x<w&&y>=0&&y<h;}
+    private static boolean isolatedTarget(WorldMap map,GridCell start,GridCell target,SearchPassability accessible){
+        int w=map.width(),h=map.height(),source=index(start,w);
+        int[] queue=new int[128];boolean[] visited=new boolean[w*h];
+        int dst=index(target,w),head=0,tail=1;queue[0]=dst;visited[dst]=true;
+        while(head<tail){
+            GridCell p=map.coordinate(queue[head++]);
+            for(int d=0;d<4;d++){
+                int x=p.x()+DX[d],y=p.y()+DY[d];
+                if(!inside(x,y,w,h))continue;
+                int j=y*w+x;
+                if(j==source)return false; // The initial cell may be blocked; it can step out.
+                if(visited[j]||!accessible.pass(j))continue;
+                if(tail==queue.length)return false; // Unknown, let A* decide.
+                visited[j]=true;queue[tail++]=j;
+            }
+        }
+        return true;
+    }
+    private static GridCell reachableGroupGoal(WorldMap map,GridCell start,GridCell target,
+            Predicate<GridCell> eligible,int maxRadius,SearchPassability accessible){
+        int w=map.width(),h=map.height(),size=w*h,source=index(start,w);
+        int[] queue=new int[size];boolean[] visited=new boolean[size];
+        int head=0,tail=1,best=-1,bestRadius=Integer.MAX_VALUE;
+        queue[0]=source;visited[source]=true;
+        while(head<tail){
+            int i=queue[head++];GridCell p=map.coordinate(i);
+            int radius=p.distance(target);
+            if(radius<=maxRadius&&(radius<bestRadius||radius==bestRadius&&i<best)
+                    &&accessible.pass(i)&&eligible.test(p)){
+                best=i;bestRadius=radius;
+                if(radius==0)break;
+            }
+            for(int d=0;d<4;d++){
+                int x=p.x()+DX[d],y=p.y()+DY[d];
+                if(!inside(x,y,w,h))continue;
+                int j=y*w+x;
+                if(visited[j]||!accessible.pass(j))continue;
+                visited[j]=true;queue[tail++]=j;
+            }
+        }
+        return best<0?null:map.coordinate(best);
     }
     private static List<GridCell> search(WorldMap map,GridCell start,Predicate<GridCell> goal,
-            Predicate<GridCell> passable,GridCell heuristicTarget,GridCell groupTarget,
-            Predicate<GridCell> eligible,int maxRadius){
+            GridCell heuristicTarget,SearchPassability accessible){
         if(!map.contains(start))return null;
         int w=map.width(),h=map.height(),s=start.y()*w+start.x();
         int[] prev=new int[w*h];double[] dist=new double[w*h];Arrays.fill(dist,Double.POSITIVE_INFINITY);
@@ -93,23 +166,20 @@ public final class Pathfinder {
                 .thenComparing(Comparator.comparingDouble(Node::g).reversed())
                 .thenComparingLong(Node::deviation).thenComparingInt(Node::index));
         queue.add(new Node(s,0,heuristicTarget==null?0:octile(start,heuristicTarget),0));
-        int best=-1,bestRadius=Integer.MAX_VALUE;
+        int best=-1;
         while(!queue.isEmpty()){
             Node node=queue.remove();int i=node.index();
             if(node.g()!=dist[i])continue;
             GridCell p=map.coordinate(i);
             if(goal!=null&&goal.test(p)){best=i;break;}
-            if(groupTarget!=null&&eligible.test(p)&&map.walkable(p)&&passable.test(p)){
-                int r=p.distance(groupTarget);
-                if(r<=maxRadius&&(r<bestRadius||r==bestRadius&&i<best)){best=i;bestRadius=r;}
-                if(r==0)break;
-            }
             for(int d=0;d<8;d++){
                 int x=p.x()+DX[d],y=p.y()+DY[d];
-                if(x<0||x>=w||y<0||y>=h)continue;
-                int j=y*w+x;GridCell next=map.coordinate(j);
+                if(!inside(x,y,w,h))continue;
+                int j=y*w+x;
                 double g=node.g()+(d<4?1:DIAGONAL_COST);
-                if(g+1e-10>=dist[j]||!canStep(map,p,next,passable))continue;
+                if(g+1e-10>=dist[j]||!accessible.pass(j))continue;
+                if(d>=4&&(!accessible.pass(p.y()*w+x)||!accessible.pass(y*w+p.x())))continue;
+                GridCell next=map.coordinate(j);
                 dist[j]=g;prev[j]=i;
                 queue.add(new Node(j,g,g+(heuristicTarget==null?0:octile(next,heuristicTarget)),
                         heuristicTarget==null?0:deviation(start,heuristicTarget,next)));

@@ -1,0 +1,22 @@
+﻿{
+    "result":  "PASS_CONTROLLED_TCP_PAIR",
+    "scope":  "Two JavaFX clients and real TCP, controlled in-memory preparation; not official normal gameplay or cloud acceptance",
+    "roomId":  "525010",
+    "overlappingTicks":  11962,
+    "clients":  [
+                    {
+                        "slot":  1,
+                        "meanFps":  60.835,
+                        "tickHz":  19.99990253089675,
+                        "snapshotHz":  10.0,
+                        "frames":  36501
+                    },
+                    {
+                        "slot":  2,
+                        "meanFps":  60.94166666666667,
+                        "tickHz":  20.00023385837706,
+                        "snapshotHz":  10.0,
+                        "frames":  36565
+                    }
+                ]
+}

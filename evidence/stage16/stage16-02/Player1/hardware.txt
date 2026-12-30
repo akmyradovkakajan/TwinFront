@@ -1,0 +1,52 @@
+﻿Stage16 CONTROLLED TCP fixture; NOT release gameplay
+Role: Player1
+RunId: stage16-02
+Start: 2026-12-30T19:36:39.8140744+08:00
+Git HEAD: 3b46986c383fd47ecaecc4a12fd7354c4987d1ab
+Manifest: LOK-ASSET-b0dce20775915759d1558f039a2cdcd88dbe27ffad040083954aa7e606300922
+ README-STAGE16-PATHFINDING-FIX.md                  | 70 ++++++++++++++++
+ .../java/com/twinfront/server/game/GameEngine.java | 17 +++-
+ .../java/com/twinfront/server/game/Pathfinder.java | 98 ++++++++++++++++++----
+ .../server/game/PathfinderOptimizationTest.java    | 51 +++++++++++
+ .../server/game/Stage16MovementProbe.java          | 56 +++++++++++++
+ 5 files changed, 275 insertions(+), 17 deletions(-)
+M  server/src/main/java/com/twinfront/server/game/GameEngine.java
+M  server/src/main/java/com/twinfront/server/game/Pathfinder.java
+A  server/src/test/java/com/twinfront/server/game/PathfinderOptimizationTest.java
+A  server/src/test/java/com/twinfront/server/game/Stage16MovementProbe.java
+
+
+Caption                : Microsoft Windows 11 Pro
+Version                : 10.0.26300
+TotalVisibleMemorySize : 15987804
+
+
+
+
+
+
+Name                      : AMD Ryzen 7 6800H with Radeon Graphics         
+NumberOfCores             : 8
+NumberOfLogicalProcessors : 16
+
+
+
+
+
+
+Name                        : AMD Radeon(TM) Graphics
+DriverVersion               : 31.0.12024.2005
+CurrentHorizontalResolution : 1920
+CurrentVerticalResolution   : 1080
+
+Name                        : NVIDIA GeForce RTX 3050 Laptop GPU
+DriverVersion               : 32.0.15.7688
+CurrentHorizontalResolution : 1920
+CurrentVerticalResolution   : 1080
+
+
+
+
+java version "21.0.12" 2026-07-21 LTS
+Java(TM) SE Runtime Environment (build 21.0.12+7-LTS-205)
+Java HotSpot(TM) 64-Bit Server VM (build 21.0.12+7-LTS-205, mixed mode, sharing)

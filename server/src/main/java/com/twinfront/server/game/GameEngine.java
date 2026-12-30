@@ -326,6 +326,13 @@ public final class GameEngine {
     private boolean destinationReserved(GridCell p,U self){
         return units.values().stream().anyMatch(other->other!=self&&other.state==UnitState.MOVING&&p.equals(other.destination));
     }
+    /** Stable for one synchronous search; avoid scanning every unit for every candidate cell. */
+    private Set<GridCell> reservedDestinations(U self){
+        Set<GridCell> result=new HashSet<>();
+        for(U other:units.values())
+            if(other!=self&&other.state==UnitState.MOVING&&other.destination!=null)result.add(other.destination);
+        return result;
+    }
     /** 群体移动按稳定 ID 顺序独立处理，为单位分配不同的最近可达空闲目标格。 */
     public synchronized Map<Long,CommandResult> moveGroup(String playerId,Collection<Long> ids,GridCell target){
         Map<Long,CommandResult> results=new LinkedHashMap<>();
@@ -348,8 +355,7 @@ public final class GameEngine {
             if(err!=null){results.put(id,err);continue;}
             if(u.state==UnitState.GARRISONED){results.put(id,reject(INVALID_GARRISON,"Commander is inside Keep"));continue;}
             if(!world.contains(target)){results.put(id,reject(INVALID_POSITION,"Destination outside map"));continue;}
-            Set<GridCell> reservedGoals=new HashSet<>();
-            for(U other:units.values())if(other!=u&&other.state==UnitState.MOVING&&other.destination!=null)reservedGoals.add(other.destination);
+            Set<GridCell> reservedGoals=reservedDestinations(u);
             List<GridCell> path=Pathfinder.closest(world,u.pos,target,p->{
                 if(passable(p,u))return true;
                 B b=buildingAt.get(p);
@@ -581,8 +587,13 @@ public final class GameEngine {
                 // 先等待临时阻挡；持续5秒不可达时，重新选择靠近原群体锚点的独立可达格。
                 if(u.blockedSince==0)u.blockedSince=tick;
                 if(u.groupAnchor!=null&&tick-u.blockedSince>=100){
+                    // Only a strictly closer destination could be accepted below.
+                    // Exclude all other cells before searching, rather than checking all
+                    // moving units repeatedly during a full-map fallback.
+                    int closerRadius=Math.min(u.groupRadius,u.pos.distance(u.groupAnchor)-1);
+                    Set<GridCell> reservedGoals=reservedDestinations(u);
                     var alternative=Pathfinder.closest(world,u.pos,u.groupAnchor,p->passable(p,u),
-                            p->!destinationReserved(p,u)&&!p.equals(u.pos),u.groupRadius);
+                            p->!reservedGoals.contains(p)&&!p.equals(u.pos),closerRadius);
                     if(alternative!=null&&!alternative.isEmpty()
                             &&alternative.getLast().distance(u.groupAnchor)<u.pos.distance(u.groupAnchor)){
                         u.destination=alternative.isEmpty()?u.pos:alternative.getLast();
