@@ -252,7 +252,7 @@ class RoomService {
             complete(s,m,error(s,m,"INVALID_STATE","Match initialization failed")); cancelLoading(r,"LOAD_FAILED",true); return;
         }
         ObjectNode common=loadMetadata(r);
-        r.loadingId=null; r.loaded.clear(); r.tick=0;
+        r.loadingId=null; r.loaded.clear(); r.tick=r.engine.snapshot().tick();
         complete(s,m,action(s,m));
         for (int i=0;i<r.players.size();i++) {
             ClientSession player=r.players.get(i);

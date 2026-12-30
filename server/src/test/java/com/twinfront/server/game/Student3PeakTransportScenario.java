@@ -28,6 +28,14 @@ public final class Student3PeakTransportScenario {
     }
 
     public static GameEngine create() throws IOException {
+        return create("student3-peak-transport",new GameEngine.PlayerSpec(A,1,FactionType.OTTOMAN),
+                new GameEngine.PlayerSpec(B,2,FactionType.BYZANTINE));
+    }
+
+    /** Test-only preparation with the actual connected room identities. */
+    public static GameEngine create(String roomId,GameEngine.PlayerSpec first,GameEngine.PlayerSpec second) throws IOException {
+        require(first.slot()==1&&second.slot()==2,"Expected slot 1 and 2");
+        String aId=first.playerId(),bId=second.playerId();
         var meta = OfficialMatchMetadata.loadDefault();
         var config = ConfigLoader.loadGameConfigFromResource(OfficialMatchMetadata.BALANCE_RESOURCE);
         // 仅加速准备阶段；不改变人口上限、Tick频率或快照频率。
@@ -35,9 +43,7 @@ public final class Student3PeakTransportScenario {
         config.units.get("worker").trainingTimeSeconds = 1;
         var map = ConfigLoader.loadMapFromResource(OfficialMatchMetadata.MAP_RESOURCE);
         var world = new WorldMap(map);
-        var engine = new GameEngine("student3-peak-transport", config, map, meta.mapHash(),
-                new GameEngine.PlayerSpec(A, 1, FactionType.OTTOMAN),
-                new GameEngine.PlayerSpec(B, 2, FactionType.BYZANTINE));
+        var engine = new GameEngine(roomId,config,map,meta.mapHash(),first,second);
         var cells = new ArrayList<GridCell>();
         for (int x=3; x<=32; x++) for (int y=3; y<=32; y++) {
             if (Math.max(Math.abs(x-17),Math.abs(y-17))<=6) continue;
@@ -50,18 +56,18 @@ public final class Student3PeakTransportScenario {
         long ka = engine.snapshot().buildings().getFirst().buildingId();
         long kb = engine.snapshot().buildings().getLast().buildingId();
         for (int i=0; i<197; i++) {
-            require(engine.execute(A,GameCommand.train(ka,UnitType.WORKER)).accepted(),"A train "+i);
-            require(engine.execute(B,GameCommand.train(kb,UnitType.WORKER)).accepted(),"B train "+i);
+            require(engine.execute(aId,GameCommand.train(ka,UnitType.WORKER)).accepted(),"A train "+i);
+            require(engine.execute(bId,GameCommand.train(kb,UnitType.WORKER)).accepted(),"B train "+i);
             advance(engine,40);
-            var a=owned(engine,A); var b=owned(engine,B);
+            var a=owned(engine,aId); var b=owned(engine,bId);
             require(a.size()==i+4 && b.size()==i+4,"Blocked fixture at "+i);
             GridCell p=cells.get(i);
-            require(engine.execute(A,GameCommand.move(a.getLast().unitId(),p)).accepted(),"A move "+i);
-            require(engine.execute(B,GameCommand.move(b.getLast().unitId(),new GridCell(159-p.x(),159-p.y()))).accepted(),"B move "+i);
+            require(engine.execute(aId,GameCommand.move(a.getLast().unitId(),p)).accepted(),"A move "+i);
+            require(engine.execute(bId,GameCommand.move(b.getLast().unitId(),new GridCell(159-p.x(),159-p.y()))).accepted(),"B move "+i);
             advance(engine,40);
         }
         advance(engine,400);
-        require(owned(engine,A).size()==200 && owned(engine,B).size()==200,"400-unit fixture missing");
+        require(owned(engine,aId).size()==200 && owned(engine,bId).size()==200,"400-unit fixture missing");
         require(engine.snapshot().outcome()==null,"Fixture ended prematurely");
         return engine;
     }

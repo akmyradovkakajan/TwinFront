@@ -261,7 +261,7 @@ public final class LiveGameScreen {
             mapTooltip.hide();hoverSince=0;
             if(e.getCode()==KeyCode.R&&rotatingPlacement()){rotateConstruction();e.consume();}
             else if(e.getCode()==KeyCode.F3){performance.toggle();e.consume();}
-            else if(e.getCode()==KeyCode.F8){performance.toggleRun(snapshot!=null&&!ended&&!disconnected&&network.isReady(),System.nanoTime());e.consume();}
+            else if(e.getCode()==KeyCode.F8){performance.toggleRun(snapshot!=null&&!ended&&!disconnected&&network.isReady(),System.nanoTime(),network.roomId());e.consume();}
             else if(e.getCode()==KeyCode.ESCAPE){
                 if(placementType!=null){cancelPlacement();render();}else showMenu();
                 e.consume();

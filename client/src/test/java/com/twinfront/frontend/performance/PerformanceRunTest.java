@@ -19,6 +19,26 @@ class PerformanceRunTest {
         }
         r.finish(seconds*S,"COMPLETE");return r;
     }
+    private PerformanceRun controlled(int fps,int hz,boolean gap){
+        var r=new PerformanceRun(0,600,PerformanceRun.CONTROLLED_TCP,GOOD);
+        for(int i=0;i<600;i++){
+            for(int j=0;j<hz;j++){
+                long n=(long)i*hz+j;
+                r.snapshot(i*S+j*S/hz,GOOD,16160+n*2+(gap&&i>=3?2:0));
+            }
+            for(int j=0;j<fps;j++)r.frame(i*S+j*S/fps,3_000_000,200,200,1280,720,10_000_000);
+        }
+        r.finish(600*S,"COMPLETE");return r;
+    }
+    @Test void controlledPassIsExplicitlyNotOfficial(){assertEquals("PASS_CONTROLLED_TCP_CLIENT",controlled(31,10,false).outcome());}
+    @Test void controlledRejectsMissingTickAndDrop(){
+        assertEquals("INVALID_LOAD",controlled(31,10,true).outcome());
+        assertEquals("INVALID_LOAD",simulate(600,31,PerformanceRun.CONTROLLED_TCP,false,false).outcome());
+    }
+    @Test void controlledChecksRateAndFps(){
+        assertEquals("FAIL_STREAM_RATE",controlled(31,8,false).outcome());
+        assertEquals("FAIL_FPS",controlled(29,10,false).outcome());
+    }
     @Test void fullFixturePass(){var r=simulate(600,30,"RENDER_FIXTURE",false,false);
         assertEquals("PASS_RENDER_FIXTURE",r.outcome());assertEquals(18000,r.frames());assertEquals(30,r.fps(600*S));}
     @Test void livePass(){assertEquals("PASS_LIVE_CLIENT",simulate(600,31,"LIVE_MULTIPLAYER",false,false).outcome());}

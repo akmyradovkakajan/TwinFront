@@ -12,26 +12,30 @@ import java.util.Locale;
 final class LivePerformance {
     final Label label=new Label();
     private PerformanceRun run;
+    private final boolean controlled="1".equals(System.getenv("LOK_STAGE16_CONTROLLED"));
     private long sampleStart,frames,lastSnapshot;
     private double fps;
+    private int ownSlot;
     private PopulationLoad load=new PopulationLoad(0,0,0,0);
     private String message="";
     LivePerformance(){
-        label.setStyle("-fx-text-fill:#B4E4CC;");label.setWrapText(true);label.setVisible(false);label.setManaged(false);
+        label.setStyle("-fx-text-fill:#B4E4CC;");label.setWrapText(true);label.setVisible(controlled);label.setManaged(controlled);
+        if(controlled)label.setText("CONTROLLED TCP FIXTURE — NOT A RELEASE MATCH");
     }
-    void toggle(){label.setVisible(!label.isVisible());label.setManaged(label.isVisible());}
+    void toggle(){if(controlled)return;label.setVisible(!label.isVisible());label.setManaged(label.isVisible());}
     void snapshot(LiveSnapshot s,long now){
-        load=PopulationLoad.from(s);lastSnapshot=now;
-        if(run!=null)run.snapshot(now,load);
+        load=PopulationLoad.from(s);lastSnapshot=now;ownSlot=s.ownSlot();
+        if(run!=null)run.snapshot(now,load,s.tick());
     }
-    void toggleRun(boolean connected,long now){
+    void toggleRun(boolean connected,long now,String roomId){
         if(!label.isVisible())toggle();
         if(run!=null){finish("USER_STOPPED",now);return;}
         if(!connected||now-lastSnapshot>1_000_000_000L||!load.qualifying()){
             message="F8 requires a fresh live match with exactly 200 ground units and one commander per side.";
             updateText(null);return;
         }
-        run=new PerformanceRun(now,600,"LIVE_MULTIPLAYER",load);
+        run=new PerformanceRun(now,600,controlled?PerformanceRun.CONTROLLED_TCP:"LIVE_MULTIPLAYER",load);
+        run.matchIdentity(roomId,ownSlot);
         message="Recording 600 s";updateText(null);
     }
     void pulse(long now,boolean connected,Canvas canvas,EntityRenderer.RenderStats stats){
@@ -60,14 +64,14 @@ final class LivePerformance {
     private void updateText(EntityRenderer.RenderStats stats){
         String view=stats==null?"":String.format(Locale.ROOT," | Visible %d | Drawn %d",stats.visibleUnits(),stats.submittedUnits());
         String result=run==null?message:"Recording "+run.elapsed(System.nanoTime())+"/600 s";
-        label.setText(String.format(Locale.ROOT,"%.1f render FPS | Ground %d + %d%s | F3 hide · F8 record/stop%s",
+        label.setText((controlled?"CONTROLLED TCP FIXTURE — NOT A RELEASE MATCH | ":"")+String.format(Locale.ROOT,"%.1f render FPS | Ground %d + %d%s | F8 record/stop%s",
                 fps,load.player1(),load.player2(),view,result.isEmpty()?"":" | "+result));
     }
     void finish(String why,long now){
         if(run==null)return;
         PerformanceRun completed=run;run=null;completed.finish(now,why);
         Path dir=Path.of(System.getenv().getOrDefault("LOK_BENCHMARK_OUTPUT","evidence/stage14"),"live-"+System.currentTimeMillis());
-        try{message=completed.outcome()+" — "+completed.write(dir);System.out.println("STAGE14 "+message);}
+        try{message=completed.outcome()+" — "+completed.write(dir);System.out.println((controlled?"STAGE16 ":"STAGE14 ")+message);}
         catch(Exception e){message="Report write failed: "+e.getMessage();e.printStackTrace();}
         if(label.isVisible())updateText(null);
     }
